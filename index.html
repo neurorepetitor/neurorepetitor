@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NeuroRepetitor — Хранители Знаний (Астра и Кай)</title>
+    <style>
+        :root { --primary: #4F46E5; --accent: #06B6D4; --bg: #0F172A; --card: #1E293B; --board: #0B1120; }
+        body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background: radial-gradient(circle at top, #1E1B4B, #0F172A); color: #F8FAFC; margin: 0; padding: 15px; display: flex; flex-direction: column; align-items: center; min-height: 100vh; box-sizing: border-box; }
+        .top-bar { background: rgba(30, 41, 59, 0.85); backdrop-filter: blur(10px); padding: 12px 20px; border-radius: 16px; border: 1px solid rgba(99, 102, 241, 0.3); margin-bottom: 15px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; width: 100%; max-width: 940px; box-sizing: border-box; }
+        .brand { font-weight: 800; font-size: 18px; background: linear-gradient(90deg, #818CF8, #38BDF8); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .timer-badge { background: rgba(245, 158, 11, 0.15); border: 1px solid rgba(245, 158, 11, 0.4); color: #FBBF24; padding: 6px 12px; border-radius: 20px; font-weight: 700; font-size: 13px; }
+        select, button, input { padding: 10px 14px; border-radius: 10px; border: 1px solid #334155; font-size: 14px; font-weight: 600; background: #0F172A; color: #F8FAFC; }
+        button { background: linear-gradient(135deg, #4F46E5, #0284C7); color: white; border: none; cursor: pointer; transition: 0.2s; box-shadow: 0 4px 12px rgba(79, 70, 229, 0.3); }
+        button:hover { transform: translateY(-1px); box-shadow: 0 6px 16px rgba(56, 189, 248, 0.4); }
+        button.recording { background: linear-gradient(135deg, #DC2626, #E11D48); animation: pulse 1.2s infinite; }
+        
+        .main-grid { display: grid; grid-template-columns: 330px 1fr; gap: 20px; width: 100%; max-width: 940px; }
+        @media (max-width: 768px) { .main-grid { grid-template-columns: 1fr; } }
+        
+        .avatar-card { background: rgba(30, 41, 59, 0.85); border-radius: 20px; padding: 20px; text-align: center; border: 1px solid rgba(99, 102, 241, 0.3); display: flex; flex-direction: column; justify-content: space-between; }
+        .hero-switch { display: flex; gap: 8px; margin-bottom: 14px; background: #0F172A; padding: 5px; border-radius: 12px; }
+        .hero-btn { flex: 1; padding: 8px; font-size: 13px; background: transparent; box-shadow: none; color: #94A3B8; border-radius: 8px; }
+        .hero-btn.active { background: linear-gradient(135deg, #4F46E5, #0284C7); color: white; }
+        
+        .avatar-box { width: 230px; height: 230px; margin: 0 auto; background: radial-gradient(circle at 50% 35%, #1E1B4B, #090D16); border-radius: 50%; overflow: hidden; border: 3px solid #38BDF8; box-shadow: 0 0 25px rgba(56, 189, 248, 0.35), inset 0 0 20px rgba(79, 70, 229, 0.5); position: relative; }
+        .hero-title { font-weight: 700; font-size: 16px; margin-top: 10px; color: #E0E7FF; }
+        .hero-sub { font-size: 12px; color: #94A3B8; margin-top: 2px; }
+        .status-badge { display: inline-block; padding: 5px 14px; border-radius: 20px; font-size: 12px; font-weight: 600; background: rgba(56, 189, 248, 0.15); color: #38BDF8; border: 1px solid rgba(56, 189, 248, 0.3); margin-top: 10px; }
+        
+        .vibe-bar { display: flex; justify-content: center; gap: 6px; margin-top: 10px; }
+        .vibe-btn { padding: 5px 9px; font-size: 14px; background: #0F172A; border: 1px solid #334155; border-radius: 8px; box-shadow: none; }
+        .vibe-btn:hover { border-color: #38BDF8; transform: scale(1.1); }
+
+        .board-card { background: var(--board); color: #F8FAFC; border-radius: 20px; padding: 24px; border: 1px solid rgba(56, 189, 248, 0.25); min-height: 390px; display: flex; flex-direction: column; box-shadow: 0 10px 30px rgba(0,0,0,0.3); }
+        .board-header { border-bottom: 1px solid #1E293B; padding-bottom: 10px; margin-bottom: 15px; font-size: 13px; color: #38BDF8; display: flex; justify-content: space-between; font-weight: 600; }
+        .board-content { font-size: 16px; line-height: 1.7; flex: 1; overflow-y: auto; white-space: pre-wrap; margin-bottom: 15px; }
+        .frac { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; font-size: 0.88em; margin: 0 3px; }
+        .frac > span:first-child { border-bottom: 1.5px solid #38BDF8; padding: 0 3px; }
+        .frac > span:last-child { padding: 0 3px; }
+        
+        .text-input-bar { display: flex; gap: 8px; }
+        .text-input-bar input { flex: 1; background: #1E293B; color: white; border: 1px solid #334155; font-weight: 400; }
+        .controls { margin-top: 14px; display: flex; flex-direction: column; gap: 8px; }
+        
+        .paywall { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(9, 13, 22, 0.9); justify-content: center; align-items: center; z-index: 100; padding: 20px; box-sizing: border-box; }
+        .paywall-box { background: #1E293B; border: 1px solid #4F46E5; padding: 30px; border-radius: 20px; max-width: 420px; text-align: center; color: white; }
+        .pay-btn { display: block; width: 100%; background: linear-gradient(135deg, #10B981, #059669); color: white; padding: 14px; font-size: 16px; border-radius: 12px; text-decoration: none; font-weight: 700; margin-top: 15px; box-sizing: border-box; }
+        @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.6; } 100% { opacity: 1; } }
+    </style>
+</head>
+<body>
+    <div class="top-bar">
+        <div class="brand">⚡ ХРАНИТЕЛИ ЗНАНИЙ • AI</div>
+        <select id="modeSelect">
+            <option value="school">📚 Школьная программа (5-11 кл.)</option>
+            <option value="english">🇬🇧 English Speaking (Разговорный)</option>
+            <option value="ege">🎯 Подготовка к ОГЭ / ЕГЭ</option>
+        </select>
+        <div class="timer-badge" id="timerDisplay">Энергия: 15:00</div>
+    </div>
+
+    <div class="main-grid">
+        <div class="avatar-card">
+            <div>
+                <div class="hero-switch">
+                    <button type="button" id="btnAstra" class="hero-btn active" onclick="selectHero('astra')">✨ Астра</button>
+                    <button type="button" id="btnKai" class="hero-btn" onclick="selectHero('kai')">🌊 Кай</button>
+                </div>
+                <div class="avatar-box">
+                    <canvas id="heroCanvas" width="230" height="230"></canvas>
+                </div>
+                <div class="hero-title" id="heroName">Астра — Страж Света Знаний</div>
+                <div class="hero-sub" id="heroDesc">Белоснежные волосы • TikTok-мимика</div>
+                
+                <!-- Быстрые реакции в стиле TikTok -->
+                <div class="vibe-bar" title="Проверить мимику героя">
+                    <button type="button" class="vibe-btn" onclick="triggerTikTokVibe('wink')" title="Подмигивание">😉</button>
+                    <button type="button" class="vibe-btn" onclick="triggerTikTokVibe('shock')" title="Шок / Вау!">😲</button>
+                    <button type="button" class="vibe-btn" onclick="triggerTikTokVibe('sassy')" title="Хитрый прищур (бровь вверх)">🤨</button>
+                    <button type="button" class="vibe-btn" onclick="triggerTikTokVibe('hype')" title="Восторг и сердечки">🤩</button>
+                </div>
+
+                <div id="statusBadge" class="status-badge">Готова к приключению</div>
+            </div>
+            <div class="controls">
+                <button id="micBtn" type="button">🎤 Спросить голосом</button>
+                <button id="stopBtn" type="button" style="background: #334155; box-shadow: none;">⏹ Остановить речь</button>
+            </div>
+        </div>
+
+        <div class="board-card">
+            <div class="board-header">
+                <span>ГОЛОГРАФИЧЕСКАЯ ДОСКА ЗНАНИЙ</span>
+                <span>РФ • Без VPN</span>
+            </div>
+            <div id="boardContent" class="board-content">Привет, искатель! Я Астра, проводник в Стране Незнайки. Вместе с напарником Каем мы помогаем находить секреты любых школьных предметов и английского языка. Попробуй нажать на эмодзи под аватаром или задай любой вопрос!</div>
+            <div class="text-input-bar">
+                <input type="text" id="textInput" placeholder="Напиши загадку или тему урока...">
+                <button id="sendTextBtn" type="button">Отправить</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="paywall" id="paywallModal">
+        <div class="paywall-box">
+            <h2 style="margin-top:0;color:#38BDF8;">⚡ Энергия портала иссякла!</h2>
+            <p style="color:#CBD5E1;line-height:1.5;">Понравилось путешествовать по Стране Незнайки с Астрой и Каем? Открой безлимитный доступ на месяц ко всем предметам 5–11 классов, ОГЭ/ЕГЭ и разговорному английскому.</p>
+            <div style="font-size:24px;font-weight:800;color:#38BDF8;margin:15px 0;">790 ₽ / месяц</div>
+            <a href="https://t.me/" target="_blank" class="pay-btn">💳 Зарядить портал на месяц</a>
+        </div>
+    </div>
+
+    <script>
+        // --- 1. УНИКАЛЬНЫЕ 3D-СУПЕРГЕРОИ С ЖИВОЙ TIKTOK-МИМИКОЙ ---
+        const canvas = document.getElementById('heroCanvas');
+        const ctx = canvas.getContext('2d');
+        let currentHero = 'astra';
+        let isSpeaking = false;
+        let isBlinking = false;
+        let startTime = performance.now();
+
+        // Состояние живой TikTok-мимики
+        let currentVibe = 'normal'; // 'normal', 'wink', 'shock', 'sassy', 'hype', 'thinking'
+        let vibeTimer = null;
+        let floatingEmojis = [];
+
+        function triggerTikTokVibe(vibe, duration = 2600) {
+            currentVibe = vibe;
+            clearTimeout(vibeTimer);
+            
+            // Спавним летающие TikTok-стикеры вокруг головы при ярких эмоциях
+            if (vibe === 'hype' || vibe === 'shock' || vibe === 'wink') {
+                const icons = vibe === 'hype' ? ['✨', '🔥', '⚡', '🤩'] : (vibe === 'shock' ? ['😲', '❗', '💥'] : ['😉', '✨', '💫']);
+                for (let i = 0; i < 6; i++) {
+                    floatingEmojis.push({
+                        char: icons[i % icons.length],
+                        x: 45 + Math.random() * 140,
+                        y: 160 + Math.random() * 40,
+                        vy: 1.2 + Math.random() * 1.2,
+                        vx: (Math.random() - 0.5) * 1.5,
+                        alpha: 1,
+                        size: 16 + Math.random() * 8
+                    });
+                }
+            }
+
+            if (duration > 0) {
+                vibeTimer = setTimeout(() => { currentVibe = 'normal'; }, duration);
+            }
+        }
+
+        // Автоматическая смена микро-выражений лица (как у живого блогера в кадре)
+        setInterval(() => {
+            if (currentVibe === 'normal' && !isSpeaking) {
+                const idleVibes = ['wink', 'sassy', 'normal', 'normal'];
+                const pick = idleVibes[Math.floor(Math.random() * idleVibes.length)];
+                if (pick !== 'normal') triggerTikTokVibe(pick, 1400);
+            }
+        }, 5500);
+
+        const particles = Array.from({ length: 18 }, () => ({
+            x: Math.random() * 230,
+            y: Math.random() * 230,
+            r: Math.random() * 2.2 + 0.8,
+            speed: Math.random() * 0.6 + 0.2,
+            alpha: Math.random() * 0.6 + 0.2
+        }));
+
+        function selectHero(hero) {
+            currentHero = hero;
+            stopSpeaking();
+            document.getElementById('btnAstra').classList.toggle('active', hero === 'astra');
+            document.getElementById('btnKai').classList.toggle('active', hero === 'kai');
+            
+            if (hero === 'astra') {
+                document.getElementById('heroName').innerText = "Астра — Страж Света Знаний";
+                document.getElementById('heroDesc').innerText = "Белоснежные волосы • TikTok-мимика";
+                document.getElementById('statusBadge').innerText = "Готова к приключению";
+            } else {
+                document.getElementById('heroName').innerText = "Кай — Хранитель Океана Идей";
+                document.getElementById('heroDesc').innerText = "Кудрявые локоны • TikTok-мимика";
+                document.getElementById('statusBadge').innerText = "Готов к приключению";
+            }
+            triggerTikTokVibe('wink', 1800);
+        }
+
+        function drawHero(now) {
+            const t = (now - startTime) / 1000;
+            ctx.clearRect(0, 0, 230, 230);
+
+            particles.forEach(p => {
+                p.y -= p.speed;
+                if (p.y < 0) { p.y = 230; p.x = Math.random() * 230; }
+                ctx.fillStyle = currentHero === 'astra' ? `rgba(56, 189, 248, ${p.alpha})` : `rgba(52, 211, 153, ${p.alpha})`;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                ctx.fill();
+            });
+
+            // Динамика головы в стиле TikTok (энергичный грув, наклон при подмигивании, отстранение при шоке)
+            let bobY = Math.sin(t * 2.5) * 3;
+            let tiltX = Math.sin(t * 1.1) * 4.5;
+            let headAngle = Math.sin(t * 0.9) * 0.035;
+            let zoomScale = 1.0;
+
+            if (isSpeaking) {
+                // Энергичные акценты головой на ударных слогах как у TikTok-креаторов
+                bobY += Math.abs(Math.sin(t * 7.5)) * -4.5;
+                tiltX += Math.sin(t * 5.2) * 3.5;
+                headAngle += Math.sin(t * 6.0) * 0.055;
+            }
+            if (currentVibe === 'wink' || currentVibe === 'sassy') {
+                headAngle += 0.09; // Игривый наклон головы набок
+                tiltX += 4;
+            } else if (currentVibe === 'shock') {
+                zoomScale = 1.06; // Резкий наезд камеры при удивлении!
+                bobY -= 4;
+            } else if (currentVibe === 'hype') {
+                bobY += Math.sin(t * 14) * 4; // Драйвовый кач
+                zoomScale = 1.03;
+            } else if (currentVibe === 'thinking') {
+                headAngle -= 0.08;
+                tiltX -= 5;
+            }
+
+            ctx.save();
+            ctx.translate(115 + tiltX * 0.4, 122 + bobY);
+            ctx.scale(zoomScale, zoomScale);
+            ctx.rotate(headAngle);
+
+            if (currentHero === 'astra') {
+                drawAstra(t, tiltX);
+            } else {
+                drawKai(t, tiltX);
+            }
+
+            ctx.restore();
+
+            // Отрисовка летающих TikTok-реакций поверх сцены
+            for (let i = floatingEmojis.length - 1; i >= 0; i--) {
+                const e = floatingEmojis[i];
+                e.y -= e.vy;
+                e.x += e.vx;
+                e.alpha -= 0.015;
+                if (e.alpha <= 0) {
+                    floatingEmojis.splice(i, 1);
+                } else {
+                    ctx.save();
+                    ctx.globalAlpha = e.alpha;
+                    ctx.font = `${e.size}px sans-serif`;
+                    ctx.fillText(e.char, e.x, e.y);
+                    ctx.restore();
+                }
+            }
+
+            requestAnimationFrame(drawHero);
+        }
+
+        function drawAstra(t, tiltX) {
+            const fx = tiltX * 0.85;
+
+            const backHairGrad = ctx.createLinearGradient(0, -65, 0, 105);
+            backHairGrad.addColorStop(0, '#FFFFFF');
+            backHairGrad.addColorStop(0.6, '#E2E8F0');
+            backHairGrad.addColorStop(1, '#94A3B8');
+            ctx.fillStyle = backHairGrad;
+            ctx.beginPath();
+            ctx.moveTo(-48, -30);
+            ctx.bezierCurveTo(-78, 10, -72 + Math.sin(t*2.5)*5, 70, -55, 105);
+            ctx.lineTo(55, 105);
+            ctx.bezierCurveTo(72 - Math.sin(t*2.5)*5, 70, 78, 10, 48, -30);
+            ctx.fill();
+
+            const suitGrad = ctx.createLinearGradient(-65, 50, 65, 110);
+            suitGrad.addColorStop(0, '#1E1B4B');
+            suitGrad.addColorStop(0.5, '#312E81');
+            suitGrad.addColorStop(1, '#0F172A');
+            ctx.fillStyle = suitGrad;
+            ctx.beginPath();
+            ctx.ellipse(0, 96, 68, 42, 0, Math.PI, 0);
+            ctx.fill();
+
+            ctx.strokeStyle = '#38BDF8';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.moveTo(-32, 65); ctx.lineTo(-10, 88); ctx.lineTo(0, 82); ctx.lineTo(10, 88); ctx.lineTo(32, 65);
+            ctx.stroke();
+
+            ctx.fillStyle = '#38BDF8';
+            ctx.shadowColor = '#38BDF8';
+            ctx.shadowBlur = 10;
+            ctx.beginPath();
+            ctx.moveTo(0, 76); ctx.lineTo(7, 86); ctx.lineTo(0, 96); ctx.lineTo(-7, 86);
+            ctx.closePath();
+            ctx.fill();
+            ctx.shadowBlur = 0;
+
+            ctx.fillStyle = '#FDE4CF';
+            ctx.fillRect(-13, 40, 26, 32);
+
+            const faceGrad = ctx.createRadialGradient(-12 + tiltX, -18, 8, 0, 0, 60);
+            faceGrad.addColorStop(0, '#FFF7ED');
+            faceGrad.addColorStop(0.65, '#FDE4CF');
+            faceGrad.addColorStop(1, '#E5B893');
+            ctx.fillStyle = faceGrad;
+            ctx.beginPath();
+            ctx.moveTo(-45, -15);
+            ctx.bezierCurveTo(-46, -55, 46, -55, 45, -15);
+            ctx.bezierCurveTo(44, 24, 18, 48, 0, 50);
+            ctx.bezierCurveTo(-18, 48, -44, 24, -45, -15);
+            ctx.fill();
+
+            ctx.fillStyle = currentVibe === 'hype' ? 'rgba(244, 63, 94, 0.28)' : 'rgba(56, 189, 248, 0.16)';
+            ctx.beginPath();
+            ctx.ellipse(-24 + fx, 8, 10, 5, 0, 0, Math.PI * 2);
+            ctx.ellipse(24 + fx, 8, 10, 5, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = '#FFFFFF';
+            ctx.beginPath();
+            ctx.moveTo(-48, -12);
+            ctx.bezierCurveTo(-50, -64, 50, -64, 48, -12);
+            ctx.bezierCurveTo(36, -34, 15, -36, 4, -22);
+            ctx.bezierCurveTo(-6, -36, -32, -34, -48, -12);
+            ctx.fill();
+
+            ctx.beginPath();
+            ctx.moveTo(-46, -20); ctx.quadraticCurveTo(-52, 25, -36, 65); ctx.quadraticCurveTo(-36, 20, -40, -10);
+            ctx.moveTo(46, -20); ctx.quadraticCurveTo(52, 25, 36, 65); ctx.quadraticCurveTo(36, 20, 40, -10);
+            ctx.fill();
+
+            ctx.strokeStyle = '#38BDF8';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.moveTo(-36 + fx*0.5, -34); ctx.lineTo(0 + fx*0.7, -28); ctx.lineTo(36 + fx*0.5, -34);
+            ctx.stroke();
+            ctx.fillStyle = '#E0F2FE';
+            ctx.beginPath();
+            ctx.arc(fx*0.7, -28, 4, 0, Math.PI * 2);
+            ctx.fill();
+
+            drawTikTokEyes(fx, tiltX, '#0284C7', '#38BDF8', true);
+
+            ctx.strokeStyle = '#D49A6A';
+            ctx.lineWidth = 1.8;
+            ctx.beginPath();
+            ctx.moveTo(fx, -2); ctx.lineTo(fx - 2, 8); ctx.lineTo(fx + 2, 9);
+            ctx.stroke();
+
+            drawTikTokMouth(t, fx, '#F43F5E');
+        }
+
+        function drawKai(t, tiltX) {
+            const fx = tiltX * 0.85;
+
+            ctx.fillStyle = '#291D18';
+            const curlsBack = [
+                [-46, -35, 22], [46, -35, 22], [-54, -10, 24], [54, -10, 24],
+                [-56, 18, 23], [56, 18, 23], [-50, 45, 21], [50, 45, 21],
+                [-42, 68, 18], [42, 68, 18], [0, -54, 28], [-28, -50, 25], [28, -50, 25]
+            ];
+            curlsBack.forEach(([cx, cy, r], i) => {
+                ctx.beginPath();
+                ctx.arc(cx + Math.sin(t*2 + i)*1.8, cy + Math.cos(t*2 + i)*1.8, r, 0, Math.PI * 2);
+                ctx.fill();
+            });
+
+            const armorGrad = ctx.createLinearGradient(-75, 50, 75, 110);
+            armorGrad.addColorStop(0, '#064E3B');
+            armorGrad.addColorStop(0.5, '#047857');
+            armorGrad.addColorStop(1, '#022C22');
+            ctx.fillStyle = armorGrad;
+            ctx.beginPath();
+            ctx.ellipse(0, 96, 76, 44, 0, Math.PI, 0);
+            ctx.fill();
+
+            ctx.strokeStyle = '#FBBF24';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(-42, 64); ctx.lineTo(-15, 92); ctx.moveTo(42, 64); ctx.lineTo(15, 92);
+            ctx.stroke();
+
+            const neckGrad = ctx.createLinearGradient(-20, 40, 20, 75);
+            neckGrad.addColorStop(0, '#B47B56');
+            neckGrad.addColorStop(1, '#D69E78');
+            ctx.fillStyle = neckGrad;
+            ctx.fillRect(-20, 40, 40, 34);
+
+            const faceGrad = ctx.createRadialGradient(-14 + tiltX, -18, 10, 0, 0, 65);
+            faceGrad.addColorStop(0, '#E8B896');
+            faceGrad.addColorStop(0.6, '#D19A74');
+            faceGrad.addColorStop(1, '#A66E49');
+            ctx.fillStyle = faceGrad;
+            ctx.beginPath();
+            ctx.moveTo(-48, -18);
+            ctx.bezierCurveTo(-48, -56, 48, -56, 48, -18);
+            ctx.lineTo(44, 18);
+            ctx.lineTo(22, 48);
+            ctx.lineTo(-22, 48);
+            ctx.lineTo(-44, 18);
+            ctx.closePath();
+            ctx.fill();
+
+            const frontCurls = [
+                [-36, -42, 16, '#3B2820'], [-16, -48, 18, '#291D18'], [8, -48, 17, '#3B2820'],
+                [32, -42, 16, '#291D18'], [-44, -24, 14, '#3B2820'], [44, -24, 14, '#3B2820'],
+                [-24, -38, 12, '#4A342A'], [18, -38, 12, '#4A342A']
+            ];
+            frontCurls.forEach(([cx, cy, r, col], i) => {
+                ctx.fillStyle = col;
+                ctx.beginPath();
+                ctx.arc(cx + fx*0.4 + Math.sin(t*2.2 + i)*1.2, cy, r, 0, Math.PI * 2);
+                ctx.fill();
+            });
+
+            drawTikTokEyes(fx, tiltX, '#059669', '#FBBF24', false);
+
+            ctx.strokeStyle = '#8C583A';
+            ctx.lineWidth = 2.4;
+            ctx.beginPath();
+            ctx.moveTo(fx, -6); ctx.lineTo(fx - 3, 10); ctx.lineTo(fx + 4, 12);
+            ctx.stroke();
+
+            drawTikTokMouth(t, fx, '#B91C1C');
+        }
+
+        // ВЫРАЗИТЕЛЬНАЯ TIKTOK-МИМИКА ГЛАЗ И БРОВЕЙ
+        function drawTikTokEyes(fx, tiltX, col1, col2, hasLashes) {
+            let leftBrowY = -21;
+            let rightBrowY = -21;
+
+            if (isSpeaking) {
+                const bounce = Math.sin(performance.now() * 0.009) * 2.5;
+                leftBrowY -= bounce;
+                rightBrowY -= bounce * 0.7;
+            }
+            if (currentVibe === 'sassy') {
+                // Фирменная TikTok-бровь «Скалы» (одна высоко вверх, другая прищурена)
+                leftBrowY -= 7;
+                rightBrowY += 3;
+            } else if (currentVibe === 'shock') {
+                leftBrowY -= 8;
+                rightBrowY -= 8;
+            } else if (currentVibe === 'wink') {
+                leftBrowY -= 4;
+                rightBrowY += 4;
+            } else if (currentVibe === 'thinking') {
+                leftBrowY -= 5;
+                rightBrowY += 2;
+            }
+
+            ctx.strokeStyle = currentHero === 'astra' ? '#CBD5E1' : '#1C1411';
+            ctx.lineWidth = hasLashes ? 2.8 : 3.8;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(-32 + fx, leftBrowY); ctx.quadraticCurveTo(-21 + fx, leftBrowY - 5, -10 + fx, leftBrowY + 1);
+            ctx.moveTo(10 + fx, rightBrowY + 1); ctx.quadraticCurveTo(21 + fx, rightBrowY - 5, 32 + fx, rightBrowY);
+            ctx.stroke();
+
+            [-21, 21].forEach((ex, idx) => {
+                const isRightEye = idx === 1;
+                ctx.save();
+                ctx.translate(ex + fx, -8);
+
+                // Игривое подмигивание одним глазом (правым)
+                if (currentVibe === 'wink' && isRightEye) {
+                    ctx.strokeStyle = '#1E293B';
+                    ctx.lineWidth = 3;
+                    ctx.beginPath();
+                    ctx.moveTo(-8, -3); ctx.lineTo(6, 0); ctx.lineTo(-8, 3);
+                    ctx.stroke();
+                    ctx.restore();
+                    return;
+                }
+
+                // Счастливые дуги при восторге (hype)
+                if (currentVibe === 'hype') {
+                    ctx.strokeStyle = col2;
+                    ctx.lineWidth = 3.2;
+                    ctx.beginPath();
+                    ctx.arc(0, 2, 8, Math.PI, 0);
+                    ctx.stroke();
+                    ctx.restore();
+                    return;
+                }
+
+                if (isBlinking) {
+                    ctx.strokeStyle = '#1E293B';
+                    ctx.lineWidth = 2.5;
+                    ctx.beginPath(); ctx.moveTo(-9, 0); ctx.lineTo(9, 0); ctx.stroke();
+                } else {
+                    // Размер глаза (при шоке — широко распахнуты, при sassy — хитрый прищур)
+                    let eyeH = hasLashes ? 8.2 : 7;
+                    if (currentVibe === 'shock') eyeH = 10.5;
+                    if (currentVibe === 'sassy' && isRightEye) eyeH = 4.2;
+
+                    ctx.fillStyle = '#FFFFFF';
+                    ctx.beginPath();
+                    ctx.ellipse(0, 0, 10.5, eyeH, 0, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    // Куда смотрят зрачки (при задумчивости — вверх и вбок!)
+                    let lookX = tiltX * 0.25;
+                    let lookY = 0;
+                    if (currentVibe === 'thinking') { lookX = -4; lookY = -3; }
+
+                    const irisRadius = currentVibe === 'shock' ? 4.4 : 5.4;
+                    const irisGrad = ctx.createRadialGradient(lookX, lookY - 1, 1, lookX, lookY, irisRadius);
+                    irisGrad.addColorStop(0, col2);
+                    irisGrad.addColorStop(1, col1);
+                    ctx.fillStyle = irisGrad;
+                    ctx.beginPath();
+                    ctx.arc(lookX, lookY, irisRadius, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    ctx.fillStyle = '#090D16';
+                    ctx.beginPath();
+                    ctx.arc(lookX, lookY, irisRadius * 0.45, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    // Двойной аниме/TikTok-блик в глазах для живости
+                    ctx.fillStyle = '#FFFFFF';
+                    ctx.beginPath();
+                    ctx.arc(lookX - 2, lookY - 2, 1.8, 0, Math.PI * 2);
+                    ctx.arc(lookX + 2.2, lookY + 1.5, 0.9, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    if (hasLashes) {
+                        ctx.strokeStyle = '#1E293B';
+                        ctx.lineWidth = 2.2;
+                        ctx.beginPath();
+                        ctx.moveTo(-10.5, -2); ctx.quadraticCurveTo(0, -eyeH - 1, 10.5, -2);
+                        ctx.stroke();
+                    }
+                }
+                ctx.restore();
+            });
+        }
+
+        // ВЫРАЗИТЕЛЬНАЯ TIKTOK-МИМИКА РТА (Ухмылка, Вау-О, Счастливая улыбка, Липсинк)
+        function drawTikTokMouth(t, fx, lipColor) {
+            if (currentVibe === 'shock' && !isSpeaking) {
+                // Удивленное «О!»
+                ctx.fillStyle = '#7F1D1D';
+                ctx.beginPath();
+                ctx.ellipse(fx, 27, 7, 9.5, 0, 0, Math.PI * 2);
+                ctx.fill();
+                return;
+            }
+
+            if ((currentVibe === 'sassy' || currentVibe === 'wink') && !isSpeaking) {
+                // Фирменная асимметричная TikTok-ухмылка уголком губ вверх
+                ctx.strokeStyle = lipColor;
+                ctx.lineWidth = 2.8;
+                ctx.lineCap = 'round';
+                ctx.beginPath();
+                ctx.moveTo(fx - 11, 24);
+                ctx.quadraticCurveTo(fx + 2, 27, fx + 14, 18);
+                ctx.stroke();
+                return;
+            }
+
+            if (currentVibe === 'hype' && !isSpeaking) {
+                // Широкая счастливая голливудская улыбка
+                ctx.fillStyle = '#7F1D1D';
+                ctx.beginPath();
+                ctx.arc(fx, 21, 13, 0, Math.PI);
+                ctx.fill();
+                ctx.fillStyle = '#FFFFFF';
+                ctx.beginPath();
+                ctx.arc(fx, 21, 11, 0, Math.PI * 0.85);
+                ctx.fill();
+                return;
+            }
+
+            const mouthOpen = isSpeaking ? (2.8 + Math.abs(Math.sin(t * 16)) * 8.5) : 1.5;
+            const mouthWidth = isSpeaking ? (12.5 - Math.abs(Math.sin(t * 12)) * 2.5) : 13.5;
+
+            if (isSpeaking) {
+                ctx.fillStyle = '#7F1D1D';
+                ctx.beginPath();
+                ctx.ellipse(fx, 26, mouthWidth, mouthOpen, 0, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.fillStyle = '#FFF1F2';
+                ctx.beginPath();
+                ctx.ellipse(fx, 26 - mouthOpen * 0.55, mouthWidth * 0.7, mouthOpen * 0.3, 0, 0, Math.PI);
+                ctx.fill();
+            } else {
+                ctx.strokeStyle = lipColor;
+                ctx.lineWidth = 2.6;
+                ctx.lineCap = 'round';
+                ctx.beginPath();
+                ctx.arc(fx, 21, 11, 0.18 * Math.PI, 0.82 * Math.PI);
+                ctx.stroke();
+            }
+        }
+
+        requestAnimationFrame(drawHero);
+
+        setInterval(() => {
+            isBlinking = true;
+            setTimeout(() => { isBlinking = false; }, 140);
+        }, 3600);
+
+        // --- 2. ТАЙМЕР ---
+        let secondsLeft = localStorage.getItem('tutor_seconds') ? parseInt(localStorage.getItem('tutor_seconds')) : 900;
+        function updateTimerUI() {
+            const mins = Math.floor(secondsLeft / 60);
+            const secs = secondsLeft % 60;
+            document.getElementById('timerDisplay').innerText = `Энергия: ${mins}:${secs < 10 ? '0' : ''}${secs}`;
+        }
+        updateTimerUI();
+        setInterval(() => {
+            if (secondsLeft > 0) {
+                secondsLeft--;
+                localStorage.setItem('tutor_seconds', secondsLeft);
+                updateTimerUI();
+            } else {
+                stopSpeaking();
+                document.getElementById('paywallModal').style.display = 'flex';
+            }
+        }, 1000);
+
+        // --- 3. ОБЩЕНИЕ И МИКРОФОН ---
+        const WORKER_URL = "/.netlify/functions/chat";
+        const boardContent = document.getElementById('boardContent');
+        const statusBadge = document.getElementById('statusBadge');
+        const micBtn = document.getElementById('micBtn');
+        let chatHistory = [];
+        let mediaRecorder = null;
+        let audioChunks = [];
+        let isRecording = false;
+
+        function getSystemPrompt(mode) {
+            const heroIntro = currentHero === 'astra'
+                ? "Ты Астра — харизматичная девушка-супергерой и проводник из Страны Незнайки. Говори ярко, тепло, современно и вдохновляюще, как любимый блогер-наставник."
+                : "Ты Кай — харизматичный юноша-супергерой из Страны Незнайки. Говори драйвово, уверенно, дружелюбно и с легким юмором.";
+
+            const emotionRule = "В самом начале ответа ОБЯЗАТЕЛЬНО поставь один тег эмоции в квадратных скобках: [VIBE:hype] (если хвалишь или тема супер крутая), [VIBE:shock] (если факт удивительный), [VIBE:wink] (если даешь хитрую подсказку) или [VIBE:sassy] (если вопрос с подвохом).";
+
+            if (mode === 'english') {
+                return `${heroIntro} ${emotionRule} You are a warm native English tutor for Russian students (grades 5-11). Speak pleasant, natural English, gently help with mistakes in Russian if needed, and ask an engaging question. Keep replies short (2-3 sentences).`;
+            }
+            if (mode === 'ege') {
+                return `${heroIntro} ${emotionRule} Ты эксперт ФИПИ по подготовке к ОГЭ и ЕГЭ. Помогай ученику распутывать сложные задачи и видеть ловушки экзамена. Дроби пиши в виде $\frac{a}{b}$. Отвечай кратко (3-4 предложения).`;
+            }
+            return `${heroIntro} ${emotionRule} Ты помогаешь школьникам 5-11 классов находить знания по любым предметам. Объясняй темы увлекательно, как увлекательный квест, не давай просто списать, а подсказывай путь к ответу. Дроби пиши в виде $\frac{a}{b}$. Отвечай кратко (3-4 предложения).`;
+        }
+
+        micBtn.addEventListener('click', async () => {
+            if (secondsLeft <= 0) { document.getElementById('paywallModal').style.display = 'flex'; return; }
+            stopSpeaking();
+            if (!isRecording) {
+                try {
+                    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                    mediaRecorder = new MediaRecorder(stream);
+                    audioChunks = [];
+                    mediaRecorder.ondataavailable = e => { if (e.data.size > 0) audioChunks.push(e.data); };
+                    mediaRecorder.onstop = () => {
+                        const blob = new Blob(audioChunks, { type: mediaRecorder.mimeType || 'audio/webm' });
+                        const reader = new FileReader();
+                        reader.onloadend = () => {
+                            const base64Audio = reader.result.split(',')[1];
+                            boardContent.innerText = "🎤 Голосовой сигнал принят...
+
+Расшифровываю и ищу ответ...";
+                            triggerTikTokVibe('thinking', 0);
+                            sendAudioToGemini(base64Audio, blob.type);
+                        };
+                        reader.readAsDataURL(blob);
+                        stream.getTracks().forEach(t => t.stop());
+                    };
+                    mediaRecorder.start();
+                    isRecording = true;
+                    micBtn.classList.add('recording');
+                    micBtn.innerText = "🛑 Остановить и отправить";
+                    statusBadge.innerText = "Слушаю тебя...";
+                    triggerTikTokVibe('thinking', 0);
+                } catch (err) {
+                    alert("Разрешите доступ к микрофону в браузере.");
+                }
+            } else {
+                mediaRecorder.stop();
+                isRecording = false;
+                micBtn.classList.remove('recording');
+                micBtn.innerText = "🎤 Спросить голосом";
+            }
+        });
+
+        document.getElementById('stopBtn').addEventListener('click', stopSpeaking);
+
+        document.getElementById('sendTextBtn').addEventListener('click', () => {
+            if (secondsLeft <= 0) { document.getElementById('paywallModal').style.display = 'flex'; return; }
+            const input = document.getElementById('textInput');
+            const text = input.value.trim();
+            if (!text) return;
+            input.value = "";
+            boardContent.innerText = "Искатель: " + text + "
+
+Открываю свиток знаний...";
+            triggerTikTokVibe('thinking', 0);
+            askGeminiText(text);
+        });
+
+        async function sendAudioToGemini(base64Audio, mimeType) {
+            const mode = document.getElementById('modeSelect').value;
+            statusBadge.innerText = "Ищу ответ...";
+            chatHistory.push({
+                role: "user",
+                parts: [
+                    { text: "Послушай аудиовопрос ученика и ответь ему в своем образе." },
+                    { inline_data: { mime_type: mimeType, data: base64Audio } }
+                ]
+            });
+            await callApi(mode);
+        }
+
+        async function askGeminiText(userText) {
+            const mode = document.getElementById('modeSelect').value;
+            statusBadge.innerText = "Ищу ответ...";
+            chatHistory.push({ role: "user", parts: [{ text: userText }] });
+            await callApi(mode);
+        }
+
+        function formatBoardHTML(text) {
+            let safe = text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+            safe = safe.replace(/\frac\{([^}]+)\}\{([^}]+)\}/g, '<span class="frac"><span>$1</span><span>$2</span></span>');
+            safe = safe.replace(/\^2/g, '²').replace(/\^3/g, '³');
+            safe = safe.replace(/\$/g, '');
+            return safe;
+        }
+
+        async function callApi(mode) {
+            try {
+                const response = await fetch(WORKER_URL, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        system_instruction: { parts: [{ text: getSystemPrompt(mode) }] },
+                        contents: chatHistory
+                    })
+                });
+                const data = await response.json();
+                if (data.error) throw new Error(data.error.message);
+                let reply = data.candidates[0].content.parts[0].text;
+                chatHistory.push({ role: "model", parts: [{ text: reply }] });
+
+                // Считываем тег эмоции от ИИ и запускаем соответствующую TikTok-мимику!
+                const vibeMatch = reply.match(/\[VIBE:(hype|shock|wink|sassy)\]/i);
+                if (vibeMatch) {
+                    triggerTikTokVibe(vibeMatch[1].toLowerCase(), 3500);
+                    reply = reply.replace(/\[VIBE:[^\]]+\]/gi, '').trim();
+                } else {
+                    triggerTikTokVibe('hype', 2500);
+                }
+
+                boardContent.innerHTML = formatBoardHTML(reply);
+                speakText(reply, mode);
+            } catch (err) {
+                currentVibe = 'normal';
+                boardContent.innerText = "Ошибка связи: " + err.message;
+                statusBadge.innerText = "Помехи в портале";
+            }
+        }
+
+        // --- 4. ГОЛОС ---
+        let availableVoices = [];
+        function loadVoices() { availableVoices = window.speechSynthesis.getVoices(); }
+        loadVoices();
+        if (window.speechSynthesis.onvoiceschanged !== undefined) {
+            window.speechSynthesis.onvoiceschanged = loadVoices;
+        }
+
+        function cleanFormulaForSpeech(text) {
+            return text
+                .replace(/\frac\{([^}]+)\}\{([^}]+)\}/g, '$1 делить на $2')
+                .replace(/\^2/g, ' в квадрате')
+                .replace(/\^3/g, ' в кубе')
+                .replace(/[$*#_`\{}]/g, ' ');
+        }
+
+        function speakText(text, mode) {
+            window.speechSynthesis.cancel();
+            const cleanText = cleanFormulaForSpeech(text);
+            const utterance = new SpeechSynthesisUtterance(cleanText);
+            const targetLang = mode === 'english' ? 'en' : 'ru';
+            const langVoices = availableVoices.filter(v => v.lang.toLowerCase().startsWith(targetLang));
+
+            let chosenVoice = null;
+            if (currentHero === 'astra') {
+                chosenVoice = langVoices.find(v => /Svetlana|Irina|Milena|Katya|Ava|Jenny|Aria|Google русский|Female/i.test(v.name)) || langVoices[0];
+                utterance.pitch = 1.08;
+                utterance.rate = 1.03;
+            } else {
+                chosenVoice = langVoices.find(v => /Dmitry|Pavel|Maxim|Yuri|Andrew|Guy|Brian|Male/i.test(v.name)) || langVoices[0];
+                utterance.pitch = 0.88;
+                utterance.rate = 0.99;
+            }
+
+            if (chosenVoice) utterance.voice = chosenVoice;
+            utterance.lang = mode === 'english' ? 'en-US' : 'ru-RU';
+
+            utterance.onstart = () => {
+                isSpeaking = true;
+                statusBadge.innerText = currentHero === 'astra' ? "Астра объясняет..." : "Кай объясняет...";
+            };
+            utterance.onend = () => {
+                isSpeaking = false;
+                currentVibe = 'normal';
+                statusBadge.innerText = "Жду твой ответ";
+            };
+            window.speechSynthesis.speak(utterance);
+        }
+
+        function stopSpeaking() {
+            window.speechSynthesis.cancel();
+            isSpeaking = false;
+            currentVibe = 'normal';
+            statusBadge.innerText = currentHero === 'astra' ? "Готова к приключению" : "Готов к приключению";
+        }
+    </script>
+</body>
+</html>
