@@ -146,10 +146,74 @@
         const micBtn = document.getElementById("micBtn");
 
         videoEl.onerror = () => {
+                    const canvasFallback = document.createElement("canvas");
+        canvasFallback.width = 220;
+        canvasFallback.height = 220;
+        canvasFallback.className = "avatar-media";
+        avatarBox.appendChild(canvasFallback);
+        canvasFallback.style.display = "none";
+
+        function drawHeroPortrait(key) {
+            const ctx = canvasFallback.getContext("2d");
+            const cfg = {
+                astra: { bg: "#1e1b4b", hair: "#f8fafc", skin: "#ffe4e6", eye: "#06b6d4", accent: "#38bdf8", style: "long" },
+                kai:   { bg: "#1c1917", hair: "#292524", skin: "#d97706", eye: "#451a03", accent: "#f59e0b", style: "curly" },
+                nova:  { bg: "#2e1065", hair: "#c084fc", skin: "#fed7aa", eye: "#a855f7", accent: "#e879f9", style: "bob" },
+                zet:   { bg: "#0f172a", hair: "#1e293b", skin: "#fde68a", eye: "#f97316", accent: "#fb923c", style: "spiky" }
+            }[key];
+
+            ctx.fillStyle = cfg.bg;
+            ctx.fillRect(0, 0, 220, 220);
+
+            // Свечение за спиной
+            const grad = ctx.createRadialGradient(110, 110, 20, 110, 110, 100);
+            grad.addColorStop(0, cfg.accent);
+            grad.addColorStop(1, "transparent");
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, 220, 220);
+
+            // Волосы (задний план)
+            ctx.fillStyle = cfg.hair;
+            if (cfg.style === "long") {
+                ctx.fillRect(58, 75, 104, 125);
+            } else if (cfg.style === "curly") {
+                [65, 90, 110, 130, 155].forEach((x, i) => {
+                    ctx.beginPath(); ctx.arc(x, 68 - (i % 2) * 10, 22, 0, Math.PI * 2); ctx.fill();
+                });
+            }
+
+            // Плечи / Костюм
+            ctx.fillStyle = "#0f172a";
+            ctx.beginPath(); ctx.ellipse(110, 205, 65, 45, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.strokeStyle = cfg.accent; ctx.lineWidth = 3; ctx.stroke();
+
+            // Лицо
+            ctx.fillStyle = cfg.skin;
+            ctx.beginPath(); ctx.ellipse(110, 105, 40, 48, 0, 0, Math.PI * 2); ctx.fill();
+
+            // Челка / Прическа сверху
+            ctx.fillStyle = cfg.hair;
+            ctx.beginPath(); ctx.arc(110, 88, 44, Math.PI, 0); ctx.fill();
+
+            // Глаза
+            ctx.fillStyle = "#ffffff";
+            ctx.beginPath(); ctx.ellipse(93, 102, 8, 5, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.beginPath(); ctx.ellipse(127, 102, 8, 5, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = cfg.eye;
+            ctx.beginPath(); ctx.arc(93, 102, 4, 0, Math.PI * 2); ctx.fill();
+            ctx.beginPath(); ctx.arc(127, 102, 4, 0, Math.PI * 2); ctx.fill();
+
+            // Улыбка
+            ctx.strokeStyle = "#e11d48"; ctx.lineWidth = 3;
+            ctx.beginPath(); ctx.arc(110, 122, 12, 0.15 * Math.PI, 0.85 * Math.PI); ctx.stroke();
+        }
+
+        videoEl.onerror = () => {
             videoEl.style.display = "none";
-            imgEl.style.display = "block";
-            imgEl.src = heroes[currentHero].fallback;
+            canvasFallback.style.display = "block";
+            drawHeroPortrait(currentHero);
         };
+
 
         function loadHero(key) {
             currentHero = key;
