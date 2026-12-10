@@ -624,7 +624,7 @@
         }, 1000);
 
         // --- 3. ОБЩЕНИЕ И МИКРОФОН ---
-        const WORKER_URL = "https://netlify.app";
+        const WORKER_URL = "/.netlify/functions/chat";
         const boardContent = document.getElementById('boardContent');
         const statusBadge = document.getElementById('statusBadge');
         const micBtn = document.getElementById('micBtn');
@@ -697,9 +697,7 @@
             const text = input.value.trim();
             if (!text) return;
             input.value = "";
-            boardContent.innerText = "Искатель: " + text + "
-
-Открываю свиток знаний...";
+            boardContent.innerText = "Искатель: " + text + "\n\nОткрываю свиток знаний...";
             triggerTikTokVibe('thinking', 0);
             askGeminiText(text);
         });
@@ -726,7 +724,7 @@
 
         function formatBoardHTML(text) {
             let safe = text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-            safe = safe.replace(/\frac\{([^}]+)\}\{([^}]+)\}/g, '<span class="frac"><span>$1</span><span>$2</span></span>');
+            safe = safe.replace(/\\frac\{([^}]+)\}\{([^}]+)\}/g, '<span class="frac"><span>$1</span><span>$2</span></span>');
             safe = safe.replace(/\^2/g, '²').replace(/\^3/g, '³');
             safe = safe.replace(/\$/g, '');
             return safe;
@@ -775,7 +773,7 @@
 
         function cleanFormulaForSpeech(text) {
             return text
-                .replace(/\frac\{([^}]+)\}\{([^}]+)\}/g, '$1 делить на $2')
+                .replace(/\\frac\{([^}]+)\}\{([^}]+)\}/g, '$1 делить на $2')
                 .replace(/\^2/g, ' в квадрате')
                 .replace(/\^3/g, ' в кубе')
                 .replace(/[$*#_`\{}]/g, ' ');
