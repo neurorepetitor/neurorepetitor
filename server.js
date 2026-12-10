@@ -11,16 +11,31 @@ const server = http.createServer(async (req, res) => {
     req.on("data", chunk => (body += chunk));
     req.on("end", async () => {
       try {
-        const host = ["generativelanguage", "googleapis", "com"].join(".");
-        const endpoint = "/v1beta/models/gemini-2.5-flash:generateContent?key=";
-        const gRes = await fetch("https://" + host + endpoint + API_KEY, {
+        const parsed = JSON.parse(body);
+        const sys = parsed.system_instruction?.parts?.[0]?.text || "";
+        const msgs = [{ role: "system", content: sys }];
+        for (const c of parsed.contents || []) {
+          const txt = c.parts?.map(p => p.text).filter(Boolean).join(" ") || "Ответь ученику";
+          msgs.push({ role: c.role === "model" ? "assistant" : "user", content: txt });
+        }
+        const orUrl = "https://" + "openrouter.ai" + "/api/v1/chat/completions";
+        const orRes = await fetch(orUrl, {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body,
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer " + API_KEY
+          },
+          body: JSON.stringify({
+            model: "google/gemini-2.0-flash-exp:free",
+            messages: msgs
+          })
         });
-        const data = await gRes.text();
-        res.writeHead(gRes.status, { "Content-Type": "application/json" });
-        res.end(data);
+        const orData = await orRes.json();
+        if (orData.error) throw new Error(orData.error.message);
+        const replyText = orData.choices[0].message.content;
+        const geminiFormat = { candidates: [{ content: { parts: [{ text: replyText }] } }] };
+        res.writeHead(200, { "Content-Type": "application/json" });
+        res.end(JSON.stringify(geminiFormat));
       } catch (e) {
         res.writeHead(500, { "Content-Type": "application/json" });
         res.end(JSON.stringify({ error: { message: e.message } }));
