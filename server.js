@@ -149,7 +149,7 @@ const server = http.createServer(async (req, res) => {
           },
           contents,
           generationConfig: {
-            maxOutputTokens: 120,
+            maxOutputTokens: 100,
             thinkingConfig: { thinkingLevel: "MINIMAL" }
           }
         };
