@@ -1248,6 +1248,32 @@
                     window.speechSynthesis.speak(utt);
                 } else { onTeacherFinishSpeaking(); }
             }
+            async function sendMessage(userText, isNewTopic) {
+                if (!userText.trim()) return;
+                silenceCount = 0;
+                if (isNewTopic) clearBoardVisuals();
+                var h = heroes[currentHero], cond = getDailyHeroCondition(currentHero);
+                var mode = document.getElementById("modeSelect").value;
+                setAvatarState("thinking", "Думает над ответом...");
+                chatHistory.push({ role: "user", content: userText });
+                if (chatHistory.length > 12) chatHistory = chatHistory.slice(-12);
+                var sysPrompt = h.persona + cond.promptAdd + "\nТекущий предмет: " + currentSubject + ". Режим: " + mode + ". Мягко поддерживай и мотивируй продолжать обучение без давления.";
+                try {
+                    var res = await fetch(WORKER_URL, {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({ systemPrompt: sysPrompt, messages: chatHistory })
+                    });
+                    var data = await res.json();
+                    var reply = (data && data.reply) ? data.reply : "Отличный вопрос! Давай разберём его вместе.";
+                    chatHistory.push({ role: "assistant", content: reply });
+                    renderReplyOnBoard(reply, false);
+                    speakText(reply);
+                } catch (err) {
+                    boardContent.innerText = "Связь с сервером сейчас нестабильна, но я рядом! Попробуй ещё раз через пару секунд.";
+                    onTeacherFinishSpeaking();
+                }
+            }
 
             loadHeroMedia("astra");
             checkBirthday();
