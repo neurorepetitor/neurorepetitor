@@ -15,7 +15,8 @@ const server = http.createServer(async (req, res) => {
           throw new Error("Не задана переменная GEMINI_API_KEY в настройках Railway");
         }
 
-               const apiUrl = "https://generativelanguage." + "https://googleapis.com";
+        const host = ["generativelanguage", "googleapis", "com"].join(".");
+        const apiUrl = "https://" + host + "/v1beta/models/gemini-2.5-flash:generateContent";
 
         const gRes = await fetch(
           apiUrl,
@@ -28,7 +29,6 @@ const server = http.createServer(async (req, res) => {
             body: body
           }
         );
-
 
         const gData = await gRes.json();
         res.writeHead(gRes.status, { "Content-Type": "application/json" });
