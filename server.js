@@ -94,7 +94,7 @@ async function generateGeminiSpeech(text, voiceName) {
         contentType: "audio/wav"
       };
     }
- 
+  }
 
   throw new Error(lastError);
 }
