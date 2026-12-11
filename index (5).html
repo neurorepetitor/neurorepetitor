@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Хранители Знаний — AI Наставники</title>
+    <style>
+        :root { --primary: #6366F1; --accent: #06B6D4; --bg: #0F172A; --card: #1E293B; --text: #F8FAFC; }
+        body { font-family: 'Segoe UI', system-ui, sans-serif; background: var(--bg); color: var(--text); margin: 0; padding: 15px; display: flex; flex-direction: column; align-items: center; }
+        .top-bar { background: var(--card); padding: 12px 20px; border-radius: 16px; border: 1px solid #334155; margin-bottom: 15px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; width: 100%; max-width: 920px; box-sizing: border-box; }
+        .brand { font-weight: 800; font-size: 18px; background: linear-gradient(90deg, #38BDF8, #818CF8); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .timer-badge { background: rgba(245, 158, 11, 0.15); color: #FBBF24; border: 1px solid rgba(245, 158, 11, 0.3); padding: 6px 12px; border-radius: 20px; font-weight: 700; font-size: 13px; }
+        select, button, input { padding: 10px 14px; border-radius: 10px; border: 1px solid #334155; background: #0F172A; color: white; font-size: 14px; font-weight: 600; }
+        button { background: linear-gradient(135deg, #4F46E5, #0284C7); border: none; cursor: pointer; transition: 0.2s; }
+        button:hover { opacity: 0.9; transform: translateY(-1px); }
+        button.recording { background: #DC2626; animation: pulse 1.2s infinite; }
+        .main-grid { display: grid; grid-template-columns: 330px 1fr; gap: 20px; width: 100%; max-width: 920px; }
+        @media (max-width: 768px) { .main-grid { grid-template-columns: 1fr; } }
+        .avatar-card { background: var(--card); border-radius: 20px; padding: 20px; text-align: center; border: 1px solid #334155; display: flex; flex-direction: column; justify-content: space-between; }
+        .hero-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 14px; }
+        .hero-tab { background: #0F172A; border: 1px solid #334155; padding: 8px; font-size: 13px; border-radius: 10px; }
+        .hero-tab.active { background: linear-gradient(135deg, #4F46E5, #0284C7); border-color: #38BDF8; }
+        .avatar-box { width: 220px; height: 220px; margin: 0 auto; border-radius: 50%; overflow: hidden; border: 3px solid #38BDF8; box-shadow: 0 0 25px rgba(56, 189, 248, 0.25); position: relative; background: #0F172A; transition: transform 0.25s ease; }
+        .avatar-box.speaking-zoom { animation: tiktokBeat 0.7s infinite alternate ease-in-out; border-color: #F472B6; box-shadow: 0 0 30px rgba(244, 114, 182, 0.45); }
+        .avatar-media { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .vibe-bar { display: flex; justify-content: center; gap: 8px; margin-top: 10px; }
+        .vibe-btn { background: #0F172A; border: 1px solid #334155; padding: 6px 10px; font-size: 16px; border-radius: 10px; }
+        .status-badge { display: inline-block; padding: 5px 14px; border-radius: 20px; font-size: 12px; font-weight: 600; background: rgba(56, 189, 248, 0.15); color: #38BDF8; margin-top: 10px; }
+        .board-card { background: var(--card); border-radius: 20px; padding: 24px; border: 1px solid #334155; min-height: 380px; display: flex; flex-direction: column; }
+        .board-header { border-bottom: 1px solid #334155; padding-bottom: 10px; margin-bottom: 15px; font-size: 12px; color: #94A3B8; display: flex; justify-content: space-between; }
+        .board-content { font-size: 16px; line-height: 1.65; flex: 1; overflow-y: auto; white-space: pre-wrap; margin-bottom: 15px; }
+        .frac { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; font-size: 0.9em; margin: 0 3px; }
+        .frac span:first-child { border-bottom: 1px solid #38BDF8; padding: 0 3px; }
+        .text-input-bar { display: flex; gap: 8px; }
+        .text-input-bar input { flex: 1; font-weight: 400; }
+        .controls { margin-top: 14px; display: flex; flex-direction: column; gap: 8px; }
+        @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.6; } 100% { opacity: 1; } }
+        @keyframes tiktokBeat { 0% { transform: scale(1) rotate(-1.5deg); } 100% { transform: scale(1.06) rotate(1.5deg); } }
+    </style>
+</head>
+<body>
+    <div class="top-bar">
+        <div class="brand">⚡ ХРАНИТЕЛИ ЗНАНИЙ • AI</div>
+        <select id="modeSelect">
+            <option value="school">📚 Школьная программа (5-11 кл.)</option>
+            <option value="english">🇬🇧 English Speaking (Разговорный)</option>
+            <option value="ege">🎯 Подготовка к ОГЭ / ЕГЭ</option>
+        </select>
+        <div class="timer-badge" id="timerDisplay">Энергия: 15:00</div>
+    </div>
+
+    <div class="main-grid">
+        <div class="avatar-card">
+            <div>
+                <div class="hero-tabs">
+                    <button type="button" class="hero-tab active" data-hero="astra">✨ Астра</button>
+                    <button type="button" class="hero-tab" data-hero="kai">🌊 Кай</button>
+                    <button type="button" class="hero-tab" data-hero="nova">🔮 Нова</button>
+                    <button type="button" class="hero-tab" data-hero="zet">⚡ Зет</button>
+                </div>
+                <div class="avatar-box" id="avatarContainer">
+                    <video id="heroVideo" class="avatar-media" autoplay loop muted playsinline></video>
+                    <img id="heroFallbackImg" class="avatar-media" style="display:none;" alt="Наставник">
+                </div>
+                <div id="heroTitle" style="font-weight:700; margin-top:8px; font-size:15px;">Астра — Кибер-стратег</div>
+                <div id="heroSub" style="font-size:12px; color:#94A3B8;">Математика • Физика • Логика</div>
+                <div class="vibe-bar">
+                    <button type="button" class="vibe-btn" data-vibe="😉 Лови подсказку!">😉</button>
+                    <button type="button" class="vibe-btn" data-vibe="😲 Вот это поворот!">😲</button>
+                    <button type="button" class="vibe-btn" data-vibe="🤨 Так, давай проверим...">🤨</button>
+                    <button type="button" class="vibe-btn" data-vibe="🤩 Супер, погнали дальше!">🤩</button>
+                </div>
+                <div id="statusBadge" class="status-badge">Готова к приключению</div>
+            </div>
+            <div class="controls">
+                <button id="micBtn" type="button">🎤 Спросить голосом</button>
+                <button id="stopBtn" type="button" style="background: #334155;">⏹ Остановить речь</button>
+            </div>
+        </div>
+
+        <div class="board-card">
+            <div class="board-header">
+                <span>ГОЛОГРАФИЧЕСКАЯ ДОСКА ЗНАНИЙ</span>
+                <span>РФ • Без VPN</span>
+            </div>
+            <div id="boardContent" class="board-content">Привет! Выбери наставника слева и задай любой вопрос голосом или текстом.</div>
+            <div class="text-input-bar">
+                <input type="text" id="textInput" placeholder="Напиши вопрос наставнику...">
+                <button id="sendTextBtn" type="button">Отправить</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const WORKER_URL = "/api/chat";
+
+        const heroes = {
+            astra: {
+                name: "Астра — Кибер-стратег",
+                sub: "Математика • Физика • Логика",
+                ready: "Готова к приключению",
+                video: "astra.mp4",
+                pitch: 1.08, rate: 1.05, gender: "female",
+                persona: "Ты Астра, 22-летняя дерзкая и умная кибер-стратег в Стране Незнайки. Говори как крутая старшая сестра-наставница: энергично, с юмором, без скучных лекций."
+            },
+            kai: {
+                name: "Кай — Уличный лингвист",
+                sub: "English Speaking • Литература",
+                ready: "На связи, бро",
+                video: "kai.mp4",
+                pitch: 0.85, rate: 0.97, gender: "male",
+                persona: "Ты Кай, 24-летний харизматичный парень с кудрявыми волосами, уличный лингвист. Говори расслабленно, с вайбом популярного блогера, поддерживай ученика."
+            },
+            nova: {
+                name: "Нова — Био-хакер будущего",
+                sub: "Биология • Химия • География",
+                ready: "Сканирую знания",
+                video: "nova.mp4",
+                pitch: 1.04, rate: 1.01, gender: "female",
+                persona: "Ты Нова, 21-летняя био-хакер из будущего с сиреневым каре. Объясняй сложные темы через яркие образы и секреты природы, говори мягко и загадочно."
+            },
+            zet: {
+                name: "Зет — Мастер ОГЭ / ЕГЭ",
+                sub: "Разбор ловушек • История • Общество",
+                ready: "Готов взломать тест",
+                video: "zet.mp4",
+                pitch: 0.96, rate: 1.08, gender: "male",
+                persona: "Ты Зет, 23-летний стильный мастер по взлому ловушек ОГЭ и ЕГЭ. Говори бодро, с легкой иронией и энергией топового обзорщика."
+            }
+        };
+
+        let currentHero = "astra";
+        let chatHistory = [];
+        let mediaRecorder = null;
+        let audioChunks = [];
+        let isRecording = false;
+        let secondsLeft = 15 * 60;
+
+        const timerEl = document.getElementById("timerDisplay");
+        setInterval(() => {
+            if (secondsLeft > 0) {
+                secondsLeft--;
+                const m = String(Math.floor(secondsLeft / 60)).padStart(2, "0");
+                const s = String(secondsLeft % 60).padStart(2, "0");
+                timerEl.innerText = "Энергия: " + m + ":" + s;
+            } else {
+                timerEl.innerText = "Энергия: 00:00 (Перезарядка)";
+            }
+        }, 1000);
+
+        const videoEl = document.getElementById("heroVideo");
+        const imgEl = document.getElementById("heroFallbackImg");
+        const avatarBox = document.getElementById("avatarContainer");
+        const statusBadge = document.getElementById("statusBadge");
+        const boardContent = document.getElementById("boardContent");
+        const micBtn = document.getElementById("micBtn");
+        const textInput = document.getElementById("textInput");
+
+        const canvasFallback = document.createElement("canvas");
+        canvasFallback.width = 220;
+        canvasFallback.height = 220;
+        canvasFallback.className = "avatar-media";
+        avatarBox.appendChild(canvasFallback);
+        canvasFallback.style.display = "none";
+
+        function drawHeroPortrait(key) {
+            const ctx = canvasFallback.getContext("2d");
+            const cfg = {
+                astra: { bg: "#1e1b4b", hair: "#f8fafc", skin: "#ffe4e6", eye: "#06b6d4", accent: "#38bdf8", style: "long" },
+                kai:   { bg: "#1c1917", hair: "#292524", skin: "#d97706", eye: "#451a03", accent: "#f59e0b", style: "curly" },
+                nova:  { bg: "#2e1065", hair: "#c084fc", skin: "#fed7aa", eye: "#a855f7", accent: "#e879f9", style: "bob" },
+                zet:   { bg: "#0f172a", hair: "#1e293b", skin: "#fde68a", eye: "#f97316", accent: "#fb923c", style: "spiky" }
+            }[key];
+
+            ctx.fillStyle = cfg.bg;
+            ctx.fillRect(0, 0, 220, 220);
+
+            const grad = ctx.createRadialGradient(110, 110, 20, 110, 110, 100);
+            grad.addColorStop(0, cfg.accent);
+            grad.addColorStop(1, "transparent");
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, 220, 220);
+
+            ctx.fillStyle = cfg.hair;
+            if (cfg.style === "long") {
+                ctx.fillRect(58, 75, 104, 125);
+            } else if (cfg.style === "curly") {
+                [65, 90, 110, 130, 155].forEach((x, i) => {
+                    ctx.beginPath(); ctx.arc(x, 68 - (i % 2) * 10, 22, 0, Math.PI * 2); ctx.fill();
+                });
+            }
+
+            ctx.fillStyle = "#0f172a";
+            ctx.beginPath(); ctx.ellipse(110, 205, 65, 45, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.strokeStyle = cfg.accent; ctx.lineWidth = 3; ctx.stroke();
+
+            ctx.fillStyle = cfg.skin;
+            ctx.beginPath(); ctx.ellipse(110, 105, 40, 48, 0, 0, Math.PI * 2); ctx.fill();
+
+            ctx.fillStyle = cfg.hair;
+            ctx.beginPath(); ctx.arc(110, 88, 44, Math.PI, 0); ctx.fill();
+
+            ctx.fillStyle = "#ffffff";
+            ctx.beginPath(); ctx.ellipse(93, 102, 8, 5, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.beginPath(); ctx.ellipse(127, 102, 8, 5, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = cfg.eye;
+            ctx.beginPath(); ctx.arc(93, 102, 4, 0, Math.PI * 2); ctx.fill();
+            ctx.beginPath(); ctx.arc(127, 102, 4, 0, Math.PI * 2); ctx.fill();
+
+            ctx.strokeStyle = "#e11d48"; ctx.lineWidth = 3;
+            ctx.beginPath(); ctx.arc(110, 122, 12, 0.15 * Math.PI, 0.85 * Math.PI); ctx.stroke();
+        }
+
+        videoEl.onerror = () => {
+            videoEl.style.display = "none";
+            canvasFallback.style.display = "block";
+            drawHeroPortrait(currentHero);
+        };
+
+        function loadHero(key) {
+            currentHero = key;
+            chatHistory = [];
+            const h = heroes[key];
+            document.querySelectorAll(".hero-tab").forEach(b => b.classList.toggle("active", b.dataset.hero === key));
+            document.getElementById("heroTitle").innerText = h.name;
+            document.getElementById("heroSub").innerText = h.sub;
+            statusBadge.innerText = h.ready;
+            videoEl.style.display = "block";
+            imgEl.style.display = "none";
+            canvasFallback.style.display = "none";
+            videoEl.src = h.video;
+        }
+        loadHero("astra");
+
+        document.querySelectorAll(".hero-tab").forEach(btn => {
+            btn.addEventListener("click", () => loadHero(btn.dataset.hero));
+        });
+
+        document.querySelectorAll(".vibe-btn").forEach(btn => {
+            btn.addEventListener("click", () => {
+                statusBadge.innerText = btn.dataset.vibe;
+            });
+        });
+
+        function formatBoardHTML(text) {
+            let safe = text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+            safe = safe.replace(/\\frac\{([^}]+)\}\{([^}]+)\}/g, '<span class="frac"><span>$1</span><span>$2</span></span>');
+            safe = safe.replace(/\^2/g, "²").replace(/\^3/g, "³").replace(/\$/g, "");
+            return safe;
+        }
+
+        function cleanSpeech(text) {
+            return text.replace(/\\frac\{([^}]+)\}\{([^}]+)\}/g, "$1 делить на $2").replace(/\^2/g, " в квадрате").replace(/[$*#_`\\{}]/g, " ");
+        }
+
+        function sendTextMessage() {
+            const text = textInput.value.trim();
+            if (!text) return;
+            textInput.value = "";
+            boardContent.innerText = "Искатель: " + text + "\n\nОткрываю свиток знаний...";
+            chatHistory.push({ role: "user", parts: [{ text: text }] });
+            callApi();
+        }
+
+        document.getElementById("sendTextBtn").addEventListener("click", sendTextMessage);
+        textInput.addEventListener("keydown", (e) => {
+            if (e.key === "Enter") sendTextMessage();
+        });
+
+        micBtn.addEventListener("click", async () => {
+            if (window.speechSynthesis) window.speechSynthesis.cancel();
+            avatarBox.classList.remove("speaking-zoom");
+            if (!isRecording) {
+                if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                    alert("Микрофон доступен только по защищённому адресу https://neurorepetitor.up.railway.app");
+                    return;
+                }
+                try {
+                    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                    mediaRecorder = new MediaRecorder(stream);
+                    audioChunks = [];
+                    mediaRecorder.ondataavailable = e => { if (e.data.size > 0) audioChunks.push(e.data); };
+                    mediaRecorder.onstop = () => {
+                        const blob = new Blob(audioChunks, { type: mediaRecorder.mimeType || "audio/webm" });
+                        const reader = new FileReader();
+                        reader.onloadend = () => {
+                            const b64 = reader.result.split(",")[1];
+                            boardContent.innerText = "🎤 Голос принят...\n\nСлушаю и думаю...";
+                            chatHistory.push({
+                                role: "user",
+                                parts: [
+                                    { text: "Ответь на аудиовопрос ученика." },
+                                    { inline_data: { mime_type: blob.type || "audio/webm", data: b64 } }
+                                ]
+                            });
+                            callApi();
+                        };
+                        reader.readAsDataURL(blob);
+                        stream.getTracks().forEach(t => t.stop());
+                    };
+                    mediaRecorder.start();
+                    isRecording = true;
+                    micBtn.classList.add("recording");
+                    micBtn.innerText = "🛑 Остановить и отправить";
+                    statusBadge.innerText = "Слушаю тебя...";
+                } catch (e) {
+                    alert("Не удалось включить микрофон: " + e.message + ". Проверьте разрешение в адресной строке браузера.");
+                }
+            } else {
+                mediaRecorder.stop();
+                isRecording = false;
+                micBtn.classList.remove("recording");
+                micBtn.innerText = "🎤 Спросить голосом";
+            }
+        });
+
+        document.getElementById("stopBtn").addEventListener("click", () => {
+            if (window.speechSynthesis) window.speechSynthesis.cancel();
+            avatarBox.classList.remove("speaking-zoom");
+            statusBadge.innerText = heroes[currentHero].ready;
+        });
+
+        async function callApi() {
+            const mode = document.getElementById("modeSelect").value;
+            const modeRule = mode === "english" ? " Speak mostly English with Russian tips." : " Объясняй кратко (3-4 предложения), не давай списать.";
+            statusBadge.innerText = "Ищу ответ...";
+            try {
+                const res = await fetch(WORKER_URL, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        system_instruction: { parts: [{ text: heroes[currentHero].persona + modeRule }] },
+                        contents: chatHistory
+                    })
+                });
+                const data = await res.json();
+                if (data.error) throw new Error(data.error.message);
+                const reply = data.candidates[0].content.parts[0].text;
+                chatHistory.push({ role: "model", parts: [{ text: reply }] });
+                boardContent.innerHTML = formatBoardHTML(reply);
+                speak(reply, mode);
+            } catch (err) {
+                boardContent.innerText = "Ошибка связи: " + err.message;
+                statusBadge.innerText = "Помехи в портале";
+            }
+        }
+
+        function speak(text, mode) {
+            if (!window.speechSynthesis) return;
+            window.speechSynthesis.cancel();
+            const u = new SpeechSynthesisUtterance(cleanSpeech(text));
+            const h = heroes[currentHero];
+            const voices = window.speechSynthesis.getVoices();
+            const lang = mode === "english" ? "en" : "ru";
+            const filtered = voices.filter(v => v.lang.toLowerCase().startsWith(lang));
+            const rx = h.gender === "female" ? /Svetlana|Irina|Milena|Ava|Jenny|Google русский/i : /Dmitry|Pavel|Maxim|Andrew|Brian/i;
+            u.voice = filtered.find(v => rx.test(v.name)) || filtered[0];
+            u.lang = mode === "english" ? "en-US" : "ru-RU";
+            u.pitch = h.pitch;
+            u.rate = h.rate;
+            u.onstart = () => { avatarBox.classList.add("speaking-zoom"); statusBadge.innerText = "Объясняю..."; };
+            u.onend = () => { avatarBox.classList.remove("speaking-zoom"); statusBadge.innerText = "Жду твой ответ"; };
+            window.speechSynthesis.speak(u);
+        }
+    </script>
+</body>
+</html>
