@@ -759,6 +759,7 @@
                 }
             }
 
+            
             function loadHeroMedia(heroKey) {
                 var h = heroes[heroKey], cond = getDailyHeroCondition(heroKey);
                 document.getElementById("heroTitle").innerText = h.name;
@@ -768,9 +769,14 @@
                 document.getElementById("weatherOverlay").className = "weather-overlay " + cond.weatherClass;
                 heroVideo.style.display = "none"; heroImg.style.display = "none"; heroCanvas.style.display = "none";
 
-                function showPhotoOrFallback() {
-                    heroImg.onload = function () { heroImg.style.display = "block"; };
-                    heroImg.onerror = function () {
+                var capName = heroKey[0].toUpperCase() + heroKey.slice(1);
+                var imgList = [
+                    heroKey + ".png", heroKey + ".jpg", heroKey + ".jpeg", heroKey + ".webp",
+                    capName + ".png", capName + ".jpg", capName + ".jpeg", capName + ".webp"
+                ];
+
+                function tryImg(idx) {
+                    if (idx >= imgList.length) {
                         heroCanvas.style.display = "block";
                         var cx = heroCanvas.getContext("2d");
                         var grad = cx.createLinearGradient(0, 0, 224, 224);
@@ -778,16 +784,19 @@
                         cx.fillStyle = grad; cx.fillRect(0, 0, 224, 224);
                         cx.fillStyle = "#F8FAFC"; cx.font = "bold 76px sans-serif"; cx.textAlign = "center";
                         cx.fillText(h.name[0], 112, 138);
-                    };
-                    heroImg.src = h.image + "?v=2";
+                        return;
+                    }
+                    heroImg.onload = function () { heroImg.style.display = "block"; };
+                    heroImg.onerror = function () { tryImg(idx + 1); };
+                    heroImg.src = imgList[idx];
                 }
 
                 if (h.video) {
                     heroVideo.onloadeddata = function () { heroVideo.style.display = "block"; };
-                    heroVideo.onerror = showPhotoOrFallback;
+                    heroVideo.onerror = function () { tryImg(0); };
                     heroVideo.src = h.video;
                 } else {
-                    showPhotoOrFallback();
+                    tryImg(0);
                 }
             }
 
@@ -805,6 +814,40 @@
                 var h = heroes[currentHero];
                 setAvatarState("speaking", "Говорит: " + h.name.split(" ")[0]);
                 var pulseT = 0;
+                function animateMouth() {
+                    pulseT += 0.25;
+                    lipOverlay.style.opacity = "0.85";
+                    lipOverlay.style.height = (5 + Math.abs(Math.sin(pulseT)) * 12) + "px";
+                    lipAnimFrame = requestAnimationFrame(animateMouth);
+                }
+                animateMouth();
+                try {
+                    var res = await fetch(TTS_URL, {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({ text: clean, voice: h.geminiVoice })
+                    });
+                    if (res.ok) {
+                        var audioBlob = await res.blob();
+                        var blobUrl = URL.createObjectURL(audioBlob);
+                        currentAudio = new Audio(blobUrl);
+                        currentAudio.onended = function () { URL.revokeObjectURL(blobUrl); setAvatarState(null, h.ready); };
+                        await currentAudio.play();
+                        return;
+                    }
+                } catch (e) {}
+                if (window.speechSynthesis) {
+                    var utt = new SpeechSynthesisUtterance(clean);
+                    var voices = window.speechSynthesis.getVoices();
+                    var ruVoice = voices.find(function (v) { return v.lang && v.lang.indexOf("ru") !== -1; });
+                    if (ruVoice) utt.voice = ruVoice;
+                    utt.lang = "ru-RU";
+                    utt.onend = function () { setAvatarState(null, h.ready); };
+                    utt.onerror = function () { setAvatarState(null, h.ready); };
+                    window.speechSynthesis.speak(utt);
+                } else { setAvatarState(null, h.ready); }
+            }
+
                 function animateMouth() {
                     pulseT += 0.25;
                     lipOverlay.style.opacity = "0.85";
