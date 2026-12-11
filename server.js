@@ -16,7 +16,8 @@ const server = http.createServer(async (req, res) => {
         }
 
         const host = ["generativelanguage", "googleapis", "com"].join(".");
-        const apiUrl = "https://" + host + "/v1beta/models/gemini-2.5-flash:generateContent";
+        const apiUrl = "https://" + host + "/v1beta/models/gemini-3.5-flash-lite:generateContent";
+
 
         const gRes = await fetch(
           apiUrl,
