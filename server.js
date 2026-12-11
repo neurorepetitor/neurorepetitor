@@ -94,17 +94,7 @@ async function generateGeminiSpeech(text, voiceName) {
         contentType: "audio/wav"
       };
     }
-  }
-
-  throw new Error(lastError);
-}
-
-      return {
-        buffer: Buffer.concat([wavHeader, rawBuf]),
-        contentType: "audio/wav"
-      };
-    }
-  }
+ 
 
   throw new Error(lastError);
 }
