@@ -969,7 +969,7 @@
                 };
             });
 
-            var CHESS_GLYPHS = { r:"♜", n:"♞", b:"♝", q:"♛", k:"♚", p:"♟", R:"♖", N:"♘", B:"♗", Q:"♕", K:"♔", P:"♙" };
+                       var CHESS_GLYPHS = { r:"♜", n:"♞", b:"♝", q:"♛", k:"♚", p:"♟", R:"♖", N:"♘", B:"♗", Q:"♕", K:"♔", P:"♙" };
             var chessGrid = null, selSq = null, chessStatus = "Твой ход (белые)!";
             function initChessBoard() {
                 chessGrid = [
@@ -1007,7 +1007,6 @@
                 if (t === "q") return (dr === 0 || dc === 0 || adr === adc) && pathClear();
                 return false;
             }
-
             function makeBotChessMove() {
                 var moves = [];
                 for (var r1 = 0; r1 < 8; r1++) {
@@ -1033,70 +1032,6 @@
                 chessStatus = "Наставник сходил! Твой ход (белые).";
                 renderRecessGame("chess");
             }
-
-            function renderRecessGame(tab) {
-                avatarStage.classList.remove("anim-exercise", "anim-chess-pull");
-                if (propBadge) propBadge.classList.remove("active");
-                if (tab === "soul") {
-                    recessArea.innerHTML = '<div style="font-size:13px;color:#CBD5E1;">Расскажи, как прошёл день, о чём мечтаешь или какую книгу/игру обсудим!</div>';
-                } else if (tab === "chess") {
-                    avatarStage.classList.add("anim-chess-pull");
-                    showProp("♟️ Достал шахматы из-под стола", 3500);
-                    if (!chessGrid) initChessBoard();
-                    recessArea.innerHTML = '<div class="chess-wrap"><div id="chessStat" style="font-size:13px;color:#38BDF8;font-weight:700;">' + chessStatus + '</div><div id="chessBoardEl" class="chess-board"></div><button type="button" id="resetChessBtn" style="font-size:12px;padding:6px 12px;">🔄 Новая партия</button></div>';
-                    var boardEl = document.getElementById("chessBoardEl");
-            function canChessMove(r1, c1, r2, c2) {
-                if (r1 === r2 && c1 === c2) return false;
-                var p = chessGrid[r1][c1], target = chessGrid[r2][c2];
-                if (!p) return false;
-                var white = isWhitePiece(p);
-                if (target && (white ? isWhitePiece(target) : isBlackPiece(target))) return false;
-                var dr = r2 - r1, dc = c2 - c1, adr = Math.abs(dr), adc = Math.abs(dc), t = p.toLowerCase();
-                function pathClear() {
-                    var sr = Math.sign(dr), sc = Math.sign(dc), cr = r1 + sr, cc = c1 + sc;
-                    while (cr !== r2 || cc !== c2) { if (chessGrid[cr][cc]) return false; cr += sr; cc += sc; }
-                    return true;
-                }
-                if (t === "p") {
-                    var dir = white ? -1 : 1, startRow = white ? 6 : 1;
-                    if (dc === 0 && !target && dr === dir) return true;
-                    if (dc === 0 && !target && r1 === startRow && dr === 2 * dir && !chessGrid[r1 + dir][c1]) return true;
-                    return adc === 1 && dr === dir && Boolean(target);
-                }
-                if (t === "n") return (adr === 2 && adc === 1) || (adr === 1 && adc === 2);
-                if (t === "k") return adr <= 1 && adc <= 1;
-                if (t === "r") return (dr === 0 || dc === 0) && pathClear();
-                if (t === "b") return adr === adc && pathClear();
-                if (t === "q") return (dr === 0 || dc === 0 || adr === adc) && pathClear();
-                return false;
-            }
-
-            function makeBotChessMove() {
-                var moves = [];
-                for (var r1 = 0; r1 < 8; r1++) {
-                    for (var c1 = 0; c1 < 8; c1++) {
-                        if (!isBlackPiece(chessGrid[r1][c1])) continue;
-                        for (var r2 = 0; r2 < 8; r2++) {
-                            for (var c2 = 0; c2 < 8; c2++) {
-                                if (canChessMove(r1, c1, r2, c2)) {
-                                    var score = chessGrid[r2][c2] ? 10 : (r2 > r1 ? 2 : 1);
-                                    moves.push({ r1: r1, c1: c1, r2: r2, c2: c2, score: score });
-                                }
-                            }
-                        }
-                    }
-                }
-                if (!moves.length) { chessStatus = "Партия окончена! Отличная игра!"; renderRecessGame("chess"); return; }
-                moves.sort(function (a, b) { return b.score - a.score; });
-                var top = moves.slice(0, Math.min(3, moves.length));
-                var mv = top[Math.floor(Math.random() * top.length)];
-                var piece = chessGrid[mv.r1][mv.c1];
-                chessGrid[mv.r2][mv.c2] = (piece === "p" && mv.r2 === 7) ? "q" : piece;
-                chessGrid[mv.r1][mv.c1] = "";
-                chessStatus = "Наставник сходил! Твой ход (белые).";
-                renderRecessGame("chess");
-            }
-
             function renderRecessGame(tab) {
                 avatarStage.classList.remove("anim-exercise", "anim-chess-pull");
                 if (propBadge) propBadge.classList.remove("active");
