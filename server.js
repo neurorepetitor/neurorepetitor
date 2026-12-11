@@ -30,24 +30,28 @@ function createWavHeader(pcmByteLength, sampleRate = 24000, numChannels = 1, bit
 async function generateGeminiSpeech(text, voiceName) {
   const host = ["generativelanguage", "googleapis", "com"].join(".");
   const models = [
-    "gemini-3.8-flash-lite-tts",
-    "gemini-3.8-flash-tts"
+    "gemini-3.8-flash-tts",
+    "gemini-3.8-flash-lite-tts"
   ];
 
   const payload = {
     contents: [
       {
         role: "user",
-        parts: [{ text: text }]
+        parts: [
+          {
+            text: text,
+            speech_metadata: { style: "warm, friendly and expressive" }
+          }
+        ]
       }
     ],
     generationConfig: {
       responseModalities: ["AUDIO"],
       speechConfig: {
+        languageCode: "ru-RU",
         voiceConfig: {
-          prebuiltVoiceConfig: {
-            voiceName: voiceName || "Sulafat"
-          }
+          voice: voiceName || "Sulafat"
         }
       }
     }
@@ -75,7 +79,7 @@ async function generateGeminiSpeech(text, voiceName) {
     const parts = gData?.candidates?.[0]?.content?.parts || [];
     const audioPart = parts.find(p => p.inlineData && p.inlineData.data);
     if (audioPart) {
-      const mimeType = audioPart.inlineData.mimeType || "audio/L16;rate=24000";
+      const mimeType = audioPart.inlineData.mimeType || "audio/wav";
       const rawBuf = Buffer.from(audioPart.inlineData.data, "base64");
 
       if (mimeType.includes("wav") || mimeType.includes("mp3") || mimeType.includes("ogg")) {
@@ -85,6 +89,16 @@ async function generateGeminiSpeech(text, voiceName) {
       const rateMatch = mimeType.match(/rate=(\d+)/i);
       const sampleRate = rateMatch ? parseInt(rateMatch[1], 10) : 24000;
       const wavHeader = createWavHeader(rawBuf.length, sampleRate, 1, 16);
+      return {
+        buffer: Buffer.concat([wavHeader, rawBuf]),
+        contentType: "audio/wav"
+      };
+    }
+  }
+
+  throw new Error(lastError);
+}
+
       return {
         buffer: Buffer.concat([wavHeader, rawBuf]),
         contentType: "audio/wav"
