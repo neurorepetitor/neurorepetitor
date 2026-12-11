@@ -910,7 +910,7 @@
                 }
             }
 
-            // 3 смайла обратной связи ученика учителю
+                       // 3 смайла обратной связи ученика учителю
             document.querySelectorAll(".fb-btn").forEach(function (btn) {
                 btn.onclick = function () {
                     var fb = this.dataset.fb;
@@ -920,8 +920,10 @@
                 };
             });
 
-                        function switchHero(heroKey) {
+            function switchHero(heroKey) {
                 currentHero = heroKey; chatHistory = []; clearBoardVisuals();
+                avatarStage.classList.remove("anim-exercise", "anim-chess-pull", "anim-rocking");
+                if (propBadge) propBadge.classList.remove("active");
                 document.querySelectorAll(".hero-tab").forEach(function (t) { t.classList.toggle("active", t.dataset.hero === heroKey); });
                 loadHeroMedia(heroKey);
                 var greet = getDailyHeroCondition(heroKey).sneezePrefix + heroes[heroKey].greeting;
@@ -929,7 +931,6 @@
                 setAvatarState(null, heroes[heroKey].ready);
                 speakText(greet);
             }
-
             document.querySelectorAll(".hero-tab").forEach(function (tab) { tab.onclick = function () { switchHero(this.dataset.hero); }; });
 
             document.querySelectorAll(".subj-chip").forEach(function (chip) {
@@ -939,16 +940,24 @@
                     currentSubject = this.dataset.subj;
                     document.getElementById("activeSubjectLabel").innerText = "Предмет: " + currentSubject;
                     clearBoardVisuals();
-                    if (this.dataset.hero && this.dataset.hero !== currentHero) switchHero(this.dataset.hero);
-                    boardContent.innerText = "Новая тема: " + currentSubject + ". Задай свой вопрос или расскажи, что нужно разобрать!";
+                    var intro = "Новая тема: " + currentSubject + ". Задай свой вопрос или расскажи, что нужно разобрать!";
+                    if (this.dataset.hero && this.dataset.hero !== currentHero) {
+                        switchHero(this.dataset.hero);
+                        intro = heroes[this.dataset.hero].greeting + " Тема: " + currentSubject + ".";
+                    }
+                    boardContent.innerText = intro;
+                    speakText(intro);
                 };
             });
-            // Режимы и Переменка (Шахматы с партией, Разминка, Угадай слово)
+
+            // Режимы и Переменка (Шахматы из-под стола, Зарядка, По душам, Угадай слово)
             var recessPanel = document.getElementById("recessPanel"), recessArea = document.getElementById("recessArea");
             var modeSelect = document.getElementById("modeSelect");
             modeSelect.onchange = function () {
                 var isRecess = this.value === "recess";
                 recessPanel.classList.toggle("active", isRecess);
+                avatarStage.classList.remove("anim-exercise", "anim-chess-pull");
+                if (!isRecess && propBadge) propBadge.classList.remove("active");
                 if (isRecess) renderRecessGame(activeRecessTab);
             };
             document.querySelectorAll(".recess-btn").forEach(function (btn) {
@@ -964,14 +973,10 @@
             var chessGrid = null, selSq = null, chessStatus = "Твой ход (белые)!";
             function initChessBoard() {
                 chessGrid = [
-                    ["r","n","b","q","k","b","n","r"],
-                    ["p","p","p","p","p","p","p","p"],
-                    ["","","","","","","",""],
-                    ["","","","","","","",""],
-                    ["","","","","","","",""],
-                    ["","","","","","","",""],
-                    ["P","P","P","P","P","P","P","P"],
-                    ["R","N","B","Q","K","B","N","R"]
+                    ["r","n","b","q","k","b","n","r"], ["p","p","p","p","p","p","p","p"],
+                    ["","","","","","","",""], ["","","","","","","",""],
+                    ["","","","","","","",""], ["","","","","","","",""],
+                    ["P","P","P","P","P","P","P","P"], ["R","N","B","Q","K","B","N","R"]
                 ];
                 selSq = null; chessStatus = "Твой ход (белые)!";
             }
@@ -993,8 +998,7 @@
                     var dir = white ? -1 : 1, startRow = white ? 6 : 1;
                     if (dc === 0 && !target && dr === dir) return true;
                     if (dc === 0 && !target && r1 === startRow && dr === 2 * dir && !chessGrid[r1 + dir][c1]) return true;
-                    if (adc === 1 && dr === dir && target) return true;
-                    return false;
+                    return adc === 1 && dr === dir && Boolean(target);
                 }
                 if (t === "n") return (adr === 2 && adc === 1) || (adr === 1 && adc === 2);
                 if (t === "k") return adr <= 1 && adc <= 1;
@@ -1003,6 +1007,7 @@
                 if (t === "q") return (dr === 0 || dc === 0 || adr === adc) && pathClear();
                 return false;
             }
+
             function makeBotChessMove() {
                 var moves = [];
                 for (var r1 = 0; r1 < 8; r1++) {
@@ -1028,10 +1033,78 @@
                 chessStatus = "Наставник сходил! Твой ход (белые).";
                 renderRecessGame("chess");
             }
+
             function renderRecessGame(tab) {
+                avatarStage.classList.remove("anim-exercise", "anim-chess-pull");
+                if (propBadge) propBadge.classList.remove("active");
                 if (tab === "soul") {
                     recessArea.innerHTML = '<div style="font-size:13px;color:#CBD5E1;">Расскажи, как прошёл день, о чём мечтаешь или какую книгу/игру обсудим!</div>';
                 } else if (tab === "chess") {
+                    avatarStage.classList.add("anim-chess-pull");
+                    showProp("♟️ Достал шахматы из-под стола", 3500);
+                    if (!chessGrid) initChessBoard();
+                    recessArea.innerHTML = '<div class="chess-wrap"><div id="chessStat" style="font-size:13px;color:#38BDF8;font-weight:700;">' + chessStatus + '</div><div id="chessBoardEl" class="chess-board"></div><button type="button" id="resetChessBtn" style="font-size:12px;padding:6px 12px;">🔄 Новая партия</button></div>';
+                    var boardEl = document.getElementById("chessBoardEl");
+            function canChessMove(r1, c1, r2, c2) {
+                if (r1 === r2 && c1 === c2) return false;
+                var p = chessGrid[r1][c1], target = chessGrid[r2][c2];
+                if (!p) return false;
+                var white = isWhitePiece(p);
+                if (target && (white ? isWhitePiece(target) : isBlackPiece(target))) return false;
+                var dr = r2 - r1, dc = c2 - c1, adr = Math.abs(dr), adc = Math.abs(dc), t = p.toLowerCase();
+                function pathClear() {
+                    var sr = Math.sign(dr), sc = Math.sign(dc), cr = r1 + sr, cc = c1 + sc;
+                    while (cr !== r2 || cc !== c2) { if (chessGrid[cr][cc]) return false; cr += sr; cc += sc; }
+                    return true;
+                }
+                if (t === "p") {
+                    var dir = white ? -1 : 1, startRow = white ? 6 : 1;
+                    if (dc === 0 && !target && dr === dir) return true;
+                    if (dc === 0 && !target && r1 === startRow && dr === 2 * dir && !chessGrid[r1 + dir][c1]) return true;
+                    return adc === 1 && dr === dir && Boolean(target);
+                }
+                if (t === "n") return (adr === 2 && adc === 1) || (adr === 1 && adc === 2);
+                if (t === "k") return adr <= 1 && adc <= 1;
+                if (t === "r") return (dr === 0 || dc === 0) && pathClear();
+                if (t === "b") return adr === adc && pathClear();
+                if (t === "q") return (dr === 0 || dc === 0 || adr === adc) && pathClear();
+                return false;
+            }
+
+            function makeBotChessMove() {
+                var moves = [];
+                for (var r1 = 0; r1 < 8; r1++) {
+                    for (var c1 = 0; c1 < 8; c1++) {
+                        if (!isBlackPiece(chessGrid[r1][c1])) continue;
+                        for (var r2 = 0; r2 < 8; r2++) {
+                            for (var c2 = 0; c2 < 8; c2++) {
+                                if (canChessMove(r1, c1, r2, c2)) {
+                                    var score = chessGrid[r2][c2] ? 10 : (r2 > r1 ? 2 : 1);
+                                    moves.push({ r1: r1, c1: c1, r2: r2, c2: c2, score: score });
+                                }
+                            }
+                        }
+                    }
+                }
+                if (!moves.length) { chessStatus = "Партия окончена! Отличная игра!"; renderRecessGame("chess"); return; }
+                moves.sort(function (a, b) { return b.score - a.score; });
+                var top = moves.slice(0, Math.min(3, moves.length));
+                var mv = top[Math.floor(Math.random() * top.length)];
+                var piece = chessGrid[mv.r1][mv.c1];
+                chessGrid[mv.r2][mv.c2] = (piece === "p" && mv.r2 === 7) ? "q" : piece;
+                chessGrid[mv.r1][mv.c1] = "";
+                chessStatus = "Наставник сходил! Твой ход (белые).";
+                renderRecessGame("chess");
+            }
+
+            function renderRecessGame(tab) {
+                avatarStage.classList.remove("anim-exercise", "anim-chess-pull");
+                if (propBadge) propBadge.classList.remove("active");
+                if (tab === "soul") {
+                    recessArea.innerHTML = '<div style="font-size:13px;color:#CBD5E1;">Расскажи, как прошёл день, о чём мечтаешь или какую книгу/игру обсудим!</div>';
+                } else if (tab === "chess") {
+                    avatarStage.classList.add("anim-chess-pull");
+                    showProp("♟️ Достал шахматы из-под стола", 3500);
                     if (!chessGrid) initChessBoard();
                     recessArea.innerHTML = '<div class="chess-wrap"><div id="chessStat" style="font-size:13px;color:#38BDF8;font-weight:700;">' + chessStatus + '</div><div id="chessBoardEl" class="chess-board"></div><button type="button" id="resetChessBtn" style="font-size:12px;padding:6px 12px;">🔄 Новая партия</button></div>';
                     var boardEl = document.getElementById("chessBoardEl");
@@ -1062,8 +1135,14 @@
                     }
                     document.getElementById("resetChessBtn").onclick = function () { initChessBoard(); renderRecessGame("chess"); };
                 } else if (tab === "stretch") {
+                    avatarStage.classList.add("anim-exercise");
+                    showProp("🤸 Делаем зарядку вместе!", 0);
                     recessArea.innerHTML = '<div style="font-size:13px;color:#A7F3D0;margin-bottom:8px;">🤸 Потянись руками вверх на вдохе, затем посмотри вдаль в окно 10 секунд — глаза и спина скажут спасибо!</div><button type="button" id="doneStretchBtn" style="font-size:12px;padding:6px 12px;">✅ Сделал разминку!</button>';
-                    document.getElementById("doneStretchBtn").onclick = function () { sendMessage("Я сделал разминку для глаз и спины!", false); };
+                    document.getElementById("doneStretchBtn").onclick = function () {
+                        avatarStage.classList.remove("anim-exercise");
+                        if (propBadge) propBadge.classList.remove("active");
+                        sendMessage("Я сделал разминку для глаз и спины!", false);
+                    };
                 } else {
                     recessArea.innerHTML = '<div style="font-size:13px;color:#FDE68A;margin-bottom:8px;">🧩 Нажми кнопку — наставник загадает слово по теме «' + currentSubject + '» и даст первую подсказку!</div><button type="button" id="startGuessBtn" style="font-size:12px;padding:6px 12px;">🎲 Загадать слово</button>';
                     document.getElementById("startGuessBtn").onclick = function () { sendMessage("Сыграем в «Угадай слово»! Загадай одно слово и дай мне первую подсказку.", false); };
@@ -1107,6 +1186,7 @@
 
             loadHeroMedia("astra");
             checkBirthday();
+            resetIdleRockTimer();
         })();
     </script>
 </body>
