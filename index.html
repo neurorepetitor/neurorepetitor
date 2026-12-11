@@ -948,16 +948,33 @@
             }
 
                 
-
-                       // 3 смайла обратной связи ученика учителю
+            // 3 смайла обратной связи ученика учителю (с подсветкой, живой реакцией и озвучкой)
             document.querySelectorAll(".fb-btn").forEach(function (btn) {
                 btn.onclick = function () {
-                    var fb = this.dataset.fb;
-                    if (fb === "great") sendMessage("🤩 Я всё отлично понял! Давай дальше или закрепим!", false);
-                    else if (fb === "medium") sendMessage("🤔 Я понял средне, есть небольшие сомнения. Уточни, пожалуйста, ключевой момент!", false);
-                    else sendMessage("😕 Мне пока непонятно. Объясни, пожалуйста, ещё проще и нагляднее!", false);
+                    document.querySelectorAll(".fb-btn").forEach(function (b) {
+                        b.style.borderColor = "#334155";
+                        b.style.boxShadow = "none";
+                    });
+                    this.style.borderColor = "#38BDF8";
+                    this.style.boxShadow = "0 0 14px rgba(56, 189, 248, 0.55)";
+
+                    var fb = this.dataset.fb, h = heroes[currentHero];
+                    var quickReply = "";
+                    if (fb === "great") {
+                        showProp("🤩 Ученик всё понял!", 2500);
+                        quickReply = "Здорово! Очень рад, что тема стала понятной! Двигаемся дальше или закрепим на примере?";
+                    } else if (fb === "medium") {
+                        showProp("🤔 Разбираем детали", 2500);
+                        quickReply = "Ничего страшного, давай уточним! Напиши или скажи, какой именно шаг вызвал сомнения?";
+                    } else {
+                        showProp("💡 Объясняю проще", 2500);
+                        quickReply = "Спасибо, что сказал честно! Давай разберём это совсем простыми словами и с наглядным примером.";
+                    }
+                    boardContent.innerText = quickReply;
+                    speakText(quickReply);
                 };
             });
+
 
             function switchHero(heroKey) {
                 currentHero = heroKey; chatHistory = []; clearBoardVisuals();
