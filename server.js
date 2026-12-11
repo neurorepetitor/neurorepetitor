@@ -143,13 +143,13 @@ const server = http.createServer(async (req, res) => {
             parts: [
               {
                 text: (parsed.systemPrompt || "Ты добрый наставник.") +
-                  " Отвечай живо, по делу и кратко (2–3 коротких предложения), без длинных вступлений."
+                  " Отвечай очень коротко и живо — 1–2 предложения (до 150 символов) "
               }
             ]
           },
           contents,
           generationConfig: {
-            maxOutputTokens: 220,
+            maxOutputTokens: 120,
             thinkingConfig: { thinkingLevel: "MINIMAL" }
           }
         };
