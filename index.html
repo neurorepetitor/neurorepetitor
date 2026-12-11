@@ -1283,6 +1283,32 @@
                     onTeacherFinishSpeaking();
                 }
             }
+            var sendBtnEl = document.getElementById("sendTextBtn");
+            var textInpEl = document.getElementById("textInput");
+            if (sendBtnEl && textInpEl) {
+                sendBtnEl.onclick = function () {
+                    var val = textInpEl.value.trim();
+                    if (!val) return;
+                    textInpEl.value = "";
+                    sendMessage(val, false);
+                };
+                textInpEl.onkeydown = function (e) {
+                    if (e.key === "Enter") sendBtnEl.click();
+                };
+            }
+            if (talkToggleBtn) {
+                talkToggleBtn.onclick = function () {
+                    if (tvOffOverlay) tvOffOverlay.classList.remove("active");
+                    if (isConversationActive) {
+                        isConversationActive = false; silenceCount = 0; updateTalkButtonUI();
+                        if (isRec && recognition) recognition.stop();
+                        stopAudio();
+                    } else {
+                        isConversationActive = true; silenceCount = 0; updateTalkButtonUI();
+                        stopAudio(); startListeningCycle();
+                    }
+                };
+            }
 
             loadHeroMedia("astra");
             checkBirthday();
