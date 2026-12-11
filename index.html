@@ -746,18 +746,18 @@
                 return cond;
             }
 
-            function setAvatarState(state, text) {
+                        function setAvatarState(state, text) {
                 avatarContainer.classList.remove("state-speaking", "state-listening", "state-thinking");
                 if (state) avatarContainer.classList.add("state-" + state);
                 statusBadge.innerText = text;
+                if (lipOverlay) lipOverlay.style.opacity = "0";
                 if (state === "speaking") {
                     if (heroVideo.style.display !== "none") heroVideo.play().catch(function () {});
                 } else {
-                    if (lipAnimFrame) cancelAnimationFrame(lipAnimFrame);
-                    lipOverlay.style.opacity = "0";
                     if (heroVideo.style.display !== "none") heroVideo.pause();
                 }
             }
+
             function loadHeroMedia(heroKey) {
                 var h = heroes[heroKey], cond = getDailyHeroCondition(heroKey);
                 document.getElementById("heroTitle").innerText = h.name;
@@ -811,14 +811,6 @@
                 if (!clean) return;
                 var h = heroes[currentHero];
                 setAvatarState("speaking", "Говорит: " + h.name.split(" ")[0]);
-                var pulseT = 0;
-                function animateMouth() {
-                    pulseT += 0.25;
-                    lipOverlay.style.opacity = "0.85";
-                    lipOverlay.style.height = (5 + Math.abs(Math.sin(pulseT)) * 12) + "px";
-                    lipAnimFrame = requestAnimationFrame(animateMouth);
-                }
-                animateMouth();
                 try {
                     var res = await fetch(TTS_URL, {
                         method: "POST",
@@ -832,8 +824,13 @@
                         currentAudio.onended = function () { URL.revokeObjectURL(blobUrl); setAvatarState(null, h.ready); };
                         await currentAudio.play();
                         return;
+                    } else {
+                        var errInfo = await res.json().catch(function () { return {}; });
+                        console.warn("TTS сервер (" + res.status + "):", errInfo.error || "ошибка");
                     }
-                } catch (e) {}
+                } catch (e) {
+                    console.warn("TTS сеть:", e);
+                }
                 if (window.speechSynthesis) {
                     var utt = new SpeechSynthesisUtterance(clean);
                     var voices = window.speechSynthesis.getVoices();
@@ -855,6 +852,7 @@
                 boardContent.scrollTop = 0;
                 return visibleText;
             }
+
 
             async function sendMessage(userText, isNewTopic) {
                 if (!userText.trim()) return;
@@ -937,13 +935,16 @@
                 };
             });
 
-            function switchHero(heroKey) {
+                        function switchHero(heroKey) {
                 currentHero = heroKey; chatHistory = []; clearBoardVisuals();
                 document.querySelectorAll(".hero-tab").forEach(function (t) { t.classList.toggle("active", t.dataset.hero === heroKey); });
                 loadHeroMedia(heroKey);
-                boardContent.innerText = getDailyHeroCondition(heroKey).sneezePrefix + heroes[heroKey].greeting;
+                var greet = getDailyHeroCondition(heroKey).sneezePrefix + heroes[heroKey].greeting;
+                boardContent.innerText = greet;
                 setAvatarState(null, heroes[heroKey].ready);
+                speakText(greet);
             }
+
             document.querySelectorAll(".hero-tab").forEach(function (tab) { tab.onclick = function () { switchHero(this.dataset.hero); }; });
 
             document.querySelectorAll(".subj-chip").forEach(function (chip) {
