@@ -8,345 +8,70 @@
     <link rel="preconnect" href="https://gstatic.com" crossorigin>
     <link href="https://googleapis.com" rel="stylesheet">
     <style>
-        :root {
-            --primary: #6366F1;
-            --accent: #06B6D4;
-            --bg: #0F172A;
-            --card: #1E293B;
-            --text: #F8FAFC;
-        }
+        :root { --primary: #6366F1; --accent: #06B6D4; --bg: #0F172A; --card: #1E293B; --text: #F8FAFC; }
         * { box-sizing: border-box; }
-        body {
-            font-family: 'Segoe UI', system-ui, sans-serif;
-            background: var(--bg);
-            color: var(--text);
-            margin: 0;
-            padding: 16px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-        }
-        .top-bar, .subjects-bar, .main-grid {
-            width: 100%;
-            max-width: 1280px;
-        }
-        .top-bar {
-            background: var(--card);
-            padding: 12px 20px;
-            border-radius: 16px;
-            border: 1px solid #334155;
-            margin-bottom: 12px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 10px;
-        }
-        .brand {
-            font-weight: 800;
-            font-size: 19px;
-            background: linear-gradient(90deg, #38BDF8, #D946EF);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-        }
-        .top-controls {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            flex-wrap: wrap;
-        }
-        .bday-btn {
-            background: rgba(244, 114, 182, 0.16);
-            color: #F9A8D4;
-            border: 1px solid rgba(244, 114, 182, 0.35);
-            padding: 7px 13px;
-            border-radius: 20px;
-            font-weight: 700;
-            font-size: 12px;
-            cursor: pointer;
-        }
-        .timer-badge {
-            background: rgba(245, 158, 11, 0.15);
-            color: #FBBF24;
-            border: 1px solid rgba(245, 158, 11, 0.3);
-            padding: 6px 12px;
-            border-radius: 20px;
-            font-weight: 700;
-            font-size: 13px;
-        }
-        select, button, input {
-            padding: 9px 13px;
-            border-radius: 10px;
-            border: 1px solid #334155;
-            background: #0F172A;
-            color: white;
-            font-size: 14px;
-            font-weight: 600;
-        }
-        button {
-            background: linear-gradient(135deg, #4F46E5, #0284C7);
-            border: none;
-            cursor: pointer;
-            transition: opacity 0.2s, transform 0.15s;
-        }
+        body { font-family: 'Segoe UI', system-ui, sans-serif; background: var(--bg); color: var(--text); margin: 0; padding: 16px; display: flex; flex-direction: column; align-items: center; }
+        .top-bar, .subjects-bar, .main-grid { width: 100%; max-width: 1280px; }
+        .top-bar { background: var(--card); padding: 12px 20px; border-radius: 16px; border: 1px solid #334155; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+        .brand { font-weight: 800; font-size: 19px; background: linear-gradient(90deg, #38BDF8, #D946EF); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .top-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+        .bday-btn { background: rgba(244, 114, 182, 0.16); color: #F9A8D4; border: 1px solid rgba(244, 114, 182, 0.35); padding: 7px 13px; border-radius: 20px; font-weight: 700; font-size: 12px; cursor: pointer; }
+        .timer-badge { background: rgba(245, 158, 11, 0.15); color: #FBBF24; border: 1px solid rgba(245, 158, 11, 0.3); padding: 6px 12px; border-radius: 20px; font-weight: 700; font-size: 13px; }
+        select, button, input { padding: 9px 13px; border-radius: 10px; border: 1px solid #334155; background: #0F172A; color: white; font-size: 14px; font-weight: 600; }
+        button { background: linear-gradient(135deg, #4F46E5, #0284C7); border: none; cursor: pointer; transition: opacity 0.2s, transform 0.15s; }
         button:hover { opacity: 0.92; }
-        button.recording { background: #DC2626; animation: pulse 1.2s infinite; }
-        .subjects-bar {
-            background: var(--card);
-            border: 1px solid #334155;
-            border-radius: 16px;
-            padding: 10px 14px;
-            margin-bottom: 14px;
-        }
-        .subjects-header {
-            font-size: 11px;
-            font-weight: 700;
-            letter-spacing: 0.05em;
-            text-transform: uppercase;
-            color: #94A3B8;
-            margin-bottom: 8px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-        .subjects-grid {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 6px;
-        }
-        .subj-chip {
-            background: rgba(15, 23, 42, 0.85);
-            border: 1px solid #334155;
-            color: #E2E8F0;
-            padding: 6px 11px;
-            border-radius: 20px;
-            font-size: 12px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.2s ease;
-        }
+        .subjects-bar { background: var(--card); border: 1px solid #334155; border-radius: 16px; padding: 10px 14px; margin-bottom: 14px; }
+        .subjects-header { font-size: 11px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: #94A3B8; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; }
+        .subjects-grid { display: flex; flex-wrap: wrap; gap: 6px; }
+        .subj-chip { background: rgba(15, 23, 42, 0.85); border: 1px solid #334155; color: #E2E8F0; padding: 6px 11px; border-radius: 20px; font-size: 12px; font-weight: 600; cursor: pointer; transition: all 0.2s ease; }
         .subj-chip:hover { border-color: #38BDF8; color: #FFFFFF; transform: translateY(-1px); }
-        .subj-chip.active {
-            background: linear-gradient(135deg, rgba(79, 70, 229, 0.9), rgba(2, 132, 199, 0.9));
-            border-color: #38BDF8;
-            color: #FFFFFF;
-            box-shadow: 0 0 12px rgba(56, 189, 248, 0.35);
-        }
+        .subj-chip.active { background: linear-gradient(135deg, rgba(79, 70, 229, 0.9), rgba(2, 132, 199, 0.9)); border-color: #38BDF8; color: #FFFFFF; box-shadow: 0 0 12px rgba(56, 189, 248, 0.35); }
         .subj-chip.life-skill { border-color: rgba(52, 211, 153, 0.35); color: #A7F3D0; }
-        .subj-chip.life-skill.active {
-            background: linear-gradient(135deg, #059669, #0284C7);
-            border-color: #34D399;
-            color: #FFFFFF;
-        }
-        .main-grid {
-            display: grid;
-            grid-template-columns: 330px 1fr;
-            gap: 20px;
-            align-items: stretch;
-        }
-        @media (max-width: 900px) {
-            .main-grid { grid-template-columns: 1fr; }
-        }
-        .avatar-card {
-            background: var(--card);
-            border-radius: 20px;
-            padding: 18px;
-            text-align: center;
-            border: 1px solid #334155;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-        }
-        .hero-tabs {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 6px;
-            margin-bottom: 14px;
-        }
-        .hero-tab {
-            background: #0F172A;
-            border: 1px solid #334155;
-            padding: 7px 6px;
-            font-size: 12px;
-            border-radius: 10px;
-            color: #F8FAFC;
-        }
-        .hero-tab.active {
-            background: linear-gradient(135deg, #4F46E5, #0284C7);
-            border-color: #38BDF8;
-        }
-        .avatar-box {
-            width: 224px;
-            height: 224px;
-            margin: 0 auto;
-            border-radius: 50%;
-            overflow: hidden;
-            border: 3px solid #38BDF8;
-            box-shadow: 0 0 22px rgba(56, 189, 248, 0.25);
-            position: relative;
-            background: #0F172A;
-            transition: border-color 0.25s ease, box-shadow 0.2s ease, transform 0.45s ease;
-        }
+        .subj-chip.life-skill.active { background: linear-gradient(135deg, #059669, #0284C7); border-color: #34D399; color: #FFFFFF; }
+        .main-grid { display: grid; grid-template-columns: 330px 1fr; gap: 20px; align-items: stretch; }
+        @media (max-width: 900px) { .main-grid { grid-template-columns: 1fr; } }
+        .avatar-card { background: var(--card); border-radius: 20px; padding: 18px; text-align: center; border: 1px solid #334155; display: flex; flex-direction: column; justify-content: space-between; }
+        .hero-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 14px; }
+        .hero-tab { background: #0F172A; border: 1px solid #334155; padding: 7px 6px; font-size: 12px; border-radius: 10px; color: #F8FAFC; }
+        .hero-tab.active { background: linear-gradient(135deg, #4F46E5, #0284C7); border-color: #38BDF8; }
+        .avatar-box { width: 224px; height: 224px; margin: 0 auto; border-radius: 50%; overflow: hidden; border: 3px solid #38BDF8; box-shadow: 0 0 22px rgba(56, 189, 248, 0.25); position: relative; background: #0F172A; transition: border-color 0.25s ease, box-shadow 0.2s ease; }
         .avatar-box.state-speaking { border-color: #F472B6; box-shadow: 0 0 30px rgba(244, 114, 182, 0.65); }
         .avatar-box.state-listening { border-color: #34D399; box-shadow: 0 0 28px rgba(52, 211, 153, 0.5); }
         .avatar-box.state-thinking { border-color: #A78BFA; box-shadow: 0 0 26px rgba(167, 139, 250, 0.45); }
-        .avatar-stage {
-            width: 100%;
-            height: 100%;
-            position: relative;
-            animation: idleBreathe 4.2s ease-in-out infinite;
-            transform-origin: 50% 85%;
-            transition: transform 0.5s ease;
-        }
-        .avatar-media { width: 100%; height: 100%; object-fit: cover; display: block; transition: filter 0.4s ease; }
-        .lip-overlay {
-            position: absolute; left: 50%; top: 63%; width: 28px; height: 4px;
-            transform: translate(-50%, -50%);
-            background: radial-gradient(ellipse at center, rgba(65, 16, 24, 0.88) 0%, rgba(130, 38, 48, 0.65) 65%, transparent 100%);
-            border-radius: 50%; opacity: 0; pointer-events: none;
-            transition: height 0.05s linear, width 0.05s linear, opacity 0.1s ease; z-index: 4;
-        }
-        .outfit-tint { position: absolute; inset: 0; pointer-events: none; mix-blend-mode: color; opacity: 0.18; transition: background 0.5s ease; z-index: 2; }
-        .weather-overlay { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 0.4s ease; z-index: 3; }
+        .avatar-stage { width: 100%; height: 100%; position: relative; animation: idleBreathe 4.2s ease-in-out infinite; transform-origin: 50% 85%; }
+        .avatar-media { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .soft-smile-mouth { position: absolute; left: 50%; top: 63.5%; width: 24px; height: 6px; transform: translate(-50%, -50%); border-bottom: 2.5px solid rgba(185, 85, 95, 0.72); border-radius: 0 0 50% 50%; background: radial-gradient(ellipse at center, rgba(160, 65, 75, 0.35) 0%, transparent 75%); opacity: 0; pointer-events: none; z-index: 4; transition: opacity 0.15s ease, height 0.08s ease, width 0.08s ease; }
+        .outfit-tint { position: absolute; inset: 0; pointer-events: none; mix-blend-mode: color; opacity: 0.18; z-index: 2; }
+        .weather-overlay { position: absolute; inset: 0; pointer-events: none; opacity: 0; z-index: 3; }
         .weather-rain { background: linear-gradient(180deg, rgba(56, 189, 248, 0.2), rgba(15, 23, 42, 0.22)); opacity: 1; }
         .weather-winter { background: radial-gradient(circle at 50% 20%, rgba(186, 230, 253, 0.22), transparent 70%); opacity: 1; }
-        .daily-note {
-            display: inline-block; margin-top: 8px; font-size: 11px; color: #CBD5E1;
-            background: rgba(148, 163, 184, 0.14); border: 1px solid rgba(148, 163, 184, 0.25);
-            padding: 4px 10px; border-radius: 12px;
-        }
-        .feedback-bar {
-            display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 12px;
-        }
-        .fb-btn {
-            background: #0F172A; border: 1px solid #334155; padding: 7px 4px;
-            font-size: 12px; border-radius: 10px; color: #F8FAFC;
-            display: flex; flex-direction: column; align-items: center; gap: 2px;
-        }
+        .daily-note { display: inline-block; margin-top: 8px; font-size: 11px; color: #CBD5E1; background: rgba(148, 163, 184, 0.14); border: 1px solid rgba(148, 163, 184, 0.25); padding: 4px 10px; border-radius: 12px; }
+        .feedback-bar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 12px; }
+        .fb-btn { background: #0F172A; border: 1px solid #334155; padding: 7px 4px; font-size: 12px; border-radius: 10px; color: #F8FAFC; display: flex; flex-direction: column; align-items: center; gap: 2px; }
         .fb-btn:hover { border-color: #38BDF8; transform: translateY(-1px); }
         .fb-btn span.emo { font-size: 18px; }
-        .status-badge {
-            display: inline-block; padding: 5px 14px; border-radius: 20px;
-            font-size: 12px; font-weight: 600; background: rgba(56, 189, 248, 0.15);
-            color: #38BDF8; margin-top: 10px;
-        }
-
-        .board-card {
-            background: var(--card);
-            border-radius: 20px;
-            padding: 20px;
-            border: 1px solid #334155;
-            min-height: 640px;
-            display: flex;
-            flex-direction: column;
-        }
-        .board-header {
-            border-bottom: 1px solid #334155;
-            padding-bottom: 10px;
-            margin-bottom: 10px;
-            font-size: 12px;
-            color: #94A3B8;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 8px;
-        }
-        .board-toolbar {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 6px;
-            align-items: center;
-            background: rgba(15, 23, 42, 0.78);
-            border: 1px solid #334155;
-            border-radius: 12px;
-            padding: 7px 10px;
-            margin-bottom: 10px;
-        }
-        .tool-btn {
-            background: #1E293B;
-            border: 1px solid #475569;
-            color: #E2E8F0;
-            padding: 6px 10px;
-            border-radius: 8px;
-            font-size: 12px;
-            cursor: pointer;
-        }
+        .status-badge { display: inline-block; padding: 5px 14px; border-radius: 20px; font-size: 12px; font-weight: 600; background: rgba(56, 189, 248, 0.15); color: #38BDF8; margin-top: 10px; }
+        .board-card { background: var(--card); border-radius: 20px; padding: 20px; border: 1px solid #334155; min-height: 640px; display: flex; flex-direction: column; }
+        .board-header { border-bottom: 1px solid #334155; padding-bottom: 10px; margin-bottom: 10px; font-size: 12px; color: #94A3B8; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+        .board-toolbar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; background: rgba(15, 23, 42, 0.78); border: 1px solid #334155; border-radius: 12px; padding: 7px 10px; margin-bottom: 10px; }
+        .tool-btn { background: #1E293B; border: 1px solid #475569; color: #E2E8F0; padding: 6px 10px; border-radius: 8px; font-size: 12px; cursor: pointer; }
         .tool-btn.active { background: #0284C7; border-color: #38BDF8; color: #FFF; }
-        .color-dot {
-            width: 22px;
-            height: 22px;
-            border-radius: 50%;
-            border: 2px solid #475569;
-            cursor: pointer;
-            padding: 0;
-            transition: transform 0.15s;
-        }
+        .color-dot { width: 22px; height: 22px; border-radius: 50%; border: 2px solid #475569; cursor: pointer; padding: 0; transition: transform 0.15s; }
         .color-dot.active { border-color: #FFF; transform: scale(1.18); box-shadow: 0 0 8px currentColor; }
-        .board-stage {
-            position: relative;
-            flex: 1;
-            min-height: 440px;
-            border-radius: 14px;
-            overflow: hidden;
-            margin-bottom: 12px;
-            transition: background 0.3s ease, border-color 0.3s ease;
-            border: 2px solid #334155;
-            background: #090D16;
-        }
-        .board-stage.white-magnetic {
-            background: #FFFDF9;
-            border-color: #CBD5E1;
-            color: #1E3A8A;
-            box-shadow: inset 0 2px 10px rgba(15, 23, 42, 0.08);
-        }
-        .board-content {
-            position: relative;
-            z-index: 2;
-            font-size: 17px;
-            line-height: 1.65;
-            height: 100%;
-            max-height: 460px;
-            overflow-y: auto;
-            white-space: pre-wrap;
-            padding: 16px 18px;
-            pointer-events: auto;
-        }
-        .board-stage.white-magnetic .board-content {
-            font-family: 'Bad Script', 'Caveat', cursive, sans-serif;
-            font-size: 22px;
-            line-height: 1.65;
-            color: #1E3A8A;
-        }
-        #drawCanvas {
-            position: absolute; inset: 0; width: 100%; height: 100%; z-index: 3;
-            pointer-events: none; touch-action: none;
-        }
+        .board-stage { position: relative; flex: 1; min-height: 440px; border-radius: 14px; overflow: hidden; margin-bottom: 12px; transition: background 0.3s ease, border-color 0.3s ease; border: 2px solid #334155; background: #090D16; }
+        .board-stage.white-magnetic { background: #FFFDF9; border-color: #CBD5E1; color: #1E3A8A; box-shadow: inset 0 2px 10px rgba(15, 23, 42, 0.08); }
+        .board-content { position: relative; z-index: 2; font-size: 17px; line-height: 1.65; height: 100%; max-height: 460px; overflow-y: auto; white-space: pre-wrap; padding: 16px 18px; }
+        .board-stage.white-magnetic .board-content { font-family: 'Bad Script', 'Caveat', cursive, sans-serif; font-size: 22px; line-height: 1.65; color: #1E3A8A; }
+        #drawCanvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 3; pointer-events: none; touch-action: none; }
         .board-stage.draw-active #drawCanvas { pointer-events: auto; cursor: crosshair; }
         .magnet-layer { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
-        .magnet-card {
-            position: absolute; background: #FFFFFF; color: #0F172A; border: 2px solid #94A3B8;
-            border-radius: 12px; padding: 8px 12px; box-shadow: 0 6px 16px rgba(15, 23, 42, 0.22);
-            pointer-events: auto; cursor: grab; user-select: none; text-align: center;
-            min-width: 96px; animation: magnetPop 0.45s cubic-bezier(0.22, 1, 0.36, 1);
-        }
-        .magnet-card:active { cursor: grabbing; }
-        .magnet-pin {
-            width: 14px; height: 14px; border-radius: 50%; margin: -14px auto 4px;
-            background: radial-gradient(circle at 30% 30%, #F87171, #B91C1C);
-            box-shadow: 0 2px 4px rgba(0,0,0,0.35);
-        }
-        .bday-setup-card {
-            display: none; background: linear-gradient(135deg, rgba(30, 41, 59, 0.98), rgba(49, 16, 66, 0.65));
-            border: 1px solid rgba(244, 114, 182, 0.5); border-radius: 16px; padding: 14px; margin-bottom: 12px;
-        }
+        .magnet-card { position: absolute; background: #FFFFFF; color: #0F172A; border: 2px solid #94A3B8; border-radius: 12px; padding: 8px 12px; box-shadow: 0 6px 16px rgba(15, 23, 42, 0.22); pointer-events: auto; cursor: grab; user-select: none; text-align: center; min-width: 96px; animation: magnetPop 0.45s cubic-bezier(0.22, 1, 0.36, 1); }
+        .magnet-pin { width: 14px; height: 14px; border-radius: 50%; margin: -14px auto 4px; background: radial-gradient(circle at 30% 30%, #F87171, #B91C1C); box-shadow: 0 2px 4px rgba(0,0,0,0.35); }
+        .bday-setup-card { display: none; background: linear-gradient(135deg, rgba(30, 41, 59, 0.98), rgba(49, 16, 66, 0.65)); border: 1px solid rgba(244, 114, 182, 0.5); border-radius: 16px; padding: 14px; margin-bottom: 12px; }
         .bday-setup-card.active { display: block; }
         .bday-form-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; align-items: center; }
         .bday-form-row input { padding: 8px 11px; font-size: 13px; background: rgba(15, 23, 42, 0.9); border: 1px solid rgba(244, 114, 182, 0.4); }
-        .recess-panel {
-            display: none; background: rgba(15, 23, 42, 0.88); border: 1px solid #334155;
-            border-radius: 14px; padding: 14px; margin-bottom: 12px;
-        }
+        .recess-panel { display: none; background: rgba(15, 23, 42, 0.88); border: 1px solid #334155; border-radius: 14px; padding: 14px; margin-bottom: 12px; }
         .recess-panel.active { display: block; }
         .recess-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
         .recess-btn { background: #1E293B; border: 1px solid #475569; font-size: 12px; padding: 7px 11px; border-radius: 8px; color: #F8FAFC; }
@@ -358,124 +83,33 @@
         .chess-sq.dark { background: #475569; color: #F8FAFC; }
         .chess-sq.selected { outline: 3px solid #FBBF24; outline-offset: -3px; }
         .chess-sq.hint { box-shadow: inset 0 0 0 3px #34D399; }
-        .bday-banner {
-            display: none; background: linear-gradient(135deg, rgba(236, 72, 153, 0.2), rgba(99, 102, 241, 0.25));
-            border: 1px solid #F472B6; border-radius: 14px; padding: 12px; margin-bottom: 12px; text-align: center;
-        }
+        .bday-banner { display: none; background: linear-gradient(135deg, rgba(236, 72, 153, 0.2), rgba(99, 102, 241, 0.25)); border: 1px solid #F472B6; border-radius: 14px; padding: 12px; margin-bottom: 12px; text-align: center; }
         .bday-banner.active { display: block; }
         .text-input-bar { display: flex; gap: 8px; }
         .text-input-bar input { flex: 1; font-weight: 400; }
         .controls { margin-top: 12px; display: flex; flex-direction: column; gap: 8px; }
-        @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.65; } 100% { opacity: 1; } }
-        @keyframes idleBreathe { 0%, 100% { transform: scale(1) translateY(0px); } 50% { transform: scale(1.022) translateY(-2px); } }
-        @keyframes magnetPop { 0% { opacity: 0; transform: scale(0.5) rotate(-8deg); } 100% { opacity: 1; transform: scale(1) rotate(0deg); } }
-                /* Живые анимации аватаров и эффект ЭЛТ-телевизора */
-        .avatar-stage.anim-speak {
-            animation: jawSpeak 0.28s ease-in-out infinite alternate;
-        }
-        .avatar-stage.anim-rocking {
-            animation: chairRock 2.8s ease-in-out infinite;
-            transform-origin: 50% 95%;
-        }
-        .avatar-stage.anim-exercise {
-            animation: stretchStand 1.8s ease-in-out infinite;
-        }
-        .avatar-stage.anim-chess-pull {
-            animation: pullFromUnderDesk 1.1s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-        }
-        .prop-badge {
-            position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%);
-            background: rgba(15, 23, 42, 0.9); border: 1px solid #38BDF8;
-            color: #F8FAFC; padding: 4px 12px; border-radius: 14px;
-            font-size: 13px; font-weight: 700; white-space: nowrap;
-            display: none; z-index: 6; box-shadow: 0 4px 12px rgba(0,0,0,0.4);
-        }
+        .avatar-stage.anim-speak { animation: gentleTalk 1.4s ease-in-out infinite; }
+        .avatar-stage.anim-rocking { animation: chairRock 2.8s ease-in-out infinite; transform-origin: 50% 95%; }
+        .avatar-stage.anim-exercise { animation: stretchStand 1.8s ease-in-out infinite; }
+        .avatar-stage.anim-chess-pull { animation: pullFromUnderDesk 1.1s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+        .prop-badge { position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%); background: rgba(15, 23, 42, 0.9); border: 1px solid #38BDF8; color: #F8FAFC; padding: 4px 12px; border-radius: 14px; font-size: 13px; font-weight: 700; white-space: nowrap; display: none; z-index: 6; box-shadow: 0 4px 12px rgba(0,0,0,0.4); }
         .prop-badge.active { display: inline-block; animation: magnetPop 0.4s ease; }
-
-        /* Эффект выключения старого телевизора к середине в чёрный экран */
-        .tv-off-overlay {
-            position: absolute; inset: 0; background: #020617; z-index: 15;
-            display: none; flex-direction: column; align-items: center; justify-content: center;
-            overflow: hidden;
-        }
+        .tv-off-overlay { position: absolute; inset: 0; background: #020617; z-index: 15; display: none; flex-direction: column; align-items: center; justify-content: center; overflow: hidden; }
         .tv-off-overlay.active { display: flex; }
-        .tv-crt-beam {
-            position: absolute; left: 0; right: 0; top: 50%; height: 100%;
-            transform: translateY(-50%); background: #E0F2FE;
-            box-shadow: 0 0 25px #38BDF8, 0 0 50px #FFFFFF;
-            animation: crtCollapse 0.65s cubic-bezier(0.23, 1, 0.32, 1) forwards;
-            pointer-events: none;
-        }
-        .tv-off-ui {
-            opacity: 0; text-align: center; z-index: 2; padding: 14px;
-            animation: fadeInDelayed 0.4s ease 0.65s forwards;
-        }
-
-        /* Одна стильная кнопка разговора в духе сайта */
-        .talk-main-btn {
-            width: 100%; padding: 13px 16px; border-radius: 14px; font-size: 15px;
-            font-weight: 700; letter-spacing: 0.02em; color: #FFFFFF;
-            background: linear-gradient(135deg, #4F46E5, #06B6D4);
-            border: 1px solid rgba(56, 189, 248, 0.5);
-            box-shadow: 0 4px 18px rgba(6, 182, 212, 0.35);
-            display: flex; align-items: center; justify-content: center; gap: 8px;
-            transition: all 0.25s ease;
-        }
+        .tv-crt-beam { position: absolute; left: 0; right: 0; top: 50%; height: 100%; transform: translateY(-50%); background: #E0F2FE; box-shadow: 0 0 25px #38BDF8, 0 0 50px #FFFFFF; animation: crtCollapse 0.65s cubic-bezier(0.23, 1, 0.32, 1) forwards; pointer-events: none; }
+        .tv-off-ui { opacity: 0; text-align: center; z-index: 2; padding: 14px; animation: fadeInDelayed 0.4s ease 0.65s forwards; }
+        .talk-main-btn { width: 100%; padding: 13px 16px; border-radius: 14px; font-size: 15px; font-weight: 700; letter-spacing: 0.02em; color: #FFFFFF; background: linear-gradient(135deg, #4F46E5, #06B6D4); border: 1px solid rgba(56, 189, 248, 0.5); box-shadow: 0 4px 18px rgba(6, 182, 212, 0.35); display: flex; align-items: center; justify-content: center; gap: 8px; transition: all 0.25s ease; }
         .talk-main-btn:hover { transform: translateY(-1px); box-shadow: 0 6px 22px rgba(56, 189, 248, 0.55); }
-        .talk-main-btn.active-call {
-            background: linear-gradient(135deg, #E11D48, #9333EA);
-            border-color: #F472B6;
-            box-shadow: 0 0 22px rgba(244, 114, 182, 0.55);
-            animation: pulse 1.6s infinite;
-        }
-
-                .avatar-stage.anim-speak {
-            animation: gentleTalk 1.4s ease-in-out infinite !important;
-        }
-        .soft-smile-mouth {
-            position: absolute;
-            left: 50%;
-            top: 63.5%;
-            width: 24px;
-            height: 6px;
-            transform: translate(-50%, -50%);
-            border-bottom: 2.5px solid rgba(185, 85, 95, 0.72);
-            border-radius: 0 0 50% 50%;
-            background: radial-gradient(ellipse at center, rgba(160, 65, 75, 0.35) 0%, transparent 75%);
-            opacity: 0;
-            pointer-events: none;
-            z-index: 4;
-            transition: opacity 0.15s ease, height 0.08s ease, width 0.08s ease;
-        }
-        @keyframes gentleTalk {
-            0%, 100% { transform: scale(1.01) translateY(0px); }
-            50% { transform: scale(1.022) translateY(-1px); }
-        }
-
-        @keyframes chairRock {
-            0%, 100% { transform: rotate(0deg) translateY(0px); }
-            30% { transform: rotate(-3.2deg) translateY(2px); }
-            70% { transform: rotate(2.8deg) translateY(1px); }
-        }
-        @keyframes stretchStand {
-            0%, 100% { transform: translateY(0px) scale(1); }
-            50% { transform: translateY(-12px) scale(1.05); }
-        }
-        @keyframes pullFromUnderDesk {
-            0% { transform: translateY(0px) scale(1); }
-            45% { transform: translateY(22px) scale(0.95) rotate(3deg); }
-            100% { transform: translateY(-4px) scale(1.03) rotate(0deg); }
-        }
-        @keyframes crtCollapse {
-            0% { height: 100%; opacity: 1; transform: translateY(-50%) scaleX(1); }
-            55% { height: 3px; opacity: 1; transform: translateY(-50%) scaleX(1); }
-            90% { height: 2px; opacity: 0.9; transform: translateY(-50%) scaleX(0.02); }
-            100% { height: 0px; opacity: 0; transform: translateY(-50%) scaleX(0); }
-        }
-        @keyframes fadeInDelayed {
-            to { opacity: 1; }
-        }
-
+        .talk-main-btn.active-call { background: linear-gradient(135deg, #E11D48, #9333EA); border-color: #F472B6; box-shadow: 0 0 22px rgba(244, 114, 182, 0.55); animation: pulse 1.6s infinite; }
+        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.68; } }
+        @keyframes idleBreathe { 0%, 100% { transform: scale(1) translateY(0px); } 50% { transform: scale(1.018) translateY(-2px); } }
+        @keyframes gentleTalk { 0%, 100% { transform: scale(1.01) translateY(0px); } 50% { transform: scale(1.022) translateY(-1px); } }
+        @keyframes chairRock { 0%, 100% { transform: rotate(0deg) translateY(0px); } 30% { transform: rotate(-3.2deg) translateY(2px); } 70% { transform: rotate(2.8deg) translateY(1px); } }
+        @keyframes stretchStand { 0%, 100% { transform: translateY(0px) scale(1); } 50% { transform: translateY(-12px) scale(1.05); } }
+        @keyframes pullFromUnderDesk { 0% { transform: translateY(0px) scale(1); } 45% { transform: translateY(22px) scale(0.95) rotate(3deg); } 100% { transform: translateY(-4px) scale(1.03) rotate(0deg); } }
+        @keyframes crtCollapse { 0% { height: 100%; opacity: 1; transform: translateY(-50%) scaleX(1); } 55% { height: 3px; opacity: 1; transform: translateY(-50%) scaleX(1); } 90% { height: 2px; opacity: 0.9; transform: translateY(-50%) scaleX(0.02); } 100% { height: 0px; opacity: 0; transform: translateY(-50%) scaleX(0); } }
+        @keyframes fadeInDelayed { to { opacity: 1; } }
+        @keyframes magnetPop { 0% { opacity: 0; transform: scale(0.5) rotate(-8deg); } 100% { opacity: 1; transform: scale(1) rotate(0deg); } }
     </style>
 </head>
 <body>
@@ -517,7 +151,7 @@
     </div>
 
     <div class="main-grid">
-                <div class="avatar-card">
+        <div class="avatar-card">
             <div>
                 <div class="hero-tabs">
                     <button type="button" class="hero-tab active" data-hero="astra">✨ Астра</button>
@@ -532,7 +166,7 @@
                         <video id="heroVideo" class="avatar-media" loop muted playsinline preload="auto"></video>
                         <img id="heroImg" class="avatar-media" style="display:none;" alt="Наставник">
                         <canvas id="heroCanvas" class="avatar-media" width="224" height="224" style="display:none;"></canvas>
-                        <div id="lipOverlay" class="lip-overlay" style="display:none;"></div>
+                        <div id="lipOverlay" class="soft-smile-mouth"></div>
                     </div>
                     <div id="propBadge" class="prop-badge"></div>
                     <div id="outfitTint" class="outfit-tint"></div>
@@ -575,13 +209,13 @@
                 <button type="button" id="drawToggleBtn" class="tool-btn">✏️ Рисовать: Выкл</button>
                 <button type="button" id="toolMarkerBtn" class="tool-btn active">🖍️ Маркер</button>
                 <button type="button" id="toolPenBtn" class="tool-btn">🖊️ Ручка</button>
-                <button type="button" id="toolLineBtn" class="tool-btn" title="Провести прямую линию от точки до точки">📏 Линия</button>
-                <button type="button" class="color-dot active" data-color="#00F5FF" style="background:#00F5FF;color:#00F5FF;" title="Электро-циан"></button>
-                <button type="button" class="color-dot" data-color="#D946EF" style="background:#D946EF;color:#D946EF;" title="Неоновый фиолетовый"></button>
-                <button type="button" class="color-dot" data-color="#39FF14" style="background:#39FF14;color:#39FF14;" title="Кислотный лайм"></button>
-                <button type="button" class="color-dot" data-color="#FF2A85" style="background:#FF2A85;color:#FF2A85;" title="Неоновый розовый"></button>
-                <button type="button" class="color-dot" data-color="#FFE600" style="background:#FFE600;color:#FFE600;" title="Кислотный жёлтый"></button>
-                <button type="button" class="color-dot" data-color="#1E3A8A" style="background:#1E3A8A;color:#1E3A8A;" title="Синяя школьная паста"></button>
+                <button type="button" id="toolLineBtn" class="tool-btn">📏 Линия</button>
+                <button type="button" class="color-dot active" data-color="#00F5FF" style="background:#00F5FF;color:#00F5FF;"></button>
+                <button type="button" class="color-dot" data-color="#D946EF" style="background:#D946EF;color:#D946EF;"></button>
+                <button type="button" class="color-dot" data-color="#39FF14" style="background:#39FF14;color:#39FF14;"></button>
+                <button type="button" class="color-dot" data-color="#FF2A85" style="background:#FF2A85;color:#FF2A85;"></button>
+                <button type="button" class="color-dot" data-color="#FFE600" style="background:#FFE600;color:#FFE600;"></button>
+                <button type="button" class="color-dot" data-color="#1E3A8A" style="background:#1E3A8A;color:#1E3A8A;"></button>
                 <button type="button" id="clearBoardBtn" class="tool-btn" style="background:#334155;">🧹 Очистить</button>
                 <button type="button" id="saveNotebookBtn" class="tool-btn" style="background:#059669; border-color:#34D399;">📓 В тетрадь (.jpg)</button>
             </div>
@@ -591,17 +225,16 @@
                     <strong style="color:#F9A8D4; font-size:14px;">🎂 Карточка именинника</strong>
                     <button type="button" id="closeBdayCardBtn" style="background:transparent; color:#94A3B8; padding:2px 6px; font-size:13px;">✕</button>
                 </div>
-                <div style="font-size:12px; color:#CBD5E1; margin-top:4px;">Укажи своё имя и дату рождения — в этот день все 5 наставников устроят для тебя праздник!</div>
                 <div class="bday-form-row">
-                    <input type="text" id="studentNameInput" placeholder="Твоё имя (например, Саша)" style="flex:1; min-width:140px;">
-                    <input type="text" id="bdayDateInput" placeholder="ДД.ММ (15.05)" maxlength="5" style="width:115px; text-align:center;">
+                    <input type="text" id="studentNameInput" placeholder="Твоё имя" style="flex:1; min-width:140px;">
+                    <input type="text" id="bdayDateInput" placeholder="ДД.ММ" maxlength="5" style="width:110px; text-align:center;">
                     <button type="button" id="saveBdayBtn" style="background:linear-gradient(135deg,#EC4899,#8B5CF6); padding:8px 14px; font-size:13px;">💾 Сохранить</button>
                 </div>
                 <div id="bdaySavedHint" style="font-size:11px; color:#F9A8D4; margin-top:6px;"></div>
             </div>
 
             <div id="bdayBanner" class="bday-banner">
-                <div id="bdayBannerTitle" style="font-weight:700; color:#F9A8D4; margin-bottom:6px;">🎉 С Днём Рождения! Наставники подготовили поздравления!</div>
+                <div id="bdayBannerTitle" style="font-weight:700; color:#F9A8D4; margin-bottom:6px;">🎉 С Днём Рождения!</div>
                 <button type="button" id="celebrateAllBtn" style="background:linear-gradient(135deg,#EC4899,#8B5CF6);">🥳 Послушать всех 5 друзей</button>
             </div>
 
@@ -616,7 +249,7 @@
             </div>
 
             <div id="boardStage" class="board-stage">
-                <div id="boardContent" class="board-content">Привет! Я Астра. Как тебя зовут, в каком ты классе и как настроение?</div>
+                <div id="boardContent" class="board-content">Привет! Я Астра. Очень рада тебя видеть! Как тебя зовут, в каком ты классе и как твоё настроение сегодня?</div>
                 <canvas id="drawCanvas"></canvas>
                 <div id="magnetLayer" class="magnet-layer"></div>
             </div>
@@ -632,10 +265,10 @@
         (function () {
             var WORKER_URL = "/api/chat";
             var TTS_URL = "/api/tts";
-            var MORAL_AND_VIBE_CORE = "\nПравила общения и характера:\n" +
+            var MORAL_CORE = "\nПравила общения и характера:\n" +
                 "1. Ты тёплый, искренний старший друг и мудрый наставник для школьника. Говори живо, бережно, с уважением и лёгким добрым юмором.\n" +
                 "2. При первом знакомстве мягко узнай имя ученика, класс и настроение (если сразу задан вопрос по учёбе — сначала помоги с ним).\n" +
-                "3. Всегда поддерживай и хвали за старания. Веди к пониманию вместо готового списывания.\n" +
+                "3. Всегда поддерживай и хвали за старания, мотивируй продолжать обучение по нашему сайту естественно и без давления.\n" +
                 "4. Если объясняешь наглядную тему, можешь прикрепить магнит на белую доску тегом [МАГНИТ: эмодзи | короткая подпись].";
 
             var heroes = {
@@ -644,50 +277,53 @@
                     video: "astra.mp4", image: "astra.png", geminiVoice: "Aoede",
                     greeting: "Привет! Я Астра. Очень рада тебя видеть! Как тебя зовут, в каком ты классе и как твоё настроение сегодня?",
                     birthdayWish: "С Днём Рождения! Желаю, чтобы в твоей жизни всегда находилось верное решение для любой задачи, рядом были надёжные друзья, а каждый новый день приносил повод для искренней улыбки!",
-                    silencePhrases: ["Кажется, микрофон поймал только тишину. Нажми кнопку ещё раз и скажи пару слов — или напиши мне на доске!"],
-                    persona: "Ты Астра, 22-летняя добрая и умная наставница по математике, физике, логике и астрономии. Общайся как заботливая старшая сестра-учитель." + MORAL_AND_VIBE_CORE
+                    persona: "Ты Астра, 22-летняя добрая и умная наставница по математике, физике, логике и астрономии. Общайся как заботливая старшая сестра-учитель." + MORAL_CORE
                 },
                 kai: {
                     name: "Кай — Языки и общение", sub: "English Speaking • Литература • Русский язык", ready: "На связи и внимательно слушает",
                     video: "kai.mp4", image: "kai.png", geminiVoice: "Puck",
                     greeting: "Привет! Я Кай. Здорово, что ты заглянул! Как тебя зовут, в каком ты классе и как проходит твой день?",
                     birthdayWish: "С Днём Рождения, друг! Пусть в твоей жизни будет больше ярких историй, интересных открытий и людей, с которыми легко и радостно разговаривать!",
-                    silencePhrases: ["Кажется, микрофон ничего не записал. Нажми кнопку ещё раз и скажи пару слов — я внимательно слушаю!"],
-                    persona: "Ты Кай, 24-летний доброжелательный преподаватель русского языка, литературы и английского общения. Говори современно, уважительно и тепло." + MORAL_AND_VIBE_CORE
+                    persona: "Ты Кай, 24-летний доброжелательный преподаватель русского языка, литературы и английского общения. Говори современно, уважительно и тепло." + MORAL_CORE
                 },
                 nova: {
                     name: "Нова — Исследователь природы", sub: "Биология • Химия • География • Кулинария и Гигиена", ready: "С интересом смотрит и ждёт",
                     video: "nova.mp4", image: "nova.png", geminiVoice: "Kore",
                     greeting: "Добро пожаловать! Я Нова. Рада познакомиться! Расскажи, как тебя зовут, какой класс и какое у тебя сегодня настроение?",
                     birthdayWish: "С Днём Рождения! Желаю, чтобы твой внутренний компас всегда вёл к мечтам, любопытство помогало находить чудеса вокруг, а на душе было светло!",
-                    silencePhrases: ["Я пока не расслышала ни звука, но терпеливо жду! Нажми микрофон ещё раз или напиши на доске."],
-                    persona: "Ты Нова, 21-летняя исследовательница природы, биологии, химии, географии, кулинарии по возрасту и личной гигиены." + MORAL_AND_VIBE_CORE
+                    persona: "Ты Нова, 21-летняя исследовательница природы, биологии, химии, географии, кулинарии по возрасту и личной гигиены." + MORAL_CORE
                 },
                 zet: {
                     name: "Зет — Эксперт ОГЭ/ЕГЭ и IT", sub: "Информатика • Разбор заданий • История • Общество", ready: "Готов помочь и слушает",
                     video: "zet.mp4", image: "zet.png", geminiVoice: "Charon",
                     greeting: "Приветствую! Я Зет. Буду рад стать твоим напарником в учёбе и информатике. Назови своё имя, класс и расскажи, как настроение?",
                     birthdayWish: "С Днём Рождения! Желаю тебе железной уверенности в своих силах, спокойствия перед любыми испытаниями и больших побед!",
-                    silencePhrases: ["Микрофон записал тишину. Нажми ещё раз и скажи что-нибудь — я внимательно слушаю!"],
-                    persona: "Ты Зет, 23-летний спокойный и надёжный наставник по информатике, подготовке к ОГЭ/ЕГЭ, истории и обществознанию." + MORAL_AND_VIBE_CORE
+                    persona: "Ты Зет, 23-летний спокойный и надёжный наставник по информатике, подготовке к ОГЭ/ЕГЭ, истории и обществознанию." + MORAL_CORE
                 },
                 leo: {
                     name: "Лео — Школа жизни и ОБЖ", sub: "ОБЖ и первая помощь • Мелкий бытовой ремонт", ready: "Надёжно на связи и готов помочь",
                     video: "", image: "leo.png", geminiVoice: "Orus",
                     greeting: "Привет! Я Лео. Научу тебя уверенно чувствовать себя в любой бытовой ситуации, оказывать первую помощь и чинить вещи своими руками. Как тебя зовут и сколько тебе лет?",
                     birthdayWish: "С Днём Рождения! Желаю тебе крепкого здоровья, смекалки, золотых рук и уверенности в себе — пусть любые жизненные задачи решаются легко и безопасно!",
-                    silencePhrases: ["Пока тишина в эфире — нажми микрофон ещё раз или напиши свой вопрос на доске, я рядом!"],
-                    persona: "Ты Лео, 26-летний доброжелательный старший наставник по ОБЖ, первой медпомощи и мелкому бытовому ремонту. Ставь безопасность на первое место." + MORAL_AND_VIBE_CORE
+                    persona: "Ты Лео, 26-летний доброжелательный старший наставник по ОБЖ, первой медпомощи и мелкому бытовому ремонту. Ставь безопасность на первое место." + MORAL_CORE
                 }
             };
+
             var OUTFIT_COLORS = ["#38BDF8", "#34D399", "#F472B6", "#FBBF24", "#A78BFA", "#FB7185", "#2DD4BF"];
             var currentHero = "astra", currentSubject = "Свободная тема", activeRecessTab = "soul";
             var isWhiteBoard = false, drawEnabled = false, drawTool = "marker", drawColor = "#00F5FF";
             var isDrawing = false, lineStart = null, lineSnapshot = null;
             var chatHistory = [], currentAudio = null, lipAnimFrame = null;
+            var isConversationActive = false, silenceCount = 0, idleRockTimer = null;
+
             var boardStage = document.getElementById("boardStage"), boardContent = document.getElementById("boardContent");
             var drawCanvas = document.getElementById("drawCanvas"), dCtx = drawCanvas.getContext("2d", { willReadFrequently: true });
             var magnetLayer = document.getElementById("magnetLayer");
+            var avatarContainer = document.getElementById("avatarContainer"), avatarStage = document.getElementById("avatarStage");
+            var heroVideo = document.getElementById("heroVideo"), heroImg = document.getElementById("heroImg"), heroCanvas = document.getElementById("heroCanvas");
+            var lipOverlay = document.getElementById("lipOverlay"), statusBadge = document.getElementById("statusBadge");
+            var propBadge = document.getElementById("propBadge"), tvOffOverlay = document.getElementById("tvOffOverlay");
+            var talkToggleBtn = document.getElementById("talkToggleBtn");
 
             function resizeDrawCanvas() {
                 var imgData = drawCanvas.width ? dCtx.getImageData(0, 0, drawCanvas.width, drawCanvas.height) : null;
@@ -703,7 +339,6 @@
                 magnetLayer.innerHTML = "";
             }
             document.getElementById("clearBoardBtn").onclick = clearBoardVisuals;
-
             document.getElementById("boardThemeBtn").onclick = function () {
                 isWhiteBoard = !isWhiteBoard;
                 boardStage.classList.toggle("white-magnetic", isWhiteBoard);
@@ -711,24 +346,19 @@
                 drawColor = isWhiteBoard ? "#1E3A8A" : "#00F5FF";
                 document.querySelectorAll(".color-dot").forEach(function (d) { d.classList.toggle("active", d.dataset.color === drawColor); });
             };
-
             document.getElementById("drawToggleBtn").onclick = function () {
                 drawEnabled = !drawEnabled;
                 boardStage.classList.toggle("draw-active", drawEnabled);
                 this.classList.toggle("active", drawEnabled);
                 this.innerText = drawEnabled ? "✏️ Рисовать: Вкл" : "✏️ Рисовать: Выкл";
             };
-
             function setActiveTool(toolName, btnId) {
                 drawTool = toolName;
-                ["toolMarkerBtn", "toolPenBtn", "toolLineBtn"].forEach(function (id) {
-                    document.getElementById(id).classList.toggle("active", id === btnId);
-                });
+                ["toolMarkerBtn", "toolPenBtn", "toolLineBtn"].forEach(function (id) { document.getElementById(id).classList.toggle("active", id === btnId); });
             }
             document.getElementById("toolMarkerBtn").onclick = function () { setActiveTool("marker", "toolMarkerBtn"); };
             document.getElementById("toolPenBtn").onclick = function () { setActiveTool("pen", "toolPenBtn"); };
             document.getElementById("toolLineBtn").onclick = function () { setActiveTool("line", "toolLineBtn"); };
-
             document.querySelectorAll(".color-dot").forEach(function (dot) {
                 dot.onclick = function () {
                     drawColor = this.dataset.color;
@@ -738,67 +368,35 @@
             });
 
             function applyStrokeStyle() {
-                dCtx.strokeStyle = drawColor;
-                dCtx.lineCap = "round";
-                dCtx.lineJoin = "round";
+                dCtx.strokeStyle = drawColor; dCtx.lineCap = "round"; dCtx.lineJoin = "round";
                 dCtx.shadowColor = isWhiteBoard ? "transparent" : drawColor;
                 dCtx.shadowBlur = isWhiteBoard ? 0 : (drawTool === "marker" ? 10 : 6);
                 dCtx.lineWidth = drawTool === "marker" ? 7 : 2.5;
                 dCtx.globalAlpha = drawTool === "marker" ? 0.65 : 0.98;
             }
-
             function getCanvasPos(e) {
                 var rect = drawCanvas.getBoundingClientRect(), t = e.touches ? e.touches[0] : e;
                 return { x: t.clientX - rect.left, y: t.clientY - rect.top };
             }
-
             drawCanvas.addEventListener("pointerdown", function (e) {
                 if (!drawEnabled) return;
-                isDrawing = true;
-                var p = getCanvasPos(e);
-                applyStrokeStyle();
-                if (drawTool === "line") {
-                    lineStart = p;
-                    lineSnapshot = dCtx.getImageData(0, 0, drawCanvas.width, drawCanvas.height);
-                } else {
-                    dCtx.beginPath();
-                    dCtx.moveTo(p.x, p.y);
-                }
+                isDrawing = true; var p = getCanvasPos(e); applyStrokeStyle();
+                if (drawTool === "line") { lineStart = p; lineSnapshot = dCtx.getImageData(0, 0, drawCanvas.width, drawCanvas.height); }
+                else { dCtx.beginPath(); dCtx.moveTo(p.x, p.y); }
             });
-
             drawCanvas.addEventListener("pointermove", function (e) {
                 if (!isDrawing || !drawEnabled) return;
-                var p = getCanvasPos(e);
-                applyStrokeStyle();
+                var p = getCanvasPos(e); applyStrokeStyle();
                 if (drawTool === "line" && lineStart && lineSnapshot) {
-                    dCtx.putImageData(lineSnapshot, 0, 0);
-                    dCtx.beginPath();
-                    dCtx.moveTo(lineStart.x, lineStart.y);
-                    dCtx.lineTo(p.x, p.y);
-                    dCtx.stroke();
-                } else {
-                    dCtx.lineTo(p.x, p.y);
-                    dCtx.stroke();
-                }
+                    dCtx.putImageData(lineSnapshot, 0, 0); dCtx.beginPath(); dCtx.moveTo(lineStart.x, lineStart.y); dCtx.lineTo(p.x, p.y); dCtx.stroke();
+                } else { dCtx.lineTo(p.x, p.y); dCtx.stroke(); }
             });
-
-            window.addEventListener("pointerup", function () {
-                isDrawing = false;
-                lineStart = null;
-                lineSnapshot = null;
-                dCtx.shadowBlur = 0;
-            });
+            window.addEventListener("pointerup", function () { isDrawing = false; lineStart = null; lineSnapshot = null; dCtx.shadowBlur = 0; });
 
             function spawnMagnetCard(emoji, label) {
-                if (!isWhiteBoard) {
-                    isWhiteBoard = true;
-                    boardStage.classList.add("white-magnetic");
-                    document.getElementById("boardThemeBtn").innerText = "🌌 Неоновая доска";
-                }
+                if (!isWhiteBoard) { isWhiteBoard = true; boardStage.classList.add("white-magnetic"); document.getElementById("boardThemeBtn").innerText = "🌌 Неоновая доска"; }
                 var card = document.createElement("div");
-                card.className = "magnet-card";
-                card.style.left = (25 + Math.random() * 260) + "px";
-                card.style.top = (25 + Math.random() * 180) + "px";
+                card.className = "magnet-card"; card.style.left = (25 + Math.random() * 260) + "px"; card.style.top = (25 + Math.random() * 180) + "px";
                 card.innerHTML = '<div class="magnet-pin"></div><div style="font-size:28px;">' + emoji + '</div><div style="font-size:13px;font-weight:700;margin-top:2px;">' + label + '</div>';
                 var drag = false, ox = 0, oy = 0;
                 card.addEventListener("pointerdown", function (e) { drag = true; ox = e.clientX - card.offsetLeft; oy = e.clientY - card.offsetTop; e.stopPropagation(); });
@@ -808,21 +406,14 @@
             }
 
             document.getElementById("saveNotebookBtn").onclick = async function () {
-                if (document.fonts && document.fonts.ready) {
-                    try { await document.fonts.ready; } catch (e) {}
-                }
-                var c = document.createElement("canvas");
-                c.width = 1700; c.height = 2050; // Тетрадный лист 170x205 мм
-                var ctx = c.getContext("2d");
-                ctx.fillStyle = "#FFFDF9"; ctx.fillRect(0, 0, c.width, c.height);
+                if (document.fonts && document.fonts.ready) { try { await document.fonts.ready; } catch (e) {} }
+                var c = document.createElement("canvas"); c.width = 1700; c.height = 2050;
+                var ctx = c.getContext("2d"); ctx.fillStyle = "#FFFDF9"; ctx.fillRect(0, 0, c.width, c.height);
                 ctx.strokeStyle = "#CBD5E1"; ctx.lineWidth = 2;
                 for (var x = 50; x < c.width; x += 50) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, c.height); ctx.stroke(); }
                 for (var y = 50; y < c.height; y += 50) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(c.width, y); ctx.stroke(); }
-                ctx.strokeStyle = "#EF4444"; ctx.lineWidth = 4;
-                ctx.beginPath(); ctx.moveTo(1450, 0); ctx.lineTo(1450, c.height); ctx.stroke();
-
-                ctx.fillStyle = "#1E3A8A";
-                ctx.font = "46px 'Bad Script', 'Caveat', cursive, sans-serif";
+                ctx.strokeStyle = "#EF4444"; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(1450, 0); ctx.lineTo(1450, c.height); ctx.stroke();
+                ctx.fillStyle = "#1E3A8A"; ctx.font = "46px 'Bad Script', 'Caveat', cursive, sans-serif";
                 var lines = (boardContent.innerText || "").split("\n"), cy = 150;
                 ctx.fillText("Тема: " + currentSubject + " • " + new Date().toLocaleDateString("ru-RU"), 100, 85);
                 lines.forEach(function (line) {
@@ -834,48 +425,16 @@
                     ctx.fillText(cur, 100, cy); cy += 74;
                 });
                 ctx.drawImage(drawCanvas, 100, Math.min(cy + 30, 1180), 1300, 750);
-                var link = document.createElement("a");
-                link.download = "tetrad_" + currentSubject.replace(/\s+/g, "_") + ".jpg";
-                link.href = c.toDataURL("image/jpeg", 0.95);
-                link.click();
+                var link = document.createElement("a"); link.download = "tetrad_" + currentSubject.replace(/\s+/g, "_") + ".jpg";
+                link.href = c.toDataURL("image/jpeg", 0.95); link.click();
             };
 
-            var avatarContainer = document.getElementById("avatarContainer"), avatarStage = document.getElementById("avatarStage");
-            var heroVideo = document.getElementById("heroVideo"), heroImg = document.getElementById("heroImg"), heroCanvas = document.getElementById("heroCanvas");
-            var lipOverlay = document.getElementById("lipOverlay"), statusBadge = document.getElementById("statusBadge");
-
-            function getDailyHeroCondition(heroKey) {
-                var now = new Date(), month = now.getMonth();
-                var daySeed = now.getFullYear() * 1000 + (month + 1) * 40 + now.getDate();
-                var offsets = { astra: 1, kai: 2, nova: 3, zet: 4, leo: 5 };
-                var hash = daySeed + (offsets[heroKey] || 1) * 7;
-                var color = OUTFIT_COLORS[hash % OUTFIT_COLORS.length];
-                var cond = { outfitColor: color, badgeText: "Сегодня в новом образе", weatherClass: "", promptAdd: "", sneezePrefix: "" };
-                var mod = hash % 9;
-                if ((month === 11 || month === 0 || month === 1) && (mod === 1 || mod === 2)) {
-                    cond.badgeText = "Слегка охрип после зимней прогулки"; cond.weatherClass = "weather-winter";
-                    cond.promptAdd = " У тебя сегодня слегка осипший голос после прогулки на морозе.";
-                } else if ((month >= 3 && month <= 7) && mod === 3) {
-                    cond.badgeText = "Реагирует на цветочную пыльцу"; cond.weatherClass = "weather-rain";
-                    cond.promptAdd = " У тебя лёгкая аллергия на пыльцу."; cond.sneezePrefix = "Апчхи! Ой, извини, пыльца щекочет нос! ";
-                }
-                return cond;
-            }
-
-                                   var isConversationActive = false, silenceCount = 0, idleRockTimer = null;
-            var propBadge = document.getElementById("propBadge"), tvOffOverlay = document.getElementById("tvOffOverlay");
-            var talkToggleBtn = document.getElementById("talkToggleBtn");
-
             function showProp(text, durationMs) {
-                if (!propBadge) return;
-                propBadge.innerText = text;
-                propBadge.classList.add("active");
+                propBadge.innerText = text; propBadge.classList.add("active");
                 if (durationMs) setTimeout(function () { propBadge.classList.remove("active"); }, durationMs);
             }
-
             function resetIdleRockTimer() {
-                clearTimeout(idleRockTimer);
-                avatarStage.classList.remove("anim-rocking");
+                clearTimeout(idleRockTimer); avatarStage.classList.remove("anim-rocking");
                 if (currentHero === "leo" || currentHero === "zet") {
                     idleRockTimer = setTimeout(function () {
                         if (!isConversationActive && !currentAudio) {
@@ -885,35 +444,332 @@
                     }, 15000);
                 }
             }
-
             function triggerTvTurnOff() {
-                isConversationActive = false;
-                updateTalkButtonUI();
-                stopAudio();
+                isConversationActive = false; updateTalkButtonUI(); stopAudio();
                 var beam = tvOffOverlay.querySelector(".tv-crt-beam");
                 if (beam) { beam.style.animation = "none"; beam.offsetHeight; beam.style.animation = ""; }
-                tvOffOverlay.classList.add("active");
-                statusBadge.innerText = "Экран выключен (перерыв)";
+                tvOffOverlay.classList.add("active"); statusBadge.innerText = "Экран выключен (перерыв)";
             }
-
             document.getElementById("wakeTvBtn").onclick = function () {
-                tvOffOverlay.classList.remove("active");
-                silenceCount = 0;
-                var backMsg = "С возвращением! Я снова на связи. Продолжим наше занятие без спешки?";
-                boardContent.innerText = backMsg;
-                setAvatarState(null, heroes[currentHero].ready);
-                resetIdleRockTimer();
+                tvOffOverlay.classList.remove("active"); silenceCount = 0;
+                boardContent.innerText = "С возвращением! Я снова на связи. Продолжим наше занятие без спешки?";
+                setAvatarState(null, heroes[currentHero].ready); resetIdleRockTimer();
             };
-
             function updateTalkButtonUI() {
-                if (isConversationActive) {
-                    talkToggleBtn.classList.add("active-call");
-                    talkToggleBtn.innerText = "⏹️ Остановить разговор";
+                talkToggleBtn.classList.toggle("active-call", isConversationActive);
+                talkToggleBtn.innerText = isConversationActive ? "⏹️ Остановить разговор" : "🎙️ Начать разговор";
+            }
+            function setAvatarState(state, text) {
+                avatarContainer.classList.remove("state-speaking", "state-listening", "state-thinking");
+                avatarStage.classList.remove("anim-speak", "anim-rocking");
+                if (state) avatarContainer.classList.add("state-" + state);
+                statusBadge.innerText = text;
+                if (lipAnimFrame) { cancelAnimationFrame(lipAnimFrame); lipAnimFrame = null; }
+                lipOverlay.style.opacity = "0";
+                if (state === "speaking") {
+                    avatarStage.classList.add("anim-speak");
+                    if (heroVideo.style.display !== "none") { heroVideo.play().catch(function () {}); }
+                    else {
+                        var t = 0;
+                        function smilePulse() {
+                            t += 0.22; var open = Math.abs(Math.sin(t));
+                            lipOverlay.style.opacity = "0.85"; lipOverlay.style.width = (22 + open * 5) + "px"; lipOverlay.style.height = (4 + open * 6) + "px";
+                            lipAnimFrame = requestAnimationFrame(smilePulse);
+                        }
+                        smilePulse();
+                    }
                 } else {
-                    talkToggleBtn.classList.remove("active-call");
-                    talkToggleBtn.innerText = "🎙️ Начать разговор";
+                    if (heroVideo.style.display !== "none") heroVideo.pause();
+                    if (!state) resetIdleRockTimer();
                 }
             }
+            document.getElementById("boardThemeBtn").onclick = function () {
+                isWhiteBoard = !isWhiteBoard;
+                boardStage.classList.toggle("white-magnetic", isWhiteBoard);
+                this.innerText = isWhiteBoard ? "🌌 Неоновая доска" : "🧲 Белая тетрадная";
+                drawColor = isWhiteBoard ? "#1E3A8A" : "#00F5FF";
+                document.querySelectorAll(".color-dot").forEach(function (d) { d.classList.toggle("active", d.dataset.color === drawColor); });
+            };
+            document.getElementById("drawToggleBtn").onclick = function () {
+                drawEnabled = !drawEnabled;
+                boardStage.classList.toggle("draw-active", drawEnabled);
+                this.classList.toggle("active", drawEnabled);
+                this.innerText = drawEnabled ? "✏️ Рисовать: Вкл" : "✏️ Рисовать: Выкл";
+            };
+            function setActiveTool(toolName, btnId) {
+                drawTool = toolName;
+                ["toolMarkerBtn", "toolPenBtn", "toolLineBtn"].forEach(function (id) { document.getElementById(id).classList.toggle("active", id === btnId); });
+            }
+            document.getElementById("toolMarkerBtn").onclick = function () { setActiveTool("marker", "toolMarkerBtn"); };
+            document.getElementById("toolPenBtn").onclick = function () { setActiveTool("pen", "toolPenBtn"); };
+            document.getElementById("toolLineBtn").onclick = function () { setActiveTool("line", "toolLineBtn"); };
+            document.querySelectorAll(".color-dot").forEach(function (dot) {
+                dot.onclick = function () {
+                    drawColor = this.dataset.color;
+                    document.querySelectorAll(".color-dot").forEach(function (d) { d.classList.remove("active"); });
+                    this.classList.add("active");
+                };
+            });
+
+            function applyStrokeStyle() {
+                dCtx.strokeStyle = drawColor; dCtx.lineCap = "round"; dCtx.lineJoin = "round";
+                dCtx.shadowColor = isWhiteBoard ? "transparent" : drawColor;
+                dCtx.shadowBlur = isWhiteBoard ? 0 : (drawTool === "marker" ? 10 : 6);
+                dCtx.lineWidth = drawTool === "marker" ? 7 : 2.5;
+                dCtx.globalAlpha = drawTool === "marker" ? 0.65 : 0.98;
+            }
+            function getCanvasPos(e) {
+                var rect = drawCanvas.getBoundingClientRect(), t = e.touches ? e.touches[0] : e;
+                return { x: t.clientX - rect.left, y: t.clientY - rect.top };
+            }
+            drawCanvas.addEventListener("pointerdown", function (e) {
+                if (!drawEnabled) return;
+                isDrawing = true; var p = getCanvasPos(e); applyStrokeStyle();
+                if (drawTool === "line") { lineStart = p; lineSnapshot = dCtx.getImageData(0, 0, drawCanvas.width, drawCanvas.height); }
+                else { dCtx.beginPath(); dCtx.moveTo(p.x, p.y); }
+            });
+            drawCanvas.addEventListener("pointermove", function (e) {
+                if (!isDrawing || !drawEnabled) return;
+                var p = getCanvasPos(e); applyStrokeStyle();
+                if (drawTool === "line" && lineStart && lineSnapshot) {
+                    dCtx.putImageData(lineSnapshot, 0, 0); dCtx.beginPath(); dCtx.moveTo(lineStart.x, lineStart.y); dCtx.lineTo(p.x, p.y); dCtx.stroke();
+                } else { dCtx.lineTo(p.x, p.y); dCtx.stroke(); }
+            });
+            window.addEventListener("pointerup", function () { isDrawing = false; lineStart = null; lineSnapshot = null; dCtx.shadowBlur = 0; });
+
+            function spawnMagnetCard(emoji, label) {
+                if (!isWhiteBoard) { isWhiteBoard = true; boardStage.classList.add("white-magnetic"); document.getElementById("boardThemeBtn").innerText = "🌌 Неоновая доска"; }
+                var card = document.createElement("div");
+                card.className = "magnet-card"; card.style.left = (25 + Math.random() * 260) + "px"; card.style.top = (25 + Math.random() * 180) + "px";
+                card.innerHTML = '<div class="magnet-pin"></div><div style="font-size:28px;">' + emoji + '</div><div style="font-size:13px;font-weight:700;margin-top:2px;">' + label + '</div>';
+                var drag = false, ox = 0, oy = 0;
+                card.addEventListener("pointerdown", function (e) { drag = true; ox = e.clientX - card.offsetLeft; oy = e.clientY - card.offsetTop; e.stopPropagation(); });
+                window.addEventListener("pointermove", function (e) { if (drag) { card.style.left = (e.clientX - ox) + "px"; card.style.top = (e.clientY - oy) + "px"; } });
+                window.addEventListener("pointerup", function () { drag = false; });
+                magnetLayer.appendChild(card);
+            }
+
+            document.getElementById("saveNotebookBtn").onclick = async function () {
+                if (document.fonts && document.fonts.ready) { try { await document.fonts.ready; } catch (e) {} }
+                var c = document.createElement("canvas"); c.width = 1700; c.height = 2050;
+                var ctx = c.getContext("2d"); ctx.fillStyle = "#FFFDF9"; ctx.fillRect(0, 0, c.width, c.height);
+                ctx.strokeStyle = "#CBD5E1"; ctx.lineWidth = 2;
+                for (var x = 50; x < c.width; x += 50) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, c.height); ctx.stroke(); }
+                for (var y = 50; y < c.height; y += 50) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(c.width, y); ctx.stroke(); }
+                ctx.strokeStyle = "#EF4444"; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(1450, 0); ctx.lineTo(1450, c.height); ctx.stroke();
+                ctx.fillStyle = "#1E3A8A"; ctx.font = "46px 'Bad Script', 'Caveat', cursive, sans-serif";
+                var lines = (boardContent.innerText || "").split("\n"), cy = 150;
+                ctx.fillText("Тема: " + currentSubject + " • " + new Date().toLocaleDateString("ru-RU"), 100, 85);
+                lines.forEach(function (line) {
+                    var words = line.split(" "), cur = "";
+                    words.forEach(function (w) {
+                        if (ctx.measureText(cur + w).width > 1280) { ctx.fillText(cur, 100, cy); cy += 68; cur = w + " "; }
+                        else { cur += w + " "; }
+                    });
+                    ctx.fillText(cur, 100, cy); cy += 74;
+                });
+                ctx.drawImage(drawCanvas, 100, Math.min(cy + 30, 1180), 1300, 750);
+                var link = document.createElement("a"); link.download = "tetrad_" + currentSubject.replace(/\s+/g, "_") + ".jpg";
+                link.href = c.toDataURL("image/jpeg", 0.95); link.click();
+            };
+
+            function showProp(text, durationMs) {
+                propBadge.innerText = text; propBadge.classList.add("active");
+                if (durationMs) setTimeout(function () { propBadge.classList.remove("active"); }, durationMs);
+            }
+            function resetIdleRockTimer() {
+                clearTimeout(idleRockTimer); avatarStage.classList.remove("anim-rocking");
+                if (currentHero === "leo" || currentHero === "zet") {
+                    idleRockTimer = setTimeout(function () {
+                        if (!isConversationActive && !currentAudio) {
+                            avatarStage.classList.add("anim-rocking");
+                            statusBadge.innerText = "Терпеливо ждёт и тихонько качается в кресле...";
+                        }
+                    }, 15000);
+                }
+            }
+            function triggerTvTurnOff() {
+                isConversationActive = false; updateTalkButtonUI(); stopAudio();
+                var beam = tvOffOverlay.querySelector(".tv-crt-beam");
+                if (beam) { beam.style.animation = "none"; beam.offsetHeight; beam.style.animation = ""; }
+                tvOffOverlay.classList.add("active"); statusBadge.innerText = "Экран выключен (перерыв)";
+            }
+            document.getElementById("wakeTvBtn").onclick = function () {
+                tvOffOverlay.classList.remove("active"); silenceCount = 0;
+                boardContent.innerText = "С возвращением! Я снова на связи. Продолжим наше занятие без спешки?";
+                setAvatarState(null, heroes[currentHero].ready); resetIdleRockTimer();
+            };
+            function updateTalkButtonUI() {
+                talkToggleBtn.classList.toggle("active-call", isConversationActive);
+                talkToggleBtn.innerText = isConversationActive ? "⏹️ Остановить разговор" : "🎙️ Начать разговор";
+            }
+            function setAvatarState(state, text) {
+                avatarContainer.classList.remove("state-speaking", "state-listening", "state-thinking");
+                avatarStage.classList.remove("anim-speak", "anim-rocking");
+                if (state) avatarContainer.classList.add("state-" + state);
+                statusBadge.innerText = text;
+                if (lipAnimFrame) { cancelAnimationFrame(lipAnimFrame); lipAnimFrame = null; }
+                lipOverlay.style.opacity = "0";
+                if (state === "speaking") {
+                    avatarStage.classList.add("anim-speak");
+                    if (heroVideo.style.display !== "none") { heroVideo.play().catch(function () {}); }
+                    else {
+                        var t = 0;
+                        function smilePulse() {
+                            t += 0.22; var open = Math.abs(Math.sin(t));
+                            lipOverlay.style.opacity = "0.85"; lipOverlay.style.width = (22 + open * 5) + "px"; lipOverlay.style.height = (4 + open * 6) + "px";
+                            lipAnimFrame = requestAnimationFrame(smilePulse);
+                        }
+                        smilePulse();
+                    }
+                } else {
+                    if (heroVideo.style.display !== "none") heroVideo.pause();
+                    if (!state) resetIdleRockTimer();
+                }
+            }
+                        document.getElementById("boardThemeBtn").onclick = function () {
+                isWhiteBoard = !isWhiteBoard;
+                boardStage.classList.toggle("white-magnetic", isWhiteBoard);
+                this.innerText = isWhiteBoard ? "🌌 Неоновая доска" : "🧲 Белая тетрадная";
+                drawColor = isWhiteBoard ? "#1E3A8A" : "#00F5FF";
+                document.querySelectorAll(".color-dot").forEach(function (d) { d.classList.toggle("active", d.dataset.color === drawColor); });
+            };
+            document.getElementById("drawToggleBtn").onclick = function () {
+                drawEnabled = !drawEnabled;
+                boardStage.classList.toggle("draw-active", drawEnabled);
+                this.classList.toggle("active", drawEnabled);
+                this.innerText = drawEnabled ? "✏️ Рисовать: Вкл" : "✏️ Рисовать: Выкл";
+            };
+            function setActiveTool(toolName, btnId) {
+                drawTool = toolName;
+                ["toolMarkerBtn", "toolPenBtn", "toolLineBtn"].forEach(function (id) { document.getElementById(id).classList.toggle("active", id === btnId); });
+            }
+            document.getElementById("toolMarkerBtn").onclick = function () { setActiveTool("marker", "toolMarkerBtn"); };
+            document.getElementById("toolPenBtn").onclick = function () { setActiveTool("pen", "toolPenBtn"); };
+            document.getElementById("toolLineBtn").onclick = function () { setActiveTool("line", "toolLineBtn"); };
+            document.querySelectorAll(".color-dot").forEach(function (dot) {
+                dot.onclick = function () {
+                    drawColor = this.dataset.color;
+                    document.querySelectorAll(".color-dot").forEach(function (d) { d.classList.remove("active"); });
+                    this.classList.add("active");
+                };
+            });
+
+            function applyStrokeStyle() {
+                dCtx.strokeStyle = drawColor; dCtx.lineCap = "round"; dCtx.lineJoin = "round";
+                dCtx.shadowColor = isWhiteBoard ? "transparent" : drawColor;
+                dCtx.shadowBlur = isWhiteBoard ? 0 : (drawTool === "marker" ? 10 : 6);
+                dCtx.lineWidth = drawTool === "marker" ? 7 : 2.5;
+                dCtx.globalAlpha = drawTool === "marker" ? 0.65 : 0.98;
+            }
+            function getCanvasPos(e) {
+                var rect = drawCanvas.getBoundingClientRect(), t = e.touches ? e.touches[0] : e;
+                return { x: t.clientX - rect.left, y: t.clientY - rect.top };
+            }
+            drawCanvas.addEventListener("pointerdown", function (e) {
+                if (!drawEnabled) return;
+                isDrawing = true; var p = getCanvasPos(e); applyStrokeStyle();
+                if (drawTool === "line") { lineStart = p; lineSnapshot = dCtx.getImageData(0, 0, drawCanvas.width, drawCanvas.height); }
+                else { dCtx.beginPath(); dCtx.moveTo(p.x, p.y); }
+            });
+            drawCanvas.addEventListener("pointermove", function (e) {
+                if (!isDrawing || !drawEnabled) return;
+                var p = getCanvasPos(e); applyStrokeStyle();
+                if (drawTool === "line" && lineStart && lineSnapshot) {
+                    dCtx.putImageData(lineSnapshot, 0, 0); dCtx.beginPath(); dCtx.moveTo(lineStart.x, lineStart.y); dCtx.lineTo(p.x, p.y); dCtx.stroke();
+                } else { dCtx.lineTo(p.x, p.y); dCtx.stroke(); }
+            });
+            window.addEventListener("pointerup", function () { isDrawing = false; lineStart = null; lineSnapshot = null; dCtx.shadowBlur = 0; });
+
+            function spawnMagnetCard(emoji, label) {
+                if (!isWhiteBoard) { isWhiteBoard = true; boardStage.classList.add("white-magnetic"); document.getElementById("boardThemeBtn").innerText = "🌌 Неоновая доска"; }
+                var card = document.createElement("div");
+                card.className = "magnet-card"; card.style.left = (25 + Math.random() * 260) + "px"; card.style.top = (25 + Math.random() * 180) + "px";
+                card.innerHTML = '<div class="magnet-pin"></div><div style="font-size:28px;">' + emoji + '</div><div style="font-size:13px;font-weight:700;margin-top:2px;">' + label + '</div>';
+                var drag = false, ox = 0, oy = 0;
+                card.addEventListener("pointerdown", function (e) { drag = true; ox = e.clientX - card.offsetLeft; oy = e.clientY - card.offsetTop; e.stopPropagation(); });
+                window.addEventListener("pointermove", function (e) { if (drag) { card.style.left = (e.clientX - ox) + "px"; card.style.top = (e.clientY - oy) + "px"; } });
+                window.addEventListener("pointerup", function () { drag = false; });
+                magnetLayer.appendChild(card);
+            }
+
+            document.getElementById("saveNotebookBtn").onclick = async function () {
+                if (document.fonts && document.fonts.ready) { try { await document.fonts.ready; } catch (e) {} }
+                var c = document.createElement("canvas"); c.width = 1700; c.height = 2050;
+                var ctx = c.getContext("2d"); ctx.fillStyle = "#FFFDF9"; ctx.fillRect(0, 0, c.width, c.height);
+                ctx.strokeStyle = "#CBD5E1"; ctx.lineWidth = 2;
+                for (var x = 50; x < c.width; x += 50) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, c.height); ctx.stroke(); }
+                for (var y = 50; y < c.height; y += 50) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(c.width, y); ctx.stroke(); }
+                ctx.strokeStyle = "#EF4444"; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(1450, 0); ctx.lineTo(1450, c.height); ctx.stroke();
+                ctx.fillStyle = "#1E3A8A"; ctx.font = "46px 'Bad Script', 'Caveat', cursive, sans-serif";
+                var lines = (boardContent.innerText || "").split("\n"), cy = 150;
+                ctx.fillText("Тема: " + currentSubject + " • " + new Date().toLocaleDateString("ru-RU"), 100, 85);
+                lines.forEach(function (line) {
+                    var words = line.split(" "), cur = "";
+                    words.forEach(function (w) {
+                        if (ctx.measureText(cur + w).width > 1280) { ctx.fillText(cur, 100, cy); cy += 68; cur = w + " "; }
+                        else { cur += w + " "; }
+                    });
+                    ctx.fillText(cur, 100, cy); cy += 74;
+                });
+                ctx.drawImage(drawCanvas, 100, Math.min(cy + 30, 1180), 1300, 750);
+                var link = document.createElement("a"); link.download = "tetrad_" + currentSubject.replace(/\s+/g, "_") + ".jpg";
+                link.href = c.toDataURL("image/jpeg", 0.95); link.click();
+            };
+
+            function showProp(text, durationMs) {
+                propBadge.innerText = text; propBadge.classList.add("active");
+                if (durationMs) setTimeout(function () { propBadge.classList.remove("active"); }, durationMs);
+            }
+            function resetIdleRockTimer() {
+                clearTimeout(idleRockTimer); avatarStage.classList.remove("anim-rocking");
+                if (currentHero === "leo" || currentHero === "zet") {
+                    idleRockTimer = setTimeout(function () {
+                        if (!isConversationActive && !currentAudio) {
+                            avatarStage.classList.add("anim-rocking");
+                            statusBadge.innerText = "Терпеливо ждёт и тихонько качается в кресле...";
+                        }
+                    }, 15000);
+                }
+            }
+            function triggerTvTurnOff() {
+                isConversationActive = false; updateTalkButtonUI(); stopAudio();
+                var beam = tvOffOverlay.querySelector(".tv-crt-beam");
+                if (beam) { beam.style.animation = "none"; beam.offsetHeight; beam.style.animation = ""; }
+                tvOffOverlay.classList.add("active"); statusBadge.innerText = "Экран выключен (перерыв)";
+            }
+            document.getElementById("wakeTvBtn").onclick = function () {
+                tvOffOverlay.classList.remove("active"); silenceCount = 0;
+                boardContent.innerText = "С возвращением! Я снова на связи. Продолжим наше занятие без спешки?";
+                setAvatarState(null, heroes[currentHero].ready); resetIdleRockTimer();
+            };
+            function updateTalkButtonUI() {
+                talkToggleBtn.classList.toggle("active-call", isConversationActive);
+                talkToggleBtn.innerText = isConversationActive ? "⏹️ Остановить разговор" : "🎙️ Начать разговор";
+            }
+            function setAvatarState(state, text) {
+                avatarContainer.classList.remove("state-speaking", "state-listening", "state-thinking");
+                avatarStage.classList.remove("anim-speak", "anim-rocking");
+                if (state) avatarContainer.classList.add("state-" + state);
+                statusBadge.innerText = text;
+                if (lipAnimFrame) { cancelAnimationFrame(lipAnimFrame); lipAnimFrame = null; }
+                lipOverlay.style.opacity = "0";
+                if (state === "speaking") {
+                    avatarStage.classList.add("anim-speak");
+                    if (heroVideo.style.display !== "none") { heroVideo.play().catch(function () {}); }
+                    else {
+                        var t = 0;
+                        function smilePulse() {
+                            t += 0.22; var open = Math.abs(Math.sin(t));
+                            lipOverlay.style.opacity = "0.85"; lipOverlay.style.width = (22 + open * 5) + "px"; lipOverlay.style.height = (4 + open * 6) + "px";
+                            lipAnimFrame = requestAnimationFrame(smilePulse);
+                        }
+                        smilePulse();
+                    }
+                } else {
+                    if (heroVideo.style.display !== "none") heroVideo.pause();
+                    if (!state) resetIdleRockTimer();
+                }
             function renderReplyOnBoard(rawReply, resetFirst) {
                 if (resetFirst) clearBoardVisuals();
                 var magnetRegex = /\[МАГНИТ:\s*([^|\]]+)\|\s*([^\]]+)\]/g, m;
@@ -924,117 +780,132 @@
                 return visibleText;
             }
 
-                        function setAvatarState(state, text) {
-                avatarContainer.classList.remove("state-speaking", "state-listening", "state-thinking");
-                avatarStage.classList.remove("anim-speak", "anim-rocking");
-                if (state) avatarContainer.classList.add("state-" + state);
-                statusBadge.innerText = text;
-                if (lipAnimFrame) { cancelAnimationFrame(lipAnimFrame); lipAnimFrame = null; }
-                if (lipOverlay) lipOverlay.style.opacity = "0";
-
-                if (state === "speaking") {
-                    avatarStage.classList.add("anim-speak");
-                    if (heroVideo.style.display !== "none") {
-                        heroVideo.play().catch(function () {});
-                    } else if (lipOverlay) {
-                        lipOverlay.className = "soft-smile-mouth";
-                        lipOverlay.style.display = "block";
-                        var t = 0;
-                        function smilePulse() {
-                            t += 0.22;
-                            var open = Math.abs(Math.sin(t));
-                            lipOverlay.style.opacity = "0.85";
-                            lipOverlay.style.width = (22 + open * 5) + "px";
-                            lipOverlay.style.height = (4 + open * 6) + "px";
-                            lipAnimFrame = requestAnimationFrame(smilePulse);
-                        }
-                        smilePulse();
-                    }
-                } else {
-                    if (heroVideo.style.display !== "none") heroVideo.pause();
-                    if (!state) resetIdleRockTimer();
+            async function sendMessage(userText, isNewTopic) {
+                if (!userText.trim()) return;
+                silenceCount = 0;
+                if (isNewTopic) clearBoardVisuals();
+                var h = heroes[currentHero], cond = getDailyHeroCondition(currentHero);
+                var mode = document.getElementById("modeSelect").value;
+                setAvatarState("thinking", "Думает над ответом...");
+                chatHistory.push({ role: "user", content: userText });
+                if (chatHistory.length > 12) chatHistory = chatHistory.slice(-12);
+                var sysPrompt = h.persona + cond.promptAdd + "\nТекущий предмет: " + currentSubject + ". Режим: " + mode + ". Мягко поддерживай и мотивируй продолжать обучение без давления.";
+                try {
+                    var res = await fetch(WORKER_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ systemPrompt: sysPrompt, messages: chatHistory }) });
+                    var data = await res.json();
+                    var reply = (data && data.reply) ? data.reply : "Отличный вопрос! Давай разберём его вместе.";
+                    chatHistory.push({ role: "assistant", content: reply });
+                    renderReplyOnBoard(reply, false);
+                    speakText(reply);
+                } catch (err) {
+                    boardContent.innerText = "Связь с сервером сейчас нестабильна, но я рядом! Попробуй ещё раз через пару секунд.";
+                    onTeacherFinishSpeaking();
                 }
             }
 
-                
-            // 3 смайла обратной связи ученика учителю (с подсветкой, живой реакцией и озвучкой)
+            document.getElementById("sendTextBtn").onclick = function () {
+                var inp = document.getElementById("textInput"), val = inp.value.trim();
+                if (!val) return;
+                inp.value = "";
+                sendMessage(val, false);
+            };
+            document.getElementById("textInput").addEventListener("keydown", function (e) { if (e.key === "Enter") document.getElementById("sendTextBtn").click(); });
+
+            var recognition = null, silenceTimer = null, isRec = false, heardSpeech = false;
+            var SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (SpeechRec) {
+                recognition = new SpeechRec();
+                recognition.lang = "ru-RU"; recognition.interimResults = true; recognition.continuous = true;
+                recognition.onresult = function (e) {
+                    heardSpeech = true; clearTimeout(silenceTimer);
+                    var transcript = "";
+                    for (var i = e.resultIndex; i < e.results.length; i++) transcript += e.results[i][0].transcript;
+                    document.getElementById("textInput").value = transcript;
+                    silenceTimer = setTimeout(function () { if (isRec) recognition.stop(); }, 5000);
+                };
+                recognition.onend = function () {
+                    isRec = false; clearTimeout(silenceTimer);
+                    var finalVal = document.getElementById("textInput").value.trim();
+                    if (heardSpeech && finalVal) { silenceCount = 0; document.getElementById("textInput").value = ""; sendMessage(finalVal, false); return; }
+                    if (!isConversationActive) { setAvatarState(null, heroes[currentHero].ready); return; }
+                    silenceCount++;
+                    var saved = JSON.parse(localStorage.getItem("hz_bday") || "{}"), nm = saved.name ? saved.name + ", " : "";
+                    if (silenceCount === 1) {
+                        var callMsg = nm + "ты здесь? Я рядом и с удовольствием помогу — скажи пару слов, когда будешь готов!";
+                        boardContent.innerText = callMsg; speakText(callMsg);
+                    } else {
+                        var byeMsg = "Похоже, ты сейчас отошёл. Ничего страшного! Я пока выключу экран, а когда вернёшься — нажми кнопку, и мы продолжим!";
+                        boardContent.innerText = byeMsg; isConversationActive = false; updateTalkButtonUI(); speakText(byeMsg);
+                        setTimeout(triggerTvTurnOff, 4200);
+                    }
+                };
+            }
+
+            function startListeningCycle() {
+                if (!recognition) { boardContent.innerText = "Голосовой ввод не поддерживается в этом браузере — напиши текстом ниже!"; isConversationActive = false; updateTalkButtonUI(); return; }
+                if (isRec) return;
+                heardSpeech = false; isRec = true; setAvatarState("listening", "Слушаю тебя...");
+                try { recognition.start(); } catch (e) {}
+                silenceTimer = setTimeout(function () { if (isRec) recognition.stop(); }, 5000);
+            }
+
+            talkToggleBtn.onclick = function () {
+                if (tvOffOverlay.classList.contains("active")) tvOffOverlay.classList.remove("active");
+                if (isConversationActive) { isConversationActive = false; silenceCount = 0; updateTalkButtonUI(); if (isRec && recognition) recognition.stop(); stopAudio(); }
+                else { isConversationActive = true; silenceCount = 0; updateTalkButtonUI(); stopAudio(); startListeningCycle(); }
+            };
+
             document.querySelectorAll(".fb-btn").forEach(function (btn) {
                 btn.onclick = function () {
-                    document.querySelectorAll(".fb-btn").forEach(function (b) {
-                        b.style.borderColor = "#334155";
-                        b.style.boxShadow = "none";
-                    });
-                    this.style.borderColor = "#38BDF8";
-                    this.style.boxShadow = "0 0 14px rgba(56, 189, 248, 0.55)";
-
-                    var fb = this.dataset.fb, h = heroes[currentHero];
-                    var quickReply = "";
-                    if (fb === "great") {
-                        showProp("🤩 Ученик всё понял!", 2500);
-                        quickReply = "Здорово! Очень рад, что тема стала понятной! Двигаемся дальше или закрепим на примере?";
-                    } else if (fb === "medium") {
-                        showProp("🤔 Разбираем детали", 2500);
-                        quickReply = "Ничего страшного, давай уточним! Напиши или скажи, какой именно шаг вызвал сомнения?";
-                    } else {
-                        showProp("💡 Объясняю проще", 2500);
-                        quickReply = "Спасибо, что сказал честно! Давай разберём это совсем простыми словами и с наглядным примером.";
-                    }
-                    boardContent.innerText = quickReply;
-                    speakText(quickReply);
+                    document.querySelectorAll(".fb-btn").forEach(function (b) { b.style.borderColor = "#334155"; b.style.boxShadow = "none"; });
+                    this.style.borderColor = "#38BDF8"; this.style.boxShadow = "0 0 14px rgba(56, 189, 248, 0.55)";
+                    var fb = this.dataset.fb;
+                    if (fb === "great") { showProp("🤩 Ученик всё понял!", 2500); sendMessage("🤩 Я всё отлично понял! Давай дальше или закрепим!", false); }
+                    else if (fb === "medium") { showProp("🤔 Разбираем детали", 2500); sendMessage("🤔 Я понял средне, есть небольшие сомнения. Уточни, пожалуйста, ключевой момент!", false); }
+                    else { showProp("💡 Объясняю проще", 2500); sendMessage("😕 Мне пока непонятно. Объясни, пожалуйста, ещё проще и нагляднее!", false); }
                 };
             });
-
 
             function switchHero(heroKey) {
                 currentHero = heroKey; chatHistory = []; clearBoardVisuals();
                 avatarStage.classList.remove("anim-exercise", "anim-chess-pull", "anim-rocking");
-                if (propBadge) propBadge.classList.remove("active");
+                propBadge.classList.remove("active");
                 document.querySelectorAll(".hero-tab").forEach(function (t) { t.classList.toggle("active", t.dataset.hero === heroKey); });
                 loadHeroMedia(heroKey);
                 var greet = getDailyHeroCondition(heroKey).sneezePrefix + heroes[heroKey].greeting;
-                boardContent.innerText = greet;
-                setAvatarState(null, heroes[heroKey].ready);
-                speakText(greet);
+                boardContent.innerText = greet; setAvatarState(null, heroes[heroKey].ready); speakText(greet);
             }
             document.querySelectorAll(".hero-tab").forEach(function (tab) { tab.onclick = function () { switchHero(this.dataset.hero); }; });
 
             document.querySelectorAll(".subj-chip").forEach(function (chip) {
                 chip.onclick = function () {
                     document.querySelectorAll(".subj-chip").forEach(function (c) { c.classList.remove("active"); });
-                    this.classList.add("active");
-                    currentSubject = this.dataset.subj;
+                    this.classList.add("active"); currentSubject = this.dataset.subj;
                     document.getElementById("activeSubjectLabel").innerText = "Предмет: " + currentSubject;
                     clearBoardVisuals();
                     var intro = "Новая тема: " + currentSubject + ". Задай свой вопрос или расскажи, что нужно разобрать!";
-                    if (this.dataset.hero && this.dataset.hero !== currentHero) {
-                        switchHero(this.dataset.hero);
-                        intro = heroes[this.dataset.hero].greeting + " Тема: " + currentSubject + ".";
-                    }
-                    boardContent.innerText = intro;
-                    speakText(intro);
+                    if (this.dataset.hero && this.dataset.hero !== currentHero) { switchHero(this.dataset.hero); intro = heroes[this.dataset.hero].greeting + " Тема: " + currentSubject + "."; }
+                    boardContent.innerText = intro; speakText(intro);
                 };
             });
-
-            // Режимы и Переменка (Шахматы из-под стола, Зарядка, По душам, Угадай слово)
             var recessPanel = document.getElementById("recessPanel"), recessArea = document.getElementById("recessArea");
             var modeSelect = document.getElementById("modeSelect");
             modeSelect.onchange = function () {
                 var isRecess = this.value === "recess";
                 recessPanel.classList.toggle("active", isRecess);
                 avatarStage.classList.remove("anim-exercise", "anim-chess-pull");
-                if (!isRecess && propBadge) propBadge.classList.remove("active");
+                if (!isRecess) propBadge.classList.remove("active");
                 if (isRecess) renderRecessGame(activeRecessTab);
             };
             document.querySelectorAll(".recess-btn").forEach(function (btn) {
                 btn.onclick = function () {
                     document.querySelectorAll(".recess-btn").forEach(function (b) { b.classList.remove("active"); });
-                    this.classList.add("active");
-                    activeRecessTab = this.dataset.game;
+                    this.classList.add("active"); activeRecessTab = this.dataset.game;
                     renderRecessGame(activeRecessTab);
                 };
             });
 
-                       var CHESS_GLYPHS = { r:"♜", n:"♞", b:"♝", q:"♛", k:"♚", p:"♟", R:"♖", N:"♘", B:"♗", Q:"♕", K:"♔", P:"♙" };
+            var CHESS_GLYPHS = { r:"♜", n:"♞", b:"♝", q:"♛", k:"♚", p:"♟", R:"♖", N:"♘", B:"♗", Q:"♕", K:"♔", P:"♙" };
             var chessGrid = null, selSq = null, chessStatus = "Твой ход (белые)!";
             function initChessBoard() {
                 chessGrid = [
@@ -1089,22 +960,19 @@
                 }
                 if (!moves.length) { chessStatus = "Партия окончена! Отличная игра!"; renderRecessGame("chess"); return; }
                 moves.sort(function (a, b) { return b.score - a.score; });
-                var top = moves.slice(0, Math.min(3, moves.length));
-                var mv = top[Math.floor(Math.random() * top.length)];
+                var top = moves.slice(0, Math.min(3, moves.length)), mv = top[Math.floor(Math.random() * top.length)];
                 var piece = chessGrid[mv.r1][mv.c1];
                 chessGrid[mv.r2][mv.c2] = (piece === "p" && mv.r2 === 7) ? "q" : piece;
-                chessGrid[mv.r1][mv.c1] = "";
-                chessStatus = "Наставник сходил! Твой ход (белые).";
+                chessGrid[mv.r1][mv.c1] = ""; chessStatus = "Наставник сходил! Твой ход (белые).";
                 renderRecessGame("chess");
             }
             function renderRecessGame(tab) {
                 avatarStage.classList.remove("anim-exercise", "anim-chess-pull");
-                if (propBadge) propBadge.classList.remove("active");
+                propBadge.classList.remove("active");
                 if (tab === "soul") {
                     recessArea.innerHTML = '<div style="font-size:13px;color:#CBD5E1;">Расскажи, как прошёл день, о чём мечтаешь или какую книгу/игру обсудим!</div>';
                 } else if (tab === "chess") {
-                    avatarStage.classList.add("anim-chess-pull");
-                    showProp("♟️ Достал шахматы из-под стола", 3500);
+                    avatarStage.classList.add("anim-chess-pull"); showProp("♟️ Достал шахматы из-под стола", 3500);
                     if (!chessGrid) initChessBoard();
                     recessArea.innerHTML = '<div class="chess-wrap"><div id="chessStat" style="font-size:13px;color:#38BDF8;font-weight:700;">' + chessStatus + '</div><div id="chessBoardEl" class="chess-board"></div><button type="button" id="resetChessBtn" style="font-size:12px;padding:6px 12px;">🔄 Новая партия</button></div>';
                     var boardEl = document.getElementById("chessBoardEl");
@@ -1115,19 +983,14 @@
                                 sq.className = "chess-sq " + ((rr + cc) % 2 === 0 ? "light" : "dark");
                                 if (selSq && selSq.r === rr && selSq.c === cc) sq.classList.add("selected");
                                 else if (selSq && canChessMove(selSq.r, selSq.c, rr, cc)) sq.classList.add("hint");
-                                var p = chessGrid[rr][cc];
-                                sq.innerText = p ? CHESS_GLYPHS[p] : "";
+                                var p = chessGrid[rr][cc]; sq.innerText = p ? CHESS_GLYPHS[p] : "";
                                 sq.onclick = function () {
                                     if (selSq && canChessMove(selSq.r, selSq.c, rr, cc)) {
-                                        var mp = chessGrid[selSq.r][selSq.c];
-                                        chessGrid[rr][cc] = (mp === "P" && rr === 0) ? "Q" : mp;
-                                        chessGrid[selSq.r][selSq.c] = "";
-                                        selSq = null; chessStatus = "Наставник обдумывает ответ...";
-                                        renderRecessGame("chess");
-                                        setTimeout(makeBotChessMove, 450);
-                                    } else if (isWhitePiece(p)) {
-                                        selSq = { r: rr, c: cc }; renderRecessGame("chess");
-                                    } else { selSq = null; renderRecessGame("chess"); }
+                                        var mp = chessGrid[selSq.r][selSq.c]; chessGrid[rr][cc] = (mp === "P" && rr === 0) ? "Q" : mp;
+                                        chessGrid[selSq.r][selSq.c] = ""; selSq = null; chessStatus = "Наставник обдумывает ответ...";
+                                        renderRecessGame("chess"); setTimeout(makeBotChessMove, 450);
+                                    } else if (isWhitePiece(p)) { selSq = { r: rr, c: cc }; renderRecessGame("chess"); }
+                                    else { selSq = null; renderRecessGame("chess"); }
                                 };
                                 boardEl.appendChild(sq);
                             })(r, c);
@@ -1135,28 +998,21 @@
                     }
                     document.getElementById("resetChessBtn").onclick = function () { initChessBoard(); renderRecessGame("chess"); };
                 } else if (tab === "stretch") {
-                    avatarStage.classList.add("anim-exercise");
-                    showProp("🤸 Делаем зарядку вместе!", 0);
+                    avatarStage.classList.add("anim-exercise"); showProp("🤸 Делаем зарядку вместе!", 0);
                     recessArea.innerHTML = '<div style="font-size:13px;color:#A7F3D0;margin-bottom:8px;">🤸 Потянись руками вверх на вдохе, затем посмотри вдаль в окно 10 секунд — глаза и спина скажут спасибо!</div><button type="button" id="doneStretchBtn" style="font-size:12px;padding:6px 12px;">✅ Сделал разминку!</button>';
-                    document.getElementById("doneStretchBtn").onclick = function () {
-                        avatarStage.classList.remove("anim-exercise");
-                        if (propBadge) propBadge.classList.remove("active");
-                        sendMessage("Я сделал разминку для глаз и спины!", false);
-                    };
+                    document.getElementById("doneStretchBtn").onclick = function () { avatarStage.classList.remove("anim-exercise"); propBadge.classList.remove("active"); sendMessage("Я сделал разминку для глаз и спины!", false); };
                 } else {
                     recessArea.innerHTML = '<div style="font-size:13px;color:#FDE68A;margin-bottom:8px;">🧩 Нажми кнопку — наставник загадает слово по теме «' + currentSubject + '» и даст первую подсказку!</div><button type="button" id="startGuessBtn" style="font-size:12px;padding:6px 12px;">🎲 Загадать слово</button>';
                     document.getElementById("startGuessBtn").onclick = function () { sendMessage("Сыграем в «Угадай слово»! Загадай одно слово и дай мне первую подсказку.", false); };
                 }
             }
 
-            // День рождения и таймер энергии
             document.getElementById("bdaySetupBtn").onclick = function () { document.getElementById("bdaySetupCard").classList.toggle("active"); };
             document.getElementById("closeBdayCardBtn").onclick = function () { document.getElementById("bdaySetupCard").classList.remove("active"); };
             document.getElementById("saveBdayBtn").onclick = function () {
                 var name = document.getElementById("studentNameInput").value.trim(), dt = document.getElementById("bdayDateInput").value.trim();
                 localStorage.setItem("hz_bday", JSON.stringify({ name: name, date: dt }));
-                document.getElementById("bdaySavedHint").innerText = "Сохранено! " + (name || "Друг") + " (" + dt + ")";
-                checkBirthday();
+                document.getElementById("bdaySavedHint").innerText = "Сохранено! " + (name || "Друг") + " (" + dt + ")"; checkBirthday();
             };
             function checkBirthday() {
                 var saved = JSON.parse(localStorage.getItem("hz_bday") || "null");
@@ -1183,132 +1039,6 @@
                 var m = String(Math.floor(secLeft / 60)).padStart(2, "0"), s = String(secLeft % 60).padStart(2, "0");
                 document.getElementById("timerDisplay").innerText = "Энергия: " + m + ":" + s;
             }, 1000);
-            function loadHeroMedia(heroKey) {
-                var h = heroes[heroKey], cond = getDailyHeroCondition(heroKey);
-                document.getElementById("heroTitle").innerText = h.name;
-                document.getElementById("heroSub").innerText = h.sub;
-                document.getElementById("dailyNote").innerText = cond.badgeText;
-                document.getElementById("outfitTint").style.background = cond.outfitColor;
-                document.getElementById("weatherOverlay").className = "weather-overlay " + cond.weatherClass;
-                heroVideo.style.display = "none"; heroImg.style.display = "none"; heroCanvas.style.display = "none";
-                var capName = heroKey[0].toUpperCase() + heroKey.slice(1);
-                var imgList = [heroKey + ".png", heroKey + ".jpg", heroKey + ".jpeg", heroKey + ".webp", capName + ".png", capName + ".jpg"];
-                function tryImg(idx) {
-                    if (idx >= imgList.length) {
-                        heroCanvas.style.display = "block";
-                        var cx = heroCanvas.getContext("2d");
-                        var grad = cx.createLinearGradient(0, 0, 224, 224);
-                        grad.addColorStop(0, "#1E293B"); grad.addColorStop(1, "#0284C7");
-                        cx.fillStyle = grad; cx.fillRect(0, 0, 224, 224);
-                        cx.fillStyle = "#F8FAFC"; cx.font = "bold 76px sans-serif"; cx.textAlign = "center";
-                        cx.fillText(h.name[0], 112, 138);
-                        return;
-                    }
-                    heroImg.onload = function () { heroImg.style.display = "block"; };
-                    heroImg.onerror = function () { tryImg(idx + 1); };
-                    heroImg.src = imgList[idx];
-                }
-                if (h.video) {
-                    heroVideo.onloadeddata = function () { heroVideo.style.display = "block"; };
-                    heroVideo.onerror = function () { tryImg(0); };
-                    heroVideo.src = h.video;
-                } else { tryImg(0); }
-            }
-            function stopAudio() {
-                if (currentAudio) { currentAudio.pause(); currentAudio = null; }
-                if (window.speechSynthesis) window.speechSynthesis.cancel();
-                setAvatarState(null, heroes[currentHero].ready);
-            }
-
-            function onTeacherFinishSpeaking() {
-                setAvatarState(null, heroes[currentHero].ready);
-                if (isConversationActive) {
-                    setTimeout(function () { if (isConversationActive) startListeningCycle(); }, 350);
-                }
-            }
-
-            async function speakText(text) {
-                stopAudio();
-                var clean = text.replace(/\[МАГНИТ:[^\]]+\]/g, "").replace(/[*#_`]/g, "")
-                    .replace(/[\p{Emoji_Presentation}\p{Extended_Pictographic}]/gu, "").trim();
-                if (!clean) { onTeacherFinishSpeaking(); return; }
-                var h = heroes[currentHero];
-                setAvatarState("speaking", "Говорит: " + h.name.split(" ")[0]);
-                try {
-                    var res = await fetch(TTS_URL, {
-                        method: "POST", headers: { "Content-Type": "application/json" },
-                        body: JSON.stringify({ text: clean, voice: h.geminiVoice })
-                    });
-                    if (res.ok) {
-                        var audioBlob = await res.blob(), blobUrl = URL.createObjectURL(audioBlob);
-                        currentAudio = new Audio(blobUrl);
-                        currentAudio.onended = function () { URL.revokeObjectURL(blobUrl); onTeacherFinishSpeaking(); };
-                        await currentAudio.play();
-                        return;
-                    }
-                } catch (e) {}
-                if (window.speechSynthesis) {
-                    var utt = new SpeechSynthesisUtterance(clean);
-                    var voices = window.speechSynthesis.getVoices();
-                    var ruVoice = voices.find(function (v) { return v.lang && v.lang.indexOf("ru") !== -1; });
-                    if (ruVoice) utt.voice = ruVoice;
-                    utt.lang = "ru-RU";
-                    utt.onend = onTeacherFinishSpeaking; utt.onerror = onTeacherFinishSpeaking;
-                    window.speechSynthesis.speak(utt);
-                } else { onTeacherFinishSpeaking(); }
-            }
-            async function sendMessage(userText, isNewTopic) {
-                if (!userText.trim()) return;
-                silenceCount = 0;
-                if (isNewTopic) clearBoardVisuals();
-                var h = heroes[currentHero], cond = getDailyHeroCondition(currentHero);
-                var mode = document.getElementById("modeSelect").value;
-                setAvatarState("thinking", "Думает над ответом...");
-                chatHistory.push({ role: "user", content: userText });
-                if (chatHistory.length > 12) chatHistory = chatHistory.slice(-12);
-                var sysPrompt = h.persona + cond.promptAdd + "\nТекущий предмет: " + currentSubject + ". Режим: " + mode + ". Мягко поддерживай и мотивируй продолжать обучение без давления.";
-                try {
-                    var res = await fetch(WORKER_URL, {
-                        method: "POST",
-                        headers: { "Content-Type": "application/json" },
-                        body: JSON.stringify({ systemPrompt: sysPrompt, messages: chatHistory })
-                    });
-                    var data = await res.json();
-                    var reply = (data && data.reply) ? data.reply : "Отличный вопрос! Давай разберём его вместе.";
-                    chatHistory.push({ role: "assistant", content: reply });
-                    renderReplyOnBoard(reply, false);
-                    speakText(reply);
-                } catch (err) {
-                    boardContent.innerText = "Связь с сервером сейчас нестабильна, но я рядом! Попробуй ещё раз через пару секунд.";
-                    onTeacherFinishSpeaking();
-                }
-            }
-            var sendBtnEl = document.getElementById("sendTextBtn");
-            var textInpEl = document.getElementById("textInput");
-            if (sendBtnEl && textInpEl) {
-                sendBtnEl.onclick = function () {
-                    var val = textInpEl.value.trim();
-                    if (!val) return;
-                    textInpEl.value = "";
-                    sendMessage(val, false);
-                };
-                textInpEl.onkeydown = function (e) {
-                    if (e.key === "Enter") sendBtnEl.click();
-                };
-            }
-            if (talkToggleBtn) {
-                talkToggleBtn.onclick = function () {
-                    if (tvOffOverlay) tvOffOverlay.classList.remove("active");
-                    if (isConversationActive) {
-                        isConversationActive = false; silenceCount = 0; updateTalkButtonUI();
-                        if (isRec && recognition) recognition.stop();
-                        stopAudio();
-                    } else {
-                        isConversationActive = true; silenceCount = 0; updateTalkButtonUI();
-                        stopAudio(); startListeningCycle();
-                    }
-                };
-            }
 
             loadHeroMedia("astra");
             checkBirthday();
