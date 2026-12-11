@@ -21,14 +21,18 @@
             background: var(--bg);
             color: var(--text);
             margin: 0;
-            padding: 15px;
+            padding: 16px;
             display: flex;
             flex-direction: column;
             align-items: center;
         }
+        .top-bar, .subjects-bar, .main-grid {
+            width: 100%;
+            max-width: 1280px;
+        }
         .top-bar {
             background: var(--card);
-            padding: 12px 18px;
+            padding: 12px 20px;
             border-radius: 16px;
             border: 1px solid #334155;
             margin-bottom: 12px;
@@ -37,13 +41,11 @@
             align-items: center;
             flex-wrap: wrap;
             gap: 10px;
-            width: 100%;
-            max-width: 980px;
         }
         .brand {
             font-weight: 800;
-            font-size: 18px;
-            background: linear-gradient(90deg, #38BDF8, #818CF8);
+            font-size: 19px;
+            background: linear-gradient(90deg, #38BDF8, #D946EF);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
         }
@@ -90,8 +92,6 @@
         button:hover { opacity: 0.92; }
         button.recording { background: #DC2626; animation: pulse 1.2s infinite; }
         .subjects-bar {
-            width: 100%;
-            max-width: 980px;
             background: var(--card);
             border: 1px solid #334155;
             border-radius: 16px;
@@ -125,21 +125,14 @@
             cursor: pointer;
             transition: all 0.2s ease;
         }
-        .subj-chip:hover {
-            border-color: #38BDF8;
-            color: #FFFFFF;
-            transform: translateY(-1px);
-        }
+        .subj-chip:hover { border-color: #38BDF8; color: #FFFFFF; transform: translateY(-1px); }
         .subj-chip.active {
             background: linear-gradient(135deg, rgba(79, 70, 229, 0.9), rgba(2, 132, 199, 0.9));
             border-color: #38BDF8;
             color: #FFFFFF;
             box-shadow: 0 0 12px rgba(56, 189, 248, 0.35);
         }
-        .subj-chip.life-skill {
-            border-color: rgba(52, 211, 153, 0.35);
-            color: #A7F3D0;
-        }
+        .subj-chip.life-skill { border-color: rgba(52, 211, 153, 0.35); color: #A7F3D0; }
         .subj-chip.life-skill.active {
             background: linear-gradient(135deg, #059669, #0284C7);
             border-color: #34D399;
@@ -147,12 +140,11 @@
         }
         .main-grid {
             display: grid;
-            grid-template-columns: 340px 1fr;
+            grid-template-columns: 330px 1fr;
             gap: 20px;
-            width: 100%;
-            max-width: 980px;
+            align-items: stretch;
         }
-        @media (max-width: 768px) {
+        @media (max-width: 900px) {
             .main-grid { grid-template-columns: 1fr; }
         }
         .avatar-card {
@@ -206,10 +198,6 @@
             transform-origin: 50% 85%;
             transition: transform 0.5s ease;
         }
-        .avatar-stage.pose-lean-back { transform: scale(0.93) translateY(5px) rotate(-1.5deg); }
-        .avatar-stage.pose-laugh { animation: laughBounce 0.35s ease-in-out infinite; }
-        .avatar-stage.pose-stretch { animation: stretchMotion 1.6s ease-in-out infinite; }
-        .avatar-stage.pose-chess { transform: scale(1.04) translateY(4px) rotate(1.5deg); }
         .avatar-media { width: 100%; height: 100%; object-fit: cover; display: block; transition: filter 0.4s ease; }
         .lip-overlay {
             position: absolute; left: 50%; top: 63%; width: 28px; height: 4px;
@@ -218,67 +206,117 @@
             border-radius: 50%; opacity: 0; pointer-events: none;
             transition: height 0.05s linear, width 0.05s linear, opacity 0.1s ease; z-index: 4;
         }
-        .action-prop {
-            position: absolute; bottom: 10px; left: 50%; transform: translateX(-50%);
-            background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(56, 189, 248, 0.5);
-            padding: 3px 10px; border-radius: 12px; font-size: 13px; white-space: nowrap; display: none; z-index: 5;
-        }
-        .action-prop.active { display: inline-block; }
-        .monitor-off-screen {
-            position: absolute; inset: 0; background: #020617; display: none;
-            flex-direction: column; align-items: center; justify-content: center;
-            z-index: 10; padding: 14px; text-align: center; animation: crtOff 0.45s ease-out forwards;
-        }
-        .monitor-off-screen.active { display: flex; }
-        .crt-line { width: 80%; height: 2px; background: #38BDF8; box-shadow: 0 0 12px #38BDF8; margin-bottom: 10px; opacity: 0.7; }
         .outfit-tint { position: absolute; inset: 0; pointer-events: none; mix-blend-mode: color; opacity: 0.18; transition: background 0.5s ease; z-index: 2; }
         .weather-overlay { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 0.4s ease; z-index: 3; }
-        .weather-sunburn { background: radial-gradient(circle at 50% 45%, rgba(251, 113, 133, 0.25), transparent 72%); opacity: 1; }
         .weather-rain { background: linear-gradient(180deg, rgba(56, 189, 248, 0.2), rgba(15, 23, 42, 0.22)); opacity: 1; }
         .weather-winter { background: radial-gradient(circle at 50% 20%, rgba(186, 230, 253, 0.22), transparent 70%); opacity: 1; }
-        .daily-note { display: inline-block; margin-top: 8px; font-size: 11px; color: #CBD5E1; background: rgba(148, 163, 184, 0.14); border: 1px solid rgba(148, 163, 184, 0.25); padding: 4px 10px; border-radius: 12px; }
-        .vibe-bar { display: flex; justify-content: center; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
-        .vibe-btn { background: #0F172A; border: 1px solid #334155; padding: 6px 9px; font-size: 15px; border-radius: 10px; }
-        .status-badge { display: inline-block; padding: 5px 14px; border-radius: 20px; font-size: 12px; font-weight: 600; background: rgba(56, 189, 248, 0.15); color: #38BDF8; margin-top: 8px; }
+        .daily-note {
+            display: inline-block; margin-top: 8px; font-size: 11px; color: #CBD5E1;
+            background: rgba(148, 163, 184, 0.14); border: 1px solid rgba(148, 163, 184, 0.25);
+            padding: 4px 10px; border-radius: 12px;
+        }
+        .feedback-bar {
+            display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 12px;
+        }
+        .fb-btn {
+            background: #0F172A; border: 1px solid #334155; padding: 7px 4px;
+            font-size: 12px; border-radius: 10px; color: #F8FAFC;
+            display: flex; flex-direction: column; align-items: center; gap: 2px;
+        }
+        .fb-btn:hover { border-color: #38BDF8; transform: translateY(-1px); }
+        .fb-btn span.emo { font-size: 18px; }
+        .status-badge {
+            display: inline-block; padding: 5px 14px; border-radius: 20px;
+            font-size: 12px; font-weight: 600; background: rgba(56, 189, 248, 0.15);
+            color: #38BDF8; margin-top: 10px;
+        }
+
         .board-card {
-            background: var(--card); border-radius: 20px; padding: 18px;
-            border: 1px solid #334155; min-height: 480px; display: flex; flex-direction: column;
+            background: var(--card);
+            border-radius: 20px;
+            padding: 20px;
+            border: 1px solid #334155;
+            min-height: 640px;
+            display: flex;
+            flex-direction: column;
         }
         .board-header {
-            border-bottom: 1px solid #334155; padding-bottom: 10px; margin-bottom: 10px;
-            font-size: 12px; color: #94A3B8; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+            border-bottom: 1px solid #334155;
+            padding-bottom: 10px;
+            margin-bottom: 10px;
+            font-size: 12px;
+            color: #94A3B8;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
         }
         .board-toolbar {
-            display: flex; flex-wrap: wrap; gap: 6px; align-items: center;
-            background: rgba(15, 23, 42, 0.7); border: 1px solid #334155;
-            border-radius: 12px; padding: 6px 10px; margin-bottom: 10px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            align-items: center;
+            background: rgba(15, 23, 42, 0.78);
+            border: 1px solid #334155;
+            border-radius: 12px;
+            padding: 7px 10px;
+            margin-bottom: 10px;
         }
         .tool-btn {
-            background: #1E293B; border: 1px solid #475569; color: #E2E8F0;
-            padding: 5px 9px; border-radius: 8px; font-size: 12px; cursor: pointer;
+            background: #1E293B;
+            border: 1px solid #475569;
+            color: #E2E8F0;
+            padding: 6px 10px;
+            border-radius: 8px;
+            font-size: 12px;
+            cursor: pointer;
         }
         .tool-btn.active { background: #0284C7; border-color: #38BDF8; color: #FFF; }
         .color-dot {
-            width: 20px; height: 20px; border-radius: 50%; border: 2px solid #475569;
-            cursor: pointer; padding: 0;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            border: 2px solid #475569;
+            cursor: pointer;
+            padding: 0;
+            transition: transform 0.15s;
         }
-        .color-dot.active { border-color: #FFF; transform: scale(1.15); }
+        .color-dot.active { border-color: #FFF; transform: scale(1.18); box-shadow: 0 0 8px currentColor; }
         .board-stage {
-            position: relative; flex: 1; min-height: 290px; border-radius: 14px;
-            overflow: hidden; margin-bottom: 12px; transition: background 0.3s ease, border-color 0.3s ease;
-            border: 2px solid #334155; background: #0B1120;
+            position: relative;
+            flex: 1;
+            min-height: 440px;
+            border-radius: 14px;
+            overflow: hidden;
+            margin-bottom: 12px;
+            transition: background 0.3s ease, border-color 0.3s ease;
+            border: 2px solid #334155;
+            background: #090D16;
         }
         .board-stage.white-magnetic {
-            background: #F8FAFC; border-color: #CBD5E1; color: #0F172A;
+            background: #FFFDF9;
+            border-color: #CBD5E1;
+            color: #1E3A8A;
             box-shadow: inset 0 2px 10px rgba(15, 23, 42, 0.08);
         }
         .board-content {
-            position: relative; z-index: 2; font-size: 16px; line-height: 1.65;
-            height: 100%; max-height: 310px; overflow-y: auto; white-space: pre-wrap; padding: 14px;
+            position: relative;
+            z-index: 2;
+            font-size: 17px;
+            line-height: 1.65;
+            height: 100%;
+            max-height: 460px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+            padding: 16px 18px;
             pointer-events: auto;
         }
         .board-stage.white-magnetic .board-content {
-            font-family: 'Caveat', cursive, sans-serif; font-size: 23px; line-height: 1.45; color: #1E3A8A;
+            font-family: 'Bad Script', 'Caveat', cursive, sans-serif;
+            font-size: 22px;
+            line-height: 1.65;
+            color: #1E3A8A;
         }
         #drawCanvas {
             position: absolute; inset: 0; width: 100%; height: 100%; z-index: 3;
@@ -298,7 +336,6 @@
             background: radial-gradient(circle at 30% 30%, #F87171, #B91C1C);
             box-shadow: 0 2px 4px rgba(0,0,0,0.35);
         }
-        .magnet-anim-pulse { animation: magnetFloat 2.4s ease-in-out infinite; }
         .bday-setup-card {
             display: none; background: linear-gradient(135deg, rgba(30, 41, 59, 0.98), rgba(49, 16, 66, 0.65));
             border: 1px solid rgba(244, 114, 182, 0.5); border-radius: 16px; padding: 14px; margin-bottom: 12px;
@@ -307,36 +344,31 @@
         .bday-form-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; align-items: center; }
         .bday-form-row input { padding: 8px 11px; font-size: 13px; background: rgba(15, 23, 42, 0.9); border: 1px solid rgba(244, 114, 182, 0.4); }
         .recess-panel {
-            display: none; background: rgba(15, 23, 42, 0.75); border: 1px solid #334155;
-            border-radius: 14px; padding: 12px; margin-bottom: 12px;
+            display: none; background: rgba(15, 23, 42, 0.88); border: 1px solid #334155;
+            border-radius: 14px; padding: 14px; margin-bottom: 12px;
         }
         .recess-panel.active { display: block; }
         .recess-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
-        .recess-btn { background: #1E293B; border: 1px solid #475569; font-size: 12px; padding: 7px 10px; border-radius: 8px; color: #F8FAFC; }
+        .recess-btn { background: #1E293B; border: 1px solid #475569; font-size: 12px; padding: 7px 11px; border-radius: 8px; color: #F8FAFC; }
         .recess-btn.active { background: linear-gradient(135deg, #059669, #0284C7); border-color: #34D399; }
         .chess-wrap { display: flex; flex-direction: column; align-items: center; gap: 8px; }
-        .chess-board { display: grid; grid-template-columns: repeat(8, 34px); grid-template-rows: repeat(8, 34px); border: 2px solid #475569; border-radius: 6px; overflow: hidden; user-select: none; }
-        .chess-sq { width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; font-size: 22px; cursor: pointer; }
+        .chess-board { display: grid; grid-template-columns: repeat(8, 38px); grid-template-rows: repeat(8, 38px); border: 2px solid #475569; border-radius: 6px; overflow: hidden; user-select: none; }
+        .chess-sq { width: 38px; height: 38px; display: flex; align-items: center; justify-content: center; font-size: 25px; cursor: pointer; }
         .chess-sq.light { background: #CBD5E1; color: #0F172A; }
         .chess-sq.dark { background: #475569; color: #F8FAFC; }
         .chess-sq.selected { outline: 3px solid #FBBF24; outline-offset: -3px; }
+        .chess-sq.hint { box-shadow: inset 0 0 0 3px #34D399; }
         .bday-banner {
             display: none; background: linear-gradient(135deg, rgba(236, 72, 153, 0.2), rgba(99, 102, 241, 0.25));
             border: 1px solid #F472B6; border-radius: 14px; padding: 12px; margin-bottom: 12px; text-align: center;
         }
         .bday-banner.active { display: block; }
-        .frac { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; font-size: 0.9em; margin: 0 3px; }
-        .frac span:first-child { border-bottom: 1px solid currentColor; padding: 0 3px; }
         .text-input-bar { display: flex; gap: 8px; }
         .text-input-bar input { flex: 1; font-weight: 400; }
         .controls { margin-top: 12px; display: flex; flex-direction: column; gap: 8px; }
         @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.65; } 100% { opacity: 1; } }
         @keyframes idleBreathe { 0%, 100% { transform: scale(1) translateY(0px); } 50% { transform: scale(1.022) translateY(-2px); } }
-        @keyframes laughBounce { 0%, 100% { transform: translateY(0px) rotate(0deg); } 25% { transform: translateY(-4px) rotate(-1.5deg); } 75% { transform: translateY(-3px) rotate(1.5deg); } }
-        @keyframes stretchMotion { 0%, 100% { transform: translateY(0px) scale(1); } 50% { transform: translateY(-8px) scale(1.04); } }
-        @keyframes crtOff { 0% { opacity: 0; transform: scaleY(1); } 40% { opacity: 1; transform: scaleY(0.03); } 100% { opacity: 1; transform: scaleY(1); } }
         @keyframes magnetPop { 0% { opacity: 0; transform: scale(0.5) rotate(-8deg); } 100% { opacity: 1; transform: scale(1) rotate(0deg); } }
-        @keyframes magnetFloat { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-5px); } }
     </style>
 </head>
 <body>
@@ -395,27 +427,18 @@
                         <canvas id="heroCanvas" class="avatar-media" width="224" height="224" style="display:none;"></canvas>
                         <div id="lipOverlay" class="lip-overlay"></div>
                     </div>
-                    <div id="actionProp" class="action-prop"></div>
                     <div id="outfitTint" class="outfit-tint"></div>
                     <div id="weatherOverlay" class="weather-overlay"></div>
-
-                    <div id="monitorOffScreen" class="monitor-off-screen">
-                        <div class="crt-line"></div>
-                        <div style="font-size:12px; color:#94A3B8; margin-bottom:8px;">Монитор перешёл в спящий режим</div>
-                        <button type="button" id="wakeMonitorBtn" style="font-size:12px; padding:6px 12px;">🔌 Включить экран</button>
-                    </div>
                 </div>
 
                 <div id="heroTitle" style="font-weight:700; margin-top:8px; font-size:15px;">Астра — Точные науки</div>
                 <div id="heroSub" style="font-size:12px; color:#94A3B8;">Математика • Физика • Логика • Астрономия</div>
                 <div id="dailyNote" class="daily-note">Сегодня в новом образе</div>
 
-                <div class="vibe-bar">
-                    <button type="button" class="vibe-btn" data-vibe="wink" title="Подмигнуть">😉</button>
-                    <button type="button" class="vibe-btn" data-vibe="laugh" title="Посмеяться">😄</button>
-                    <button type="button" class="vibe-btn" data-vibe="shock" title="Удивиться">😲</button>
-                    <button type="button" class="vibe-btn" data-vibe="chill" title="Откинуться на спинку">🪑</button>
-                    <button type="button" class="vibe-btn" data-vibe="hype" title="Восторг">🤩</button>
+                <div class="feedback-bar" title="Сообщи учителю, как понял тему">
+                    <button type="button" class="fb-btn" data-fb="great"><span class="emo">🤩</span><span>Отлично</span></button>
+                    <button type="button" class="fb-btn" data-fb="medium"><span class="emo">🤔</span><span>Средне</span></button>
+                    <button type="button" class="fb-btn" data-fb="unclear"><span class="emo">😕</span><span>Непонятно</span></button>
                 </div>
 
                 <div><div id="statusBadge" class="status-badge">Внимательно смотрит и ждёт</div></div>
@@ -427,19 +450,22 @@
         </div>
         <div class="board-card">
             <div class="board-header">
-                <span>ДОСКА ЗНАНИЙ • НЕОН И МАГНИТНАЯ</span>
+                <span>ДОСКА ЗНАНИЙ • НЕОН И МАГНИТНАЯ ТЕТРАДЬ</span>
                 <span>РФ • Без VPN</span>
             </div>
 
             <div class="board-toolbar">
-                <button type="button" id="boardThemeBtn" class="tool-btn">🧲 Белая магнитная</button>
+                <button type="button" id="boardThemeBtn" class="tool-btn">🧲 Белая тетрадная</button>
                 <button type="button" id="drawToggleBtn" class="tool-btn">✏️ Рисовать: Выкл</button>
                 <button type="button" id="toolMarkerBtn" class="tool-btn active">🖍️ Маркер</button>
                 <button type="button" id="toolPenBtn" class="tool-btn">🖊️ Ручка</button>
-                <button type="button" class="color-dot active" data-color="#38BDF8" style="background:#38BDF8;" title="Голубой"></button>
-                <button type="button" class="color-dot" data-color="#1E3A8A" style="background:#1E3A8A;" title="Синяя паста"></button>
-                <button type="button" class="color-dot" data-color="#F43F5E" style="background:#F43F5E;" title="Красный"></button>
-                <button type="button" class="color-dot" data-color="#10B981" style="background:#10B981;" title="Зелёный"></button>
+                <button type="button" id="toolLineBtn" class="tool-btn" title="Провести прямую линию от точки до точки">📏 Линия</button>
+                <button type="button" class="color-dot active" data-color="#00F5FF" style="background:#00F5FF;color:#00F5FF;" title="Электро-циан"></button>
+                <button type="button" class="color-dot" data-color="#D946EF" style="background:#D946EF;color:#D946EF;" title="Неоновый фиолетовый"></button>
+                <button type="button" class="color-dot" data-color="#39FF14" style="background:#39FF14;color:#39FF14;" title="Кислотный лайм"></button>
+                <button type="button" class="color-dot" data-color="#FF2A85" style="background:#FF2A85;color:#FF2A85;" title="Неоновый розовый"></button>
+                <button type="button" class="color-dot" data-color="#FFE600" style="background:#FFE600;color:#FFE600;" title="Кислотный жёлтый"></button>
+                <button type="button" class="color-dot" data-color="#1E3A8A" style="background:#1E3A8A;color:#1E3A8A;" title="Синяя школьная паста"></button>
                 <button type="button" id="clearBoardBtn" class="tool-btn" style="background:#334155;">🧹 Очистить</button>
                 <button type="button" id="saveNotebookBtn" class="tool-btn" style="background:#059669; border-color:#34D399;">📓 В тетрадь (.jpg)</button>
             </div>
@@ -490,105 +516,71 @@
         (function () {
             var WORKER_URL = "/api/chat";
             var TTS_URL = "/api/tts";
-
             var MORAL_AND_VIBE_CORE = "\nПравила общения и характера:\n" +
                 "1. Ты тёплый, искренний старший друг и мудрый наставник для школьника. Говори живо, бережно, с уважением и лёгким добрым юмором.\n" +
                 "2. При первом знакомстве мягко узнай имя ученика, класс и настроение (если сразу задан вопрос по учёбе — сначала помоги с ним).\n" +
-                "3. Всегда поддерживай и хвали за старания. Соблюдай педагогические границы, веди к пониманию вместо готового списывания.\n" +
-                "4. Если объясняешь наглядную тему, можешь прикрепить магнит на белую доску тегом [МАГНИТ: эмодзи | короткая подпись] (например, [МАГНИТ: 🍕 | Дробь 3/4]).";
+                "3. Всегда поддерживай и хвали за старания. Веди к пониманию вместо готового списывания.\n" +
+                "4. Если объясняешь наглядную тему, можешь прикрепить магнит на белую доску тегом [МАГНИТ: эмодзи | короткая подпись].";
+
             var heroes = {
                 astra: {
                     name: "Астра — Точные науки", sub: "Математика • Физика • Логика • Астрономия", ready: "Внимательно смотрит и ждёт",
-                    video: "astra.mp4", images: ["astra.png", "astra.jpg", "astra.webp"], geminiVoice: "Aoede",
-                    voiceStyle: "мягкий, бархатистый, тёплый и душевный женский голос с лёгкой улыбкой",
+                    video: "astra.mp4", image: "astra.png", geminiVoice: "Aoede",
                     greeting: "Привет! Я Астра. Очень рада тебя видеть! Как тебя зовут, в каком ты классе и как твоё настроение сегодня?",
                     birthdayWish: "С Днём Рождения! Желаю, чтобы в твоей жизни всегда находилось верное решение для любой задачи, рядом были надёжные друзья, а каждый новый день приносил повод для искренней улыбки!",
-                    silencePhrases: ["Кажется, микрофон поймал только тишину. Нажми кнопку ещё раз и скажи пару слов — или напиши мне на доске!", "Я рядом и слушаю, но звука пока не было. Попробуй сказать чуть ближе к микрофону или напиши текстом."],
-                    vibes: { wink: "Маленький секрет: любая задача становится простой, если разбить её на шаги!", laugh: "Ха-ха, вот это здорово сказано!", shock: "Ух ты, отличный поворот!", chill: "Давай на секунду откинемся на спинку кресла и посмотрим свежим взглядом!", hype: "Замечательный результат! Я очень горжусь твоим упорством!" },
+                    silencePhrases: ["Кажется, микрофон поймал только тишину. Нажми кнопку ещё раз и скажи пару слов — или напиши мне на доске!"],
                     persona: "Ты Астра, 22-летняя добрая и умная наставница по математике, физике, логике и астрономии. Общайся как заботливая старшая сестра-учитель." + MORAL_AND_VIBE_CORE
                 },
                 kai: {
                     name: "Кай — Языки и общение", sub: "English Speaking • Литература • Русский язык", ready: "На связи и внимательно слушает",
-                    video: "kai.mp4", images: ["kai.png", "kai.jpg", "kai.webp"], geminiVoice: "Puck",
-                    voiceStyle: "живой, выразительный, тёплый и дружелюбный мужской голос с лёгкой улыбкой",
+                    video: "kai.mp4", image: "kai.png", geminiVoice: "Puck",
                     greeting: "Привет! Я Кай. Здорово, что ты заглянул! Как тебя зовут, в каком ты классе и как проходит твой день?",
                     birthdayWish: "С Днём Рождения, друг! Пусть в твоей жизни будет больше ярких историй, интересных открытий и людей, с которыми легко и радостно разговаривать!",
-                    silencePhrases: ["Кажется, микрофон ничего не записал. Нажми кнопку ещё раз и скажи пару слов — я внимательно слушаю!", "Пока тишина! Если сейчас не хочется говорить вслух, просто напиши в чат."],
-                    vibes: { wink: "Ошибаться, когда учишься новому — совершенно нормально!", laugh: "Ха-ха, отличная шутка!", shock: "Ничего себе! Вот это поворот!", chill: "Откинулся на спинку кресла — обсудим эту тему без спешки!", hype: "Отличная работа! Ты уверенно двигаешься вперёд!" },
+                    silencePhrases: ["Кажется, микрофон ничего не записал. Нажми кнопку ещё раз и скажи пару слов — я внимательно слушаю!"],
                     persona: "Ты Кай, 24-летний доброжелательный преподаватель русского языка, литературы и английского общения. Говори современно, уважительно и тепло." + MORAL_AND_VIBE_CORE
                 },
                 nova: {
                     name: "Нова — Исследователь природы", sub: "Биология • Химия • География • Кулинария и Гигиена", ready: "С интересом смотрит и ждёт",
-                    video: "nova.mp4", images: ["nova.png", "nova.jpg", "nova.webp"], geminiVoice: "Kore",
-                    voiceStyle: "живой, энергичный, светлый и увлечённый женский голос",
+                    video: "nova.mp4", image: "nova.png", geminiVoice: "Kore",
                     greeting: "Добро пожаловать! Я Нова. Рада познакомиться! Расскажи, как тебя зовут, какой класс и какое у тебя сегодня настроение?",
                     birthdayWish: "С Днём Рождения! Желаю, чтобы твой внутренний компас всегда вёл к мечтам, любопытство помогало находить чудеса вокруг, а на душе было светло!",
-                    silencePhrases: ["Я пока не расслышала ни звука, но терпеливо жду! Нажми микрофон ещё раз или напиши на доске.", "Кажется, микрофон промолчал — просто напиши привет, и мы всё разберём!"],
-                    vibes: { wink: "В природе каждый маленький шаг приводит к большому открытию!", laugh: "Хи-хи, наука и кулинария полны весёлых сюрпризов!", shock: "Удивительно! Этот факт восхищает исследователей!", chill: "Устроилась поудобнее! Какой эксперимент или рецепт разберём?", hype: "Блестяще! Твоя любознательность творит чудеса!" },
-                    persona: "Ты Нова, 21-летняя исследовательница природы, биологии, химии, географии, кулинарии по возрасту (всегда напоминай о безопасности!) и личной гигиены." + MORAL_AND_VIBE_CORE
+                    silencePhrases: ["Я пока не расслышала ни звука, но терпеливо жду! Нажми микрофон ещё раз или напиши на доске."],
+                    persona: "Ты Нова, 21-летняя исследовательница природы, биологии, химии, географии, кулинарии по возрасту и личной гигиены." + MORAL_AND_VIBE_CORE
                 },
                 zet: {
                     name: "Зет — Эксперт ОГЭ/ЕГЭ и IT", sub: "Информатика • Разбор заданий • История • Общество", ready: "Готов помочь и слушает",
-                    video: "zet.mp4", images: ["zet.png", "zet.jpg", "zet.webp"], geminiVoice: "Charon",
-                    voiceStyle: "глубокий, бархатистый, уверенный и спокойный мужской баритон",
+                    video: "zet.mp4", image: "zet.png", geminiVoice: "Charon",
                     greeting: "Приветствую! Я Зет. Буду рад стать твоим напарником в учёбе и информатике. Назови своё имя, класс и расскажи, как настроение?",
                     birthdayWish: "С Днём Рождения! Желаю тебе железной уверенности в своих силах, спокойствия перед любыми испытаниями и больших побед!",
-                    silencePhrases: ["Микрофон записал тишину. Нажми ещё раз и скажи что-нибудь — я внимательно слушаю!", "Ничего не слышно — говори смелее или напиши свой вопрос в чат!"],
-                    vibes: { wink: "Спокойная голова и чёткий алгоритм побеждают любую контрольную!", laugh: "Ха-ха, зачёт! Хороший юмор разгружает процессор!", shock: "Впечатляет! Вот это неожиданный поворот!", chill: "Откинулся на спинку кресла — разложим задачу по полочкам!", hype: "Точно в цель! Отличный результат у тебя в кармане!" },
+                    silencePhrases: ["Микрофон записал тишину. Нажми ещё раз и скажи что-нибудь — я внимательно слушаю!"],
                     persona: "Ты Зет, 23-летний спокойный и надёжный наставник по информатике, подготовке к ОГЭ/ЕГЭ, истории и обществознанию." + MORAL_AND_VIBE_CORE
                 },
                 leo: {
                     name: "Лео — Школа жизни и ОБЖ", sub: "ОБЖ и первая помощь • Мелкий бытовой ремонт", ready: "Надёжно на связи и готов помочь",
-                    video: "leo.mp4", images: ["leo.png", "leo.jpg", "leo.webp"], geminiVoice: "Charon",
-                    voiceStyle: "спокойный, надёжный, тёплый и ободряющий мужской голос старшего наставника",
+                    video: "", image: "leo.png", geminiVoice: "Orus",
                     greeting: "Привет! Я Лео. Научу тебя уверенно чувствовать себя в любой бытовой ситуации, оказывать первую помощь и чинить вещи своими руками. Как тебя зовут и сколько тебе лет?",
                     birthdayWish: "С Днём Рождения! Желаю тебе крепкого здоровья, смекалки, золотых рук и уверенности в себе — пусть любые жизненные задачи решаются легко и безопасно!",
-                    silencePhrases: ["Пока тишина в эфире — нажми микрофон ещё раз или напиши свой вопрос на доске, я рядом!", "Кажется, звук не прошёл. Не стесняйся, расскажи, чему бы ты хотел научиться сегодня?"],
-                    vibes: { wink: "Правило мастера: сначала безопасность и спокойствие, а потом действие!", laugh: "Ха-ха, отлично подмечено! С хорошим настроением любое дело спорится!", shock: "Вот это смекалка! Отличное решение для жизни!", chill: "Откинулся на спинку стула — разберём по шагам, как сделать всё безопасно!", hype: "Браво! Настоящий мастер растёт — горжусь твоей внимательностью!" },
-                    persona: "Ты Лео, 26-летний доброжелательный старший наставник по ОБЖ, первой медпомощи и мелкому бытовому ремонту. Ставь безопасность на первое место и напоминай звать взрослых или звонить 112." + MORAL_AND_VIBE_CORE
+                    silencePhrases: ["Пока тишина в эфире — нажми микрофон ещё раз или напиши свой вопрос на доске, я рядом!"],
+                    persona: "Ты Лео, 26-летний доброжелательный старший наставник по ОБЖ, первой медпомощи и мелкому бытовому ремонту. Ставь безопасность на первое место." + MORAL_AND_VIBE_CORE
                 }
             };
-
-            var OUTFIT_COLORS = [
-                { color: "#38BDF8", label: "в небесно-голубом" }, { color: "#34D399", label: "в изумрудном" },
-                { color: "#F472B6", label: "в тёплом розовом" }, { color: "#FBBF24", label: "в солнечном янтарном" },
-                { color: "#A78BFA", label: "в лавандовом" }, { color: "#FB7185", label: "в коралловом" },
-                { color: "#2DD4BF", label: "в бирюзовом" }
-            ];
-
-            function getDailyHeroCondition(heroKey) {
-                var now = new Date(), month = now.getMonth();
-                var daySeed = now.getFullYear() * 1000 + (month + 1) * 40 + now.getDate();
-                var offsets = { astra: 1, kai: 2, nova: 3, zet: 4, leo: 5 };
-                var hash = daySeed + (offsets[heroKey] || 1) * 7;
-                var outfit = OUTFIT_COLORS[hash % OUTFIT_COLORS.length];
-                var condition = { outfitColor: outfit.color, badgeText: "Сегодня " + outfit.label, weatherClass: "", voiceAdd: "", promptAdd: "", sneezePrefix: "" };
-                var mod = hash % 9;
-                if ((month === 11 || month === 0 || month === 1) && (mod === 1 || mod === 2)) {
-                    condition.badgeText += " • Слегка охрип после зимней прогулки"; condition.weatherClass = "weather-winter";
-                    condition.voiceAdd = ", голос слегка осипший от мороза, но тёплый"; condition.promptAdd = " У тебя сегодня слегка осипший голос после прогулки на морозе.";
-                } else if ((month >= 3 && month <= 7) && mod === 3) {
-                    condition.badgeText += " • Реагирует на цветочную пыльцу"; condition.weatherClass = "weather-rain";
-                    condition.voiceAdd = ", с лёгкой ноткой заложенности носа от пыльцы"; condition.promptAdd = " У тебя лёгкая аллергия на пыльцу."; condition.sneezePrefix = "Апчхи! Ой, извини, пыльца щекочет нос! ";
-                }
-                return condition;
-            }
+            var OUTFIT_COLORS = ["#38BDF8", "#34D399", "#F472B6", "#FBBF24", "#A78BFA", "#FB7185", "#2DD4BF"];
             var currentHero = "astra", currentSubject = "Свободная тема", activeRecessTab = "soul";
-            var isWhiteBoard = false, drawEnabled = false, drawTool = "marker", drawColor = "#38BDF8", isDrawing = false;
-            var chatHistory = [], currentAudio = null, audioCtx = null, lipAnimFrame = null;
+            var isWhiteBoard = false, drawEnabled = false, drawTool = "marker", drawColor = "#00F5FF";
+            var isDrawing = false, lineStart = null, lineSnapshot = null;
+            var chatHistory = [], currentAudio = null, lipAnimFrame = null;
             var boardStage = document.getElementById("boardStage"), boardContent = document.getElementById("boardContent");
             var drawCanvas = document.getElementById("drawCanvas"), dCtx = drawCanvas.getContext("2d", { willReadFrequently: true });
-
             var magnetLayer = document.getElementById("magnetLayer");
 
             function resizeDrawCanvas() {
                 var imgData = drawCanvas.width ? dCtx.getImageData(0, 0, drawCanvas.width, drawCanvas.height) : null;
-                drawCanvas.width = boardStage.clientWidth || 560;
-                drawCanvas.height = boardStage.clientHeight || 300;
+                drawCanvas.width = boardStage.clientWidth || 780;
+                drawCanvas.height = boardStage.clientHeight || 440;
                 if (imgData) dCtx.putImageData(imgData, 0, 0);
             }
             window.addEventListener("resize", resizeDrawCanvas);
-            setTimeout(resizeDrawCanvas, 120);
+            setTimeout(resizeDrawCanvas, 150);
 
             function clearBoardVisuals() {
                 dCtx.clearRect(0, 0, drawCanvas.width, drawCanvas.height);
@@ -599,8 +591,8 @@
             document.getElementById("boardThemeBtn").onclick = function () {
                 isWhiteBoard = !isWhiteBoard;
                 boardStage.classList.toggle("white-magnetic", isWhiteBoard);
-                this.innerText = isWhiteBoard ? "🌌 Неоновая доска" : "🧲 Белая магнитная";
-                drawColor = isWhiteBoard ? "#1E3A8A" : "#38BDF8";
+                this.innerText = isWhiteBoard ? "🌌 Неоновая доска" : "🧲 Белая тетрадная";
+                drawColor = isWhiteBoard ? "#1E3A8A" : "#00F5FF";
                 document.querySelectorAll(".color-dot").forEach(function (d) { d.classList.toggle("active", d.dataset.color === drawColor); });
             };
 
@@ -610,8 +602,17 @@
                 this.classList.toggle("active", drawEnabled);
                 this.innerText = drawEnabled ? "✏️ Рисовать: Вкл" : "✏️ Рисовать: Выкл";
             };
-            document.getElementById("toolMarkerBtn").onclick = function () { drawTool = "marker"; this.classList.add("active"); document.getElementById("toolPenBtn").classList.remove("active"); };
-            document.getElementById("toolPenBtn").onclick = function () { drawTool = "pen"; this.classList.add("active"); document.getElementById("toolMarkerBtn").classList.remove("active"); };
+
+            function setActiveTool(toolName, btnId) {
+                drawTool = toolName;
+                ["toolMarkerBtn", "toolPenBtn", "toolLineBtn"].forEach(function (id) {
+                    document.getElementById(id).classList.toggle("active", id === btnId);
+                });
+            }
+            document.getElementById("toolMarkerBtn").onclick = function () { setActiveTool("marker", "toolMarkerBtn"); };
+            document.getElementById("toolPenBtn").onclick = function () { setActiveTool("pen", "toolPenBtn"); };
+            document.getElementById("toolLineBtn").onclick = function () { setActiveTool("line", "toolLineBtn"); };
+
             document.querySelectorAll(".color-dot").forEach(function (dot) {
                 dot.onclick = function () {
                     drawColor = this.dataset.color;
@@ -620,26 +621,57 @@
                 };
             });
 
+            function applyStrokeStyle() {
+                dCtx.strokeStyle = drawColor;
+                dCtx.lineCap = "round";
+                dCtx.lineJoin = "round";
+                dCtx.shadowColor = isWhiteBoard ? "transparent" : drawColor;
+                dCtx.shadowBlur = isWhiteBoard ? 0 : (drawTool === "marker" ? 10 : 6);
+                dCtx.lineWidth = drawTool === "marker" ? 7 : 2.5;
+                dCtx.globalAlpha = drawTool === "marker" ? 0.65 : 0.98;
+            }
+
             function getCanvasPos(e) {
                 var rect = drawCanvas.getBoundingClientRect(), t = e.touches ? e.touches[0] : e;
                 return { x: t.clientX - rect.left, y: t.clientY - rect.top };
             }
+
             drawCanvas.addEventListener("pointerdown", function (e) {
                 if (!drawEnabled) return;
                 isDrawing = true;
                 var p = getCanvasPos(e);
-                dCtx.beginPath(); dCtx.moveTo(p.x, p.y);
+                applyStrokeStyle();
+                if (drawTool === "line") {
+                    lineStart = p;
+                    lineSnapshot = dCtx.getImageData(0, 0, drawCanvas.width, drawCanvas.height);
+                } else {
+                    dCtx.beginPath();
+                    dCtx.moveTo(p.x, p.y);
+                }
             });
+
             drawCanvas.addEventListener("pointermove", function (e) {
                 if (!isDrawing || !drawEnabled) return;
                 var p = getCanvasPos(e);
-                dCtx.strokeStyle = drawColor;
-                dCtx.lineCap = "round"; dCtx.lineJoin = "round";
-                dCtx.lineWidth = drawTool === "marker" ? 7 : 2;
-                dCtx.globalAlpha = drawTool === "marker" ? 0.55 : 0.95;
-                dCtx.lineTo(p.x, p.y); dCtx.stroke();
+                applyStrokeStyle();
+                if (drawTool === "line" && lineStart && lineSnapshot) {
+                    dCtx.putImageData(lineSnapshot, 0, 0);
+                    dCtx.beginPath();
+                    dCtx.moveTo(lineStart.x, lineStart.y);
+                    dCtx.lineTo(p.x, p.y);
+                    dCtx.stroke();
+                } else {
+                    dCtx.lineTo(p.x, p.y);
+                    dCtx.stroke();
+                }
             });
-            window.addEventListener("pointerup", function () { isDrawing = false; });
+
+            window.addEventListener("pointerup", function () {
+                isDrawing = false;
+                lineStart = null;
+                lineSnapshot = null;
+                dCtx.shadowBlur = 0;
+            });
 
             function spawnMagnetCard(emoji, label) {
                 if (!isWhiteBoard) {
@@ -648,9 +680,9 @@
                     document.getElementById("boardThemeBtn").innerText = "🌌 Неоновая доска";
                 }
                 var card = document.createElement("div");
-                card.className = "magnet-card magnet-anim-pulse";
-                card.style.left = (20 + Math.random() * 240) + "px";
-                card.style.top = (25 + Math.random() * 140) + "px";
+                card.className = "magnet-card";
+                card.style.left = (25 + Math.random() * 260) + "px";
+                card.style.top = (25 + Math.random() * 180) + "px";
                 card.innerHTML = '<div class="magnet-pin"></div><div style="font-size:28px;">' + emoji + '</div><div style="font-size:13px;font-weight:700;margin-top:2px;">' + label + '</div>';
                 var drag = false, ox = 0, oy = 0;
                 card.addEventListener("pointerdown", function (e) { drag = true; ox = e.clientX - card.offsetLeft; oy = e.clientY - card.offsetTop; e.stopPropagation(); });
@@ -659,9 +691,12 @@
                 magnetLayer.appendChild(card);
             }
 
-            document.getElementById("saveNotebookBtn").onclick = function () {
+            document.getElementById("saveNotebookBtn").onclick = async function () {
+                if (document.fonts && document.fonts.ready) {
+                    try { await document.fonts.ready; } catch (e) {}
+                }
                 var c = document.createElement("canvas");
-                c.width = 1700; c.height = 2050; // Тетрадный лист 170x205 мм (10 px/мм)
+                c.width = 1700; c.height = 2050; // Тетрадный лист 170x205 мм
                 var ctx = c.getContext("2d");
                 ctx.fillStyle = "#FFFDF9"; ctx.fillRect(0, 0, c.width, c.height);
                 ctx.strokeStyle = "#CBD5E1"; ctx.lineWidth = 2;
@@ -669,27 +704,47 @@
                 for (var y = 50; y < c.height; y += 50) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(c.width, y); ctx.stroke(); }
                 ctx.strokeStyle = "#EF4444"; ctx.lineWidth = 4;
                 ctx.beginPath(); ctx.moveTo(1450, 0); ctx.lineTo(1450, c.height); ctx.stroke();
-                ctx.fillStyle = "#1E3A8A"; ctx.font = "54px 'Caveat', cursive, sans-serif";
-                var lines = (boardContent.innerText || "").split("\n"), cy = 140;
-                ctx.fillText("Тема: " + currentSubject + " • " + new Date().toLocaleDateString("ru-RU"), 100, 80);
+
+                ctx.fillStyle = "#1E3A8A";
+                ctx.font = "46px 'Bad Script', 'Caveat', cursive, sans-serif";
+                var lines = (boardContent.innerText || "").split("\n"), cy = 150;
+                ctx.fillText("Тема: " + currentSubject + " • " + new Date().toLocaleDateString("ru-RU"), 100, 85);
                 lines.forEach(function (line) {
                     var words = line.split(" "), cur = "";
                     words.forEach(function (w) {
-                        if (ctx.measureText(cur + w).width > 1280) { ctx.fillText(cur, 100, cy); cy += 62; cur = w + " "; }
+                        if (ctx.measureText(cur + w).width > 1280) { ctx.fillText(cur, 100, cy); cy += 68; cur = w + " "; }
                         else { cur += w + " "; }
                     });
-                    ctx.fillText(cur, 100, cy); cy += 66;
+                    ctx.fillText(cur, 100, cy); cy += 74;
                 });
-                ctx.drawImage(drawCanvas, 100, Math.min(cy + 30, 1200), 1300, 700);
+                ctx.drawImage(drawCanvas, 100, Math.min(cy + 30, 1180), 1300, 750);
                 var link = document.createElement("a");
                 link.download = "tetrad_" + currentSubject.replace(/\s+/g, "_") + ".jpg";
-                link.href = c.toDataURL("image/jpeg", 0.94);
+                link.href = c.toDataURL("image/jpeg", 0.95);
                 link.click();
             };
 
             var avatarContainer = document.getElementById("avatarContainer"), avatarStage = document.getElementById("avatarStage");
             var heroVideo = document.getElementById("heroVideo"), heroImg = document.getElementById("heroImg"), heroCanvas = document.getElementById("heroCanvas");
             var lipOverlay = document.getElementById("lipOverlay"), statusBadge = document.getElementById("statusBadge");
+
+            function getDailyHeroCondition(heroKey) {
+                var now = new Date(), month = now.getMonth();
+                var daySeed = now.getFullYear() * 1000 + (month + 1) * 40 + now.getDate();
+                var offsets = { astra: 1, kai: 2, nova: 3, zet: 4, leo: 5 };
+                var hash = daySeed + (offsets[heroKey] || 1) * 7;
+                var color = OUTFIT_COLORS[hash % OUTFIT_COLORS.length];
+                var cond = { outfitColor: color, badgeText: "Сегодня в новом образе", weatherClass: "", promptAdd: "", sneezePrefix: "" };
+                var mod = hash % 9;
+                if ((month === 11 || month === 0 || month === 1) && (mod === 1 || mod === 2)) {
+                    cond.badgeText = "Слегка охрип после зимней прогулки"; cond.weatherClass = "weather-winter";
+                    cond.promptAdd = " У тебя сегодня слегка осипший голос после прогулки на морозе.";
+                } else if ((month >= 3 && month <= 7) && mod === 3) {
+                    cond.badgeText = "Реагирует на цветочную пыльцу"; cond.weatherClass = "weather-rain";
+                    cond.promptAdd = " У тебя лёгкая аллергия на пыльцу."; cond.sneezePrefix = "Апчхи! Ой, извини, пыльца щекочет нос! ";
+                }
+                return cond;
+            }
 
             function setAvatarState(state, text) {
                 avatarContainer.classList.remove("state-speaking", "state-listening", "state-thinking");
@@ -712,19 +767,28 @@
                 document.getElementById("outfitTint").style.background = cond.outfitColor;
                 document.getElementById("weatherOverlay").className = "weather-overlay " + cond.weatherClass;
                 heroVideo.style.display = "none"; heroImg.style.display = "none"; heroCanvas.style.display = "none";
-                heroVideo.src = h.video;
-                heroVideo.onloadeddata = function () { heroVideo.style.display = "block"; };
-                heroVideo.onerror = function () {
-                    heroImg.src = h.images[0];
+
+                function showPhotoOrFallback() {
                     heroImg.onload = function () { heroImg.style.display = "block"; };
                     heroImg.onerror = function () {
                         heroCanvas.style.display = "block";
                         var cx = heroCanvas.getContext("2d");
-                        cx.fillStyle = "#1E293B"; cx.fillRect(0, 0, 224, 224);
-                        cx.fillStyle = "#38BDF8"; cx.font = "bold 72px sans-serif"; cx.textAlign = "center";
-                        cx.fillText(h.name[0], 112, 135);
+                        var grad = cx.createLinearGradient(0, 0, 224, 224);
+                        grad.addColorStop(0, "#1E293B"); grad.addColorStop(1, "#0284C7");
+                        cx.fillStyle = grad; cx.fillRect(0, 0, 224, 224);
+                        cx.fillStyle = "#F8FAFC"; cx.font = "bold 76px sans-serif"; cx.textAlign = "center";
+                        cx.fillText(h.name[0], 112, 138);
                     };
-                };
+                    heroImg.src = h.image + "?v=2";
+                }
+
+                if (h.video) {
+                    heroVideo.onloadeddata = function () { heroVideo.style.display = "block"; };
+                    heroVideo.onerror = showPhotoOrFallback;
+                    heroVideo.src = h.video;
+                } else {
+                    showPhotoOrFallback();
+                }
             }
 
             function stopAudio() {
@@ -734,7 +798,7 @@
             }
             document.getElementById("stopBtn").onclick = stopAudio;
 
-                      async function speakText(text) {
+            async function speakText(text) {
                 stopAudio();
                 var clean = text.replace(/\[МАГНИТ:[^\]]+\]/g, "").replace(/[*#_`]/g, "").trim();
                 if (!clean) return;
@@ -748,7 +812,6 @@
                     lipAnimFrame = requestAnimationFrame(animateMouth);
                 }
                 animateMouth();
-
                 try {
                     var res = await fetch(TTS_URL, {
                         method: "POST",
@@ -765,15 +828,8 @@
                         };
                         await currentAudio.play();
                         return;
-                    } else {
-                        var errJson = await res.json().catch(function () { return {}; });
-                        console.warn("TTS сервер ответил:", res.status, errJson.error || "");
                     }
-                } catch (e) {
-                    console.warn("TTS сеть:", e);
-                }
-
-                // Запасной голос браузера, если сервер TTS недоступен
+                } catch (e) {}
                 if (window.speechSynthesis) {
                     var utt = new SpeechSynthesisUtterance(clean);
                     var voices = window.speechSynthesis.getVoices();
@@ -783,11 +839,8 @@
                     utt.onend = function () { setAvatarState(null, h.ready); };
                     utt.onerror = function () { setAvatarState(null, h.ready); };
                     window.speechSynthesis.speak(utt);
-                } else {
-                    setAvatarState(null, h.ready);
-                }
+                } else { setAvatarState(null, h.ready); }
             }
-
             function renderReplyOnBoard(rawReply, resetFirst) {
                 if (resetFirst) clearBoardVisuals();
                 var magnetRegex = /\[МАГНИТ:\s*([^|\]]+)\|\s*([^\]]+)\]/g, m;
@@ -797,7 +850,8 @@
                 boardContent.scrollTop = 0;
                 return visibleText;
             }
-                        async function sendMessage(userText, isNewTopic) {
+
+            async function sendMessage(userText, isNewTopic) {
                 if (!userText.trim()) return;
                 if (isNewTopic) clearBoardVisuals();
                 var h = heroes[currentHero], cond = getDailyHeroCondition(currentHero);
@@ -823,7 +877,6 @@
                 }
             }
 
-
             document.getElementById("sendTextBtn").onclick = function () {
                 var inp = document.getElementById("textInput"), val = inp.value.trim();
                 if (!val) return;
@@ -832,6 +885,7 @@
             };
             document.getElementById("textInput").addEventListener("keydown", function (e) { if (e.key === "Enter") document.getElementById("sendTextBtn").click(); });
 
+            // 5-секундный таймер тишины на микрофоне
             var recognition = null, silenceTimer = null, isRec = false, heardSpeech = false;
             var SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
             if (SpeechRec) {
@@ -868,6 +922,16 @@
                 silenceTimer = setTimeout(function () { if (isRec) recognition.stop(); }, 5000);
             };
 
+            // 3 смайла обратной связи ученика учителю
+            document.querySelectorAll(".fb-btn").forEach(function (btn) {
+                btn.onclick = function () {
+                    var fb = this.dataset.fb;
+                    if (fb === "great") sendMessage("🤩 Я всё отлично понял! Давай дальше или закрепим!", false);
+                    else if (fb === "medium") sendMessage("🤔 Я понял средне, есть небольшие сомнения. Уточни, пожалуйста, ключевой момент!", false);
+                    else sendMessage("😕 Мне пока непонятно. Объясни, пожалуйста, ещё проще и нагляднее!", false);
+                };
+            });
+
             function switchHero(heroKey) {
                 currentHero = heroKey; chatHistory = []; clearBoardVisuals();
                 document.querySelectorAll(".hero-tab").forEach(function (t) { t.classList.toggle("active", t.dataset.hero === heroKey); });
@@ -888,21 +952,138 @@
                     boardContent.innerText = "Новая тема: " + currentSubject + ". Задай свой вопрос или расскажи, что нужно разобрать!";
                 };
             });
-
-            document.querySelectorAll(".vibe-btn").forEach(function (btn) {
+            // Режимы и Переменка (Шахматы с партией, Разминка, Угадай слово)
+            var recessPanel = document.getElementById("recessPanel"), recessArea = document.getElementById("recessArea");
+            var modeSelect = document.getElementById("modeSelect");
+            modeSelect.onchange = function () {
+                var isRecess = this.value === "recess";
+                recessPanel.classList.toggle("active", isRecess);
+                if (isRecess) renderRecessGame(activeRecessTab);
+            };
+            document.querySelectorAll(".recess-btn").forEach(function (btn) {
                 btn.onclick = function () {
-                    var vibe = this.dataset.vibe, h = heroes[currentHero];
-                    avatarStage.className = "avatar-stage" + (vibe === "chill" ? " pose-lean-back" : vibe === "laugh" ? " pose-laugh" : "");
-                    var line = h.vibes[vibe] || h.greeting;
-                    boardContent.innerText = line; speakText(line);
+                    document.querySelectorAll(".recess-btn").forEach(function (b) { b.classList.remove("active"); });
+                    this.classList.add("active");
+                    activeRecessTab = this.dataset.game;
+                    renderRecessGame(activeRecessTab);
                 };
             });
 
+            var CHESS_GLYPHS = { r:"♜", n:"♞", b:"♝", q:"♛", k:"♚", p:"♟", R:"♖", N:"♘", B:"♗", Q:"♕", K:"♔", P:"♙" };
+            var chessGrid = null, selSq = null, chessStatus = "Твой ход (белые)!";
+            function initChessBoard() {
+                chessGrid = [
+                    ["r","n","b","q","k","b","n","r"],
+                    ["p","p","p","p","p","p","p","p"],
+                    ["","","","","","","",""],
+                    ["","","","","","","",""],
+                    ["","","","","","","",""],
+                    ["","","","","","","",""],
+                    ["P","P","P","P","P","P","P","P"],
+                    ["R","N","B","Q","K","B","N","R"]
+                ];
+                selSq = null; chessStatus = "Твой ход (белые)!";
+            }
+            function isWhitePiece(p) { return p && p === p.toUpperCase(); }
+            function isBlackPiece(p) { return p && p === p.toLowerCase(); }
+            function canChessMove(r1, c1, r2, c2) {
+                if (r1 === r2 && c1 === c2) return false;
+                var p = chessGrid[r1][c1], target = chessGrid[r2][c2];
+                if (!p) return false;
+                var white = isWhitePiece(p);
+                if (target && (white ? isWhitePiece(target) : isBlackPiece(target))) return false;
+                var dr = r2 - r1, dc = c2 - c1, adr = Math.abs(dr), adc = Math.abs(dc), t = p.toLowerCase();
+                function pathClear() {
+                    var sr = Math.sign(dr), sc = Math.sign(dc), cr = r1 + sr, cc = c1 + sc;
+                    while (cr !== r2 || cc !== c2) { if (chessGrid[cr][cc]) return false; cr += sr; cc += sc; }
+                    return true;
+                }
+                if (t === "p") {
+                    var dir = white ? -1 : 1, startRow = white ? 6 : 1;
+                    if (dc === 0 && !target && dr === dir) return true;
+                    if (dc === 0 && !target && r1 === startRow && dr === 2 * dir && !chessGrid[r1 + dir][c1]) return true;
+                    if (adc === 1 && dr === dir && target) return true;
+                    return false;
+                }
+                if (t === "n") return (adr === 2 && adc === 1) || (adr === 1 && adc === 2);
+                if (t === "k") return adr <= 1 && adc <= 1;
+                if (t === "r") return (dr === 0 || dc === 0) && pathClear();
+                if (t === "b") return adr === adc && pathClear();
+                if (t === "q") return (dr === 0 || dc === 0 || adr === adc) && pathClear();
+                return false;
+            }
+            function makeBotChessMove() {
+                var moves = [];
+                for (var r1 = 0; r1 < 8; r1++) {
+                    for (var c1 = 0; c1 < 8; c1++) {
+                        if (!isBlackPiece(chessGrid[r1][c1])) continue;
+                        for (var r2 = 0; r2 < 8; r2++) {
+                            for (var c2 = 0; c2 < 8; c2++) {
+                                if (canChessMove(r1, c1, r2, c2)) {
+                                    var score = chessGrid[r2][c2] ? 10 : (r2 > r1 ? 2 : 1);
+                                    moves.push({ r1: r1, c1: c1, r2: r2, c2: c2, score: score });
+                                }
+                            }
+                        }
+                    }
+                }
+                if (!moves.length) { chessStatus = "Партия окончена! Отличная игра!"; renderRecessGame("chess"); return; }
+                moves.sort(function (a, b) { return b.score - a.score; });
+                var top = moves.slice(0, Math.min(3, moves.length));
+                var mv = top[Math.floor(Math.random() * top.length)];
+                var piece = chessGrid[mv.r1][mv.c1];
+                chessGrid[mv.r2][mv.c2] = (piece === "p" && mv.r2 === 7) ? "q" : piece;
+                chessGrid[mv.r1][mv.c1] = "";
+                chessStatus = "Наставник сходил! Твой ход (белые).";
+                renderRecessGame("chess");
+            }
+            function renderRecessGame(tab) {
+                if (tab === "soul") {
+                    recessArea.innerHTML = '<div style="font-size:13px;color:#CBD5E1;">Расскажи, как прошёл день, о чём мечтаешь или какую книгу/игру обсудим!</div>';
+                } else if (tab === "chess") {
+                    if (!chessGrid) initChessBoard();
+                    recessArea.innerHTML = '<div class="chess-wrap"><div id="chessStat" style="font-size:13px;color:#38BDF8;font-weight:700;">' + chessStatus + '</div><div id="chessBoardEl" class="chess-board"></div><button type="button" id="resetChessBtn" style="font-size:12px;padding:6px 12px;">🔄 Новая партия</button></div>';
+                    var boardEl = document.getElementById("chessBoardEl");
+                    for (var r = 0; r < 8; r++) {
+                        for (var c = 0; c < 8; c++) {
+                            (function (rr, cc) {
+                                var sq = document.createElement("div");
+                                sq.className = "chess-sq " + ((rr + cc) % 2 === 0 ? "light" : "dark");
+                                if (selSq && selSq.r === rr && selSq.c === cc) sq.classList.add("selected");
+                                else if (selSq && canChessMove(selSq.r, selSq.c, rr, cc)) sq.classList.add("hint");
+                                var p = chessGrid[rr][cc];
+                                sq.innerText = p ? CHESS_GLYPHS[p] : "";
+                                sq.onclick = function () {
+                                    if (selSq && canChessMove(selSq.r, selSq.c, rr, cc)) {
+                                        var mp = chessGrid[selSq.r][selSq.c];
+                                        chessGrid[rr][cc] = (mp === "P" && rr === 0) ? "Q" : mp;
+                                        chessGrid[selSq.r][selSq.c] = "";
+                                        selSq = null; chessStatus = "Наставник обдумывает ответ...";
+                                        renderRecessGame("chess");
+                                        setTimeout(makeBotChessMove, 450);
+                                    } else if (isWhitePiece(p)) {
+                                        selSq = { r: rr, c: cc }; renderRecessGame("chess");
+                                    } else { selSq = null; renderRecessGame("chess"); }
+                                };
+                                boardEl.appendChild(sq);
+                            })(r, c);
+                        }
+                    }
+                    document.getElementById("resetChessBtn").onclick = function () { initChessBoard(); renderRecessGame("chess"); };
+                } else if (tab === "stretch") {
+                    recessArea.innerHTML = '<div style="font-size:13px;color:#A7F3D0;margin-bottom:8px;">🤸 Потянись руками вверх на вдохе, затем посмотри вдаль в окно 10 секунд — глаза и спина скажут спасибо!</div><button type="button" id="doneStretchBtn" style="font-size:12px;padding:6px 12px;">✅ Сделал разминку!</button>';
+                    document.getElementById("doneStretchBtn").onclick = function () { sendMessage("Я сделал разминку для глаз и спины!", false); };
+                } else {
+                    recessArea.innerHTML = '<div style="font-size:13px;color:#FDE68A;margin-bottom:8px;">🧩 Нажми кнопку — наставник загадает слово по теме «' + currentSubject + '» и даст первую подсказку!</div><button type="button" id="startGuessBtn" style="font-size:12px;padding:6px 12px;">🎲 Загадать слово</button>';
+                    document.getElementById("startGuessBtn").onclick = function () { sendMessage("Сыграем в «Угадай слово»! Загадай одно слово и дай мне первую подсказку.", false); };
+                }
+            }
+
+            // День рождения и таймер энергии
             document.getElementById("bdaySetupBtn").onclick = function () { document.getElementById("bdaySetupCard").classList.toggle("active"); };
             document.getElementById("closeBdayCardBtn").onclick = function () { document.getElementById("bdaySetupCard").classList.remove("active"); };
             document.getElementById("saveBdayBtn").onclick = function () {
-                var name = document.getElementById("studentNameInput").value.trim();
-                var dt = document.getElementById("bdayDateInput").value.trim();
+                var name = document.getElementById("studentNameInput").value.trim(), dt = document.getElementById("bdayDateInput").value.trim();
                 localStorage.setItem("hz_bday", JSON.stringify({ name: name, date: dt }));
                 document.getElementById("bdaySavedHint").innerText = "Сохранено! " + (name || "Друг") + " (" + dt + ")";
                 checkBirthday();
@@ -918,8 +1099,11 @@
             }
             document.getElementById("celebrateAllBtn").onclick = function () {
                 var saved = JSON.parse(localStorage.getItem("hz_bday") || "{}"), nm = saved.name ? saved.name + "! " : "";
-                var allWishes = ["astra", "kai", "nova", "zet", "leo"].map(function (k) { return heroes[k].name.split(" ")[0] + ": " + nm + heroes[k].birthdayWish; }).join("\n\n");
-                clearBoardVisuals(); boardContent.innerText = allWishes;
+                var allWishes = ["astra", "kai", "nova", "zet", "leo"].map(function (k) {
+                    return heroes[k].name.split(" ")[0] + ": " + nm + heroes[k].birthdayWish;
+                }).join("\n\n");
+                clearBoardVisuals();
+                boardContent.innerText = allWishes;
                 speakText(nm + heroes[currentHero].birthdayWish);
             };
 
