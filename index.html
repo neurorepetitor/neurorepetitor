@@ -1018,7 +1018,7 @@
                 var saved = JSON.parse(localStorage.getItem("hz_bday") || "null");
                 if (!saved || !saved.date) return;
                 var now = new Date(), todayStr = String(now.getDate()).padStart(2, "0") + "." + String(now.getMonth() + 1).padStart(2, "0");
-                if (saved.date === todayStr) {
+                                if (saved.date === todayStr) {
                     document.getElementById("bdayBanner").classList.add("active");
                     document.getElementById("bdayBannerTitle").innerText = "🎉 С Днём Рождения, " + (saved.name || "друг") + "! Все 5 наставников поздравляют тебя!";
                 }
