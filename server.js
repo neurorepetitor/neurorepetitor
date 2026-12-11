@@ -30,12 +30,12 @@ function createWavHeader(pcmByteLength, sampleRate = 24000, numChannels = 1, bit
 async function generateGeminiSpeech(text, voiceName, stylePrompt) {
   const host = ["generativelanguage", "googleapis", "com"].join(".");
   const models = [
-    "gemini-3.1-flash-tts-preview",
-    "gemini-2.5-flash-preview-tts"
+    "gemini-3.8-flash-lite-tts",
+    "gemini-3.8-flash-tts"
   ];
 
   const promptText = stylePrompt
-    ? `Прочитай вслух следующий текст на русском (или английском, если фраза на английском) живым, естественным человеческим голосом (${stylePrompt}), без добавления лишних слов от себя:\n\n${text}`
+    ? `Прочитай вслух следующий текст живым, тёплым человеческим голосом (${stylePrompt}), без лишних слов от себя:\n\n${text}`
     : text;
 
   const payload = {
@@ -50,7 +50,7 @@ async function generateGeminiSpeech(text, voiceName, stylePrompt) {
       speechConfig: {
         voiceConfig: {
           prebuiltVoiceConfig: {
-            voiceName: voiceName || "Aoede"
+            voiceName: voiceName || "Sulafat"
           }
         }
       }
@@ -100,7 +100,7 @@ async function generateGeminiSpeech(text, voiceName, stylePrompt) {
 }
 
 const server = http.createServer(async (req, res) => {
-  // 1. Диалог с Gemini
+  // 1. Быстрый диалог и распознавание голоса
   if (req.method === "POST" && req.url === "/api/chat") {
     let body = "";
     req.on("data", chunk => (body += chunk));
@@ -110,24 +110,91 @@ const server = http.createServer(async (req, res) => {
           throw new Error("Не задана переменная GEMINI_API_KEY в настройках Railway");
         }
 
-        const host = ["generativelanguage", "googleapis", "com"].join(".");
-        const apiUrl = "https://" + host + "/v1beta/models/gemini-3.5-flash-lite:generateContent";
+        const parsed = JSON.parse(body || "{}");
+        const contents = [];
 
-        const gRes = await fetch(apiUrl, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            "x-goog-api-key": GEMINI_API_KEY
+        if (Array.isArray(parsed.messages)) {
+          for (const m of parsed.messages) {
+            if (!m || !m.content) continue;
+            contents.push({
+              role: m.role === "assistant" ? "model" : "user",
+              parts: [{ text: m.content }]
+            });
+          }
+        }
+
+        if (parsed.audioBase64) {
+          contents.push({
+            role: "user",
+            parts: [
+              {
+                inlineData: {
+                  mimeType: parsed.mimeType || "audio/webm",
+                  data: parsed.audioBase64
+                }
+              },
+              { text: "Услышь вопрос ученика из аудио и ответь ему тепло, живо и коротко (1–3 предложения)." }
+            ]
+          });
+        }
+
+        // Гарантируем, что последний ход принадлежит user (требование Gemini 3.5/3.6+)
+        if (contents.length === 0 || contents[contents.length - 1].role === "model") {
+          contents.push({ role: "user", parts: [{ text: "Привет!" }] });
+        }
+
+        const geminiPayload = {
+          systemInstruction: {
+            parts: [
+              {
+                text: (parsed.systemPrompt || "Ты добрый наставник.") +
+                  " Отвечай живо, по делу и кратко (2–3 коротких предложения), без длинных вступлений."
+              }
+            ]
           },
-          body: body
-        });
+          contents,
+          generationConfig: {
+            maxOutputTokens: 220,
+            thinkingConfig: { thinkingLevel: "MINIMAL" }
+          }
+        };
 
-        const gData = await gRes.json();
-        res.writeHead(gRes.status, { "Content-Type": "application/json" });
-        res.end(JSON.stringify(gData));
+        const host = ["generativelanguage", "googleapis", "com"].join(".");
+        const chatModels = ["gemini-3.5-flash-lite", "gemini-3.8-flash"];
+        let gData = null;
+        let lastChatErr = "Ошибка Gemini Chat";
+
+        for (const model of chatModels) {
+          const apiUrl = `https://${host}/v1beta/models/${model}:generateContent`;
+          const gRes = await fetch(apiUrl, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "x-goog-api-key": GEMINI_API_KEY
+            },
+            body: JSON.stringify(geminiPayload)
+          });
+          const data = await gRes.json();
+          if (gRes.ok) {
+            gData = data;
+            break;
+          }
+          lastChatErr = data?.error?.message || `HTTP ${gRes.status}`;
+        }
+
+        if (!gData) {
+          throw new Error(lastChatErr);
+        }
+
+        const reply =
+          gData?.candidates?.[0]?.content?.parts?.[0]?.text ||
+          "Я внимательно слушаю! Повтори, пожалуйста, вопрос чуть подробнее.";
+
+        res.writeHead(200, { "Content-Type": "application/json" });
+        res.end(JSON.stringify({ reply }));
       } catch (e) {
         res.writeHead(500, { "Content-Type": "application/json" });
-        res.end(JSON.stringify({ error: { message: e.message } }));
+        res.end(JSON.stringify({ error: e.message }));
       }
     });
     return;
@@ -149,7 +216,7 @@ const server = http.createServer(async (req, res) => {
           return res.end(JSON.stringify({ error: "Empty text" }));
         }
 
-        const voice = parsed.voice || "Aoede";
+        const voice = parsed.voice || "Sulafat";
         const style = parsed.style || "тёплый, бархатистый, дружелюбный человеческий голос";
 
         const { buffer, contentType } = await generateGeminiSpeech(rawText, voice, style);
