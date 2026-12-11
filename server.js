@@ -27,22 +27,18 @@ function createWavHeader(pcmByteLength, sampleRate = 24000, numChannels = 1, bit
   return header;
 }
 
-async function generateGeminiSpeech(text, voiceName, stylePrompt) {
+async function generateGeminiSpeech(text, voiceName) {
   const host = ["generativelanguage", "googleapis", "com"].join(".");
   const models = [
     "gemini-3.8-flash-lite-tts",
     "gemini-3.8-flash-tts"
   ];
 
-  const promptText = stylePrompt
-    ? `Прочитай вслух следующий текст живым, тёплым человеческим голосом (${stylePrompt}), без лишних слов от себя:\n\n${text}`
-    : text;
-
   const payload = {
     contents: [
       {
         role: "user",
-        parts: [{ text: promptText }]
+        parts: [{ text: text }]
       }
     ],
     generationConfig: {
@@ -138,7 +134,6 @@ const server = http.createServer(async (req, res) => {
           });
         }
 
-        // Гарантируем, что последний ход принадлежит user (требование Gemini 3.5/3.6+)
         if (contents.length === 0 || contents[contents.length - 1].role === "model") {
           contents.push({ role: "user", parts: [{ text: "Привет!" }] });
         }
@@ -217,9 +212,7 @@ const server = http.createServer(async (req, res) => {
         }
 
         const voice = parsed.voice || "Sulafat";
-        const style = parsed.style || "тёплый, бархатистый, дружелюбный человеческий голос";
-
-        const { buffer, contentType } = await generateGeminiSpeech(rawText, voice, style);
+        const { buffer, contentType } = await generateGeminiSpeech(rawText, voice);
         res.writeHead(200, {
           "Content-Type": contentType,
           "Content-Length": buffer.length,
