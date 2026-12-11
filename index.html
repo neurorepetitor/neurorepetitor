@@ -734,7 +734,7 @@
             }
             document.getElementById("stopBtn").onclick = stopAudio;
 
-                       async function speakText(text) {
+                      async function speakText(text) {
                 stopAudio();
                 var clean = text.replace(/\[МАГНИТ:[^\]]+\]/g, "").replace(/[*#_`]/g, "").trim();
                 if (!clean) return;
@@ -748,6 +748,7 @@
                     lipAnimFrame = requestAnimationFrame(animateMouth);
                 }
                 animateMouth();
+
                 try {
                     var res = await fetch(TTS_URL, {
                         method: "POST",
@@ -764,14 +765,27 @@
                         };
                         await currentAudio.play();
                         return;
+                    } else {
+                        var errJson = await res.json().catch(function () { return {}; });
+                        console.warn("TTS сервер ответил:", res.status, errJson.error || "");
                     }
-                } catch (e) {}
+                } catch (e) {
+                    console.warn("TTS сеть:", e);
+                }
+
+                // Запасной голос браузера, если сервер TTS недоступен
                 if (window.speechSynthesis) {
                     var utt = new SpeechSynthesisUtterance(clean);
+                    var voices = window.speechSynthesis.getVoices();
+                    var ruVoice = voices.find(function (v) { return v.lang && v.lang.indexOf("ru") !== -1; });
+                    if (ruVoice) utt.voice = ruVoice;
                     utt.lang = "ru-RU";
                     utt.onend = function () { setAvatarState(null, h.ready); };
+                    utt.onerror = function () { setAvatarState(null, h.ready); };
                     window.speechSynthesis.speak(utt);
-                } else { setAvatarState(null, h.ready); }
+                } else {
+                    setAvatarState(null, h.ready);
+                }
             }
 
             function renderReplyOnBoard(rawReply, resetFirst) {
