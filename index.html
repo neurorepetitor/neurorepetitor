@@ -577,7 +577,8 @@
             var isWhiteBoard = false, drawEnabled = false, drawTool = "marker", drawColor = "#38BDF8", isDrawing = false;
             var chatHistory = [], currentAudio = null, audioCtx = null, lipAnimFrame = null;
             var boardStage = document.getElementById("boardStage"), boardContent = document.getElementById("boardContent");
-            var drawCanvas = document.getElementById("drawCanvas"), dCtx = drawCanvas.getContext("2d");
+            var drawCanvas = document.getElementById("drawCanvas"), dCtx = drawCanvas.getContext("2d", { willReadFrequently: true });
+
             var magnetLayer = document.getElementById("magnetLayer");
 
             function resizeDrawCanvas() {
@@ -733,11 +734,11 @@
             }
             document.getElementById("stopBtn").onclick = stopAudio;
 
-            async function speakText(text) {
+                       async function speakText(text) {
                 stopAudio();
                 var clean = text.replace(/\[МАГНИТ:[^\]]+\]/g, "").replace(/[*#_`]/g, "").trim();
                 if (!clean) return;
-                var h = heroes[currentHero], cond = getDailyHeroCondition(currentHero);
+                var h = heroes[currentHero];
                 setAvatarState("speaking", "Говорит: " + h.name.split(" ")[0]);
                 var pulseT = 0;
                 function animateMouth() {
@@ -749,13 +750,18 @@
                 animateMouth();
                 try {
                     var res = await fetch(TTS_URL, {
-                        method: "POST", headers: { "Content-Type": "application/json" },
-                        body: JSON.stringify({ text: clean, voiceName: h.geminiVoice, style: h.voiceStyle + cond.voiceAdd })
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({ text: clean, voice: h.geminiVoice })
                     });
-                    var data = await res.json();
-                    if (data && data.audioBase64) {
-                        currentAudio = new Audio("data:" + (data.mimeType || "audio/mp3") + ";base64," + data.audioBase64);
-                        currentAudio.onended = function () { setAvatarState(null, h.ready); };
+                    if (res.ok) {
+                        var audioBlob = await res.blob();
+                        var blobUrl = URL.createObjectURL(audioBlob);
+                        currentAudio = new Audio(blobUrl);
+                        currentAudio.onended = function () {
+                            URL.revokeObjectURL(blobUrl);
+                            setAvatarState(null, h.ready);
+                        };
                         await currentAudio.play();
                         return;
                     }
@@ -777,23 +783,24 @@
                 boardContent.scrollTop = 0;
                 return visibleText;
             }
-            async function sendMessage(userText, isNewTopic) {
+                        async function sendMessage(userText, isNewTopic) {
                 if (!userText.trim()) return;
                 if (isNewTopic) clearBoardVisuals();
                 var h = heroes[currentHero], cond = getDailyHeroCondition(currentHero);
                 var mode = document.getElementById("modeSelect").value;
                 setAvatarState("thinking", "Думает над ответом...");
-                chatHistory.push({ role: "user", parts: [{ text: userText }] });
+                chatHistory.push({ role: "user", content: userText });
                 if (chatHistory.length > 12) chatHistory = chatHistory.slice(-12);
                 var sysPrompt = h.persona + cond.promptAdd + "\nТекущий предмет: " + currentSubject + ". Режим: " + mode + ".";
                 try {
                     var res = await fetch(WORKER_URL, {
-                        method: "POST", headers: { "Content-Type": "application/json" },
-                        body: JSON.stringify({ systemInstruction: sysPrompt, contents: chatHistory })
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({ systemPrompt: sysPrompt, messages: chatHistory })
                     });
                     var data = await res.json();
                     var reply = (data && data.reply) ? data.reply : "Отличный вопрос! Давай разберём его по шагам.";
-                    chatHistory.push({ role: "model", parts: [{ text: reply }] });
+                    chatHistory.push({ role: "assistant", content: reply });
                     renderReplyOnBoard(reply, false);
                     speakText(reply);
                 } catch (err) {
@@ -801,6 +808,7 @@
                     setAvatarState(null, h.ready);
                 }
             }
+
 
             document.getElementById("sendTextBtn").onclick = function () {
                 var inp = document.getElementById("textInput"), val = inp.value.trim();
