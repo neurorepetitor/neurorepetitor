@@ -843,184 +843,72 @@
                 return cond;
             }
 
-                        function setAvatarState(state, text) {
+                                   var isConversationActive = false, silenceCount = 0, idleRockTimer = null;
+            var propBadge = document.getElementById("propBadge"), tvOffOverlay = document.getElementById("tvOffOverlay");
+            var talkToggleBtn = document.getElementById("talkToggleBtn");
+
+            function showProp(text, durationMs) {
+                if (!propBadge) return;
+                propBadge.innerText = text;
+                propBadge.classList.add("active");
+                if (durationMs) setTimeout(function () { propBadge.classList.remove("active"); }, durationMs);
+            }
+
+            function resetIdleRockTimer() {
+                clearTimeout(idleRockTimer);
+                avatarStage.classList.remove("anim-rocking");
+                if (currentHero === "leo" || currentHero === "zet") {
+                    idleRockTimer = setTimeout(function () {
+                        if (!isConversationActive && !currentAudio) {
+                            avatarStage.classList.add("anim-rocking");
+                            statusBadge.innerText = "Терпеливо ждёт и тихонько качается в кресле...";
+                        }
+                    }, 15000);
+                }
+            }
+
+            function triggerTvTurnOff() {
+                isConversationActive = false;
+                updateTalkButtonUI();
+                stopAudio();
+                var beam = tvOffOverlay.querySelector(".tv-crt-beam");
+                if (beam) { beam.style.animation = "none"; beam.offsetHeight; beam.style.animation = ""; }
+                tvOffOverlay.classList.add("active");
+                statusBadge.innerText = "Экран выключен (перерыв)";
+            }
+
+            document.getElementById("wakeTvBtn").onclick = function () {
+                tvOffOverlay.classList.remove("active");
+                silenceCount = 0;
+                var backMsg = "С возвращением! Я снова на связи. Продолжим наше занятие без спешки?";
+                boardContent.innerText = backMsg;
+                setAvatarState(null, heroes[currentHero].ready);
+                resetIdleRockTimer();
+            };
+
+            function updateTalkButtonUI() {
+                if (isConversationActive) {
+                    talkToggleBtn.classList.add("active-call");
+                    talkToggleBtn.innerText = "⏹️ Остановить разговор";
+                } else {
+                    talkToggleBtn.classList.remove("active-call");
+                    talkToggleBtn.innerText = "🎙️ Начать разговор";
+                }
+            }
+
+            function setAvatarState(state, text) {
                 avatarContainer.classList.remove("state-speaking", "state-listening", "state-thinking");
+                avatarStage.classList.remove("anim-speak", "anim-rocking");
                 if (state) avatarContainer.classList.add("state-" + state);
                 statusBadge.innerText = text;
-                if (lipOverlay) lipOverlay.style.opacity = "0";
                 if (state === "speaking") {
+                    avatarStage.classList.add("anim-speak");
                     if (heroVideo.style.display !== "none") heroVideo.play().catch(function () {});
                 } else {
                     if (heroVideo.style.display !== "none") heroVideo.pause();
+                    if (!state) resetIdleRockTimer();
                 }
             }
-
-            function loadHeroMedia(heroKey) {
-                var h = heroes[heroKey], cond = getDailyHeroCondition(heroKey);
-                document.getElementById("heroTitle").innerText = h.name;
-                document.getElementById("heroSub").innerText = h.sub;
-                document.getElementById("dailyNote").innerText = cond.badgeText;
-                document.getElementById("outfitTint").style.background = cond.outfitColor;
-                document.getElementById("weatherOverlay").className = "weather-overlay " + cond.weatherClass;
-                heroVideo.style.display = "none"; heroImg.style.display = "none"; heroCanvas.style.display = "none";
-
-                var capName = heroKey[0].toUpperCase() + heroKey.slice(1);
-                var imgList = [
-                    heroKey + ".png", heroKey + ".jpg", heroKey + ".jpeg", heroKey + ".webp",
-                    capName + ".png", capName + ".jpg", capName + ".jpeg", capName + ".webp"
-                ];
-
-                function tryImg(idx) {
-                    if (idx >= imgList.length) {
-                        heroCanvas.style.display = "block";
-                        var cx = heroCanvas.getContext("2d");
-                        var grad = cx.createLinearGradient(0, 0, 224, 224);
-                        grad.addColorStop(0, "#1E293B"); grad.addColorStop(1, "#0284C7");
-                        cx.fillStyle = grad; cx.fillRect(0, 0, 224, 224);
-                        cx.fillStyle = "#F8FAFC"; cx.font = "bold 76px sans-serif"; cx.textAlign = "center";
-                        cx.fillText(h.name[0], 112, 138);
-                        return;
-                    }
-                    heroImg.onload = function () { heroImg.style.display = "block"; };
-                    heroImg.onerror = function () { tryImg(idx + 1); };
-                    heroImg.src = imgList[idx];
-                }
-
-                if (h.video) {
-                    heroVideo.onloadeddata = function () { heroVideo.style.display = "block"; };
-                    heroVideo.onerror = function () { tryImg(0); };
-                    heroVideo.src = h.video;
-                } else {
-                    tryImg(0);
-                }
-            }
-
-            function stopAudio() {
-                if (currentAudio) { currentAudio.pause(); currentAudio = null; }
-                if (window.speechSynthesis) window.speechSynthesis.cancel();
-                setAvatarState(null, heroes[currentHero].ready);
-            }
-            document.getElementById("stopBtn").onclick = stopAudio;
-
-            async function speakText(text) {
-                stopAudio();
-                var clean = text.replace(/\[МАГНИТ:[^\]]+\]/g, "").replace(/[*#_`]/g, "").trim();
-                if (!clean) return;
-                var h = heroes[currentHero];
-                setAvatarState("speaking", "Говорит: " + h.name.split(" ")[0]);
-                try {
-                    var res = await fetch(TTS_URL, {
-                        method: "POST",
-                        headers: { "Content-Type": "application/json" },
-                        body: JSON.stringify({ text: clean, voice: h.geminiVoice })
-                    });
-                    if (res.ok) {
-                        var audioBlob = await res.blob();
-                        var blobUrl = URL.createObjectURL(audioBlob);
-                        currentAudio = new Audio(blobUrl);
-                        currentAudio.onended = function () { URL.revokeObjectURL(blobUrl); setAvatarState(null, h.ready); };
-                        await currentAudio.play();
-                        return;
-                    } else {
-                        var errInfo = await res.json().catch(function () { return {}; });
-                        console.warn("TTS сервер (" + res.status + "):", errInfo.error || "ошибка");
-                    }
-                } catch (e) {
-                    console.warn("TTS сеть:", e);
-                }
-                if (window.speechSynthesis) {
-                    var utt = new SpeechSynthesisUtterance(clean);
-                    var voices = window.speechSynthesis.getVoices();
-                    var ruVoice = voices.find(function (v) { return v.lang && v.lang.indexOf("ru") !== -1; });
-                    if (ruVoice) utt.voice = ruVoice;
-                    utt.lang = "ru-RU";
-                    utt.onend = function () { setAvatarState(null, h.ready); };
-                    utt.onerror = function () { setAvatarState(null, h.ready); };
-                    window.speechSynthesis.speak(utt);
-                } else { setAvatarState(null, h.ready); }
-            }
-
-            function renderReplyOnBoard(rawReply, resetFirst) {
-                if (resetFirst) clearBoardVisuals();
-                var magnetRegex = /\[МАГНИТ:\s*([^|\]]+)\|\s*([^\]]+)\]/g, m;
-                while ((m = magnetRegex.exec(rawReply)) !== null) { spawnMagnetCard(m[1].trim(), m[2].trim()); }
-                var visibleText = rawReply.replace(magnetRegex, "").trim();
-                boardContent.innerText = visibleText;
-                boardContent.scrollTop = 0;
-                return visibleText;
-            }
-
-
-            async function sendMessage(userText, isNewTopic) {
-                if (!userText.trim()) return;
-                if (isNewTopic) clearBoardVisuals();
-                var h = heroes[currentHero], cond = getDailyHeroCondition(currentHero);
-                var mode = document.getElementById("modeSelect").value;
-                setAvatarState("thinking", "Думает над ответом...");
-                chatHistory.push({ role: "user", content: userText });
-                if (chatHistory.length > 12) chatHistory = chatHistory.slice(-12);
-                var sysPrompt = h.persona + cond.promptAdd + "\nТекущий предмет: " + currentSubject + ". Режим: " + mode + ".";
-                try {
-                    var res = await fetch(WORKER_URL, {
-                        method: "POST",
-                        headers: { "Content-Type": "application/json" },
-                        body: JSON.stringify({ systemPrompt: sysPrompt, messages: chatHistory })
-                    });
-                    var data = await res.json();
-                    var reply = (data && data.reply) ? data.reply : "Отличный вопрос! Давай разберём его по шагам.";
-                    chatHistory.push({ role: "assistant", content: reply });
-                    renderReplyOnBoard(reply, false);
-                    speakText(reply);
-                } catch (err) {
-                    boardContent.innerText = "Связь с сервером сейчас нестабильна, но я рядом! Попробуй отправить вопрос ещё раз через пару секунд.";
-                    setAvatarState(null, h.ready);
-                }
-            }
-
-            document.getElementById("sendTextBtn").onclick = function () {
-                var inp = document.getElementById("textInput"), val = inp.value.trim();
-                if (!val) return;
-                inp.value = "";
-                sendMessage(val, false);
-            };
-            document.getElementById("textInput").addEventListener("keydown", function (e) { if (e.key === "Enter") document.getElementById("sendTextBtn").click(); });
-
-            // 5-секундный таймер тишины на микрофоне
-            var recognition = null, silenceTimer = null, isRec = false, heardSpeech = false;
-            var SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-            if (SpeechRec) {
-                recognition = new SpeechRec();
-                recognition.lang = "ru-RU"; recognition.interimResults = true; recognition.continuous = true;
-                recognition.onresult = function (e) {
-                    heardSpeech = true;
-                    clearTimeout(silenceTimer);
-                    var transcript = "";
-                    for (var i = e.resultIndex; i < e.results.length; i++) transcript += e.results[i][0].transcript;
-                    document.getElementById("textInput").value = transcript;
-                    silenceTimer = setTimeout(function () { if (isRec) recognition.stop(); }, 5000);
-                };
-                recognition.onend = function () {
-                    isRec = false; clearTimeout(silenceTimer);
-                    var btn = document.getElementById("micBtn");
-                    btn.classList.remove("recording"); btn.innerText = "🎤 Спросить голосом";
-                    var finalVal = document.getElementById("textInput").value.trim();
-                    if (heardSpeech && finalVal) { document.getElementById("textInput").value = ""; sendMessage(finalVal, false); }
-                    else {
-                        var phrases = heroes[currentHero].silencePhrases;
-                        var msg = phrases[Math.floor(Math.random() * phrases.length)];
-                        boardContent.innerText = msg; speakText(msg);
-                    }
-                };
-            }
-            document.getElementById("micBtn").onclick = function () {
-                if (!recognition) { boardContent.innerText = "Голосовой ввод не поддерживается в этом браузере — напиши текстом ниже!"; return; }
-                if (isRec) { recognition.stop(); return; }
-                stopAudio(); heardSpeech = false; isRec = true;
-                this.classList.add("recording"); this.innerText = "⏹ Слушаю (5 сек тишины — автоотправка)";
-                setAvatarState("listening", "Внимательно слушает...");
-                recognition.start();
-                silenceTimer = setTimeout(function () { if (isRec) recognition.stop(); }, 5000);
-            };
 
             // 3 смайла обратной связи ученика учителю
             document.querySelectorAll(".fb-btn").forEach(function (btn) {
