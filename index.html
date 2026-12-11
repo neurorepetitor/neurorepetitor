@@ -429,10 +429,29 @@
             animation: pulse 1.6s infinite;
         }
 
-        @keyframes jawSpeak {
-            0% { transform: scaleY(1) translateY(0px); }
-            100% { transform: scaleY(1.032) translateY(2px); }
+                .avatar-stage.anim-speak {
+            animation: gentleTalk 1.4s ease-in-out infinite !important;
         }
+        .soft-smile-mouth {
+            position: absolute;
+            left: 50%;
+            top: 63.5%;
+            width: 24px;
+            height: 6px;
+            transform: translate(-50%, -50%);
+            border-bottom: 2.5px solid rgba(185, 85, 95, 0.72);
+            border-radius: 0 0 50% 50%;
+            background: radial-gradient(ellipse at center, rgba(160, 65, 75, 0.35) 0%, transparent 75%);
+            opacity: 0;
+            pointer-events: none;
+            z-index: 4;
+            transition: opacity 0.15s ease, height 0.08s ease, width 0.08s ease;
+        }
+        @keyframes gentleTalk {
+            0%, 100% { transform: scale(1.01) translateY(0px); }
+            50% { transform: scale(1.022) translateY(-1px); }
+        }
+
         @keyframes chairRock {
             0%, 100% { transform: rotate(0deg) translateY(0px); }
             30% { transform: rotate(-3.2deg) translateY(2px); }
