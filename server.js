@@ -20,7 +20,7 @@ async function getGigaToken() {
     body: "scope=GIGACHAT_API_PERS"
   });
   const data = await res.json();
-  if (!data.access_token) throw new Error(data.message || "Ошибка авторизации Сбера");
+  if (!data.access_token) throw new Error(data.message || "Ошибка ключа Сбера");
   return data.access_token;
 }
 
@@ -76,4 +76,5 @@ const server = http.createServer(async (req, res) => {
 });
 
 server.listen(PORT, () => console.log("Server running on port " + PORT));
+
 
