@@ -5,48 +5,344 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Хранители Знаний — AI Друзья и Наставники</title>
     <style>
-        :root { --primary: #6366F1; --accent: #06B6D4; --bg: #0F172A; --card: #1E293B; --text: #F8FAFC; }
-        body { font-family: 'Segoe UI', system-ui, sans-serif; background: var(--bg); color: var(--text); margin: 0; padding: 15px; display: flex; flex-direction: column; align-items: center; }
-        .top-bar { background: var(--card); padding: 12px 18px; border-radius: 16px; border: 1px solid #334155; margin-bottom: 15px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; width: 100%; max-width: 960px; box-sizing: border-box; }
-        .brand { font-weight: 800; font-size: 18px; background: linear-gradient(90deg, #38BDF8, #818CF8); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
-        .top-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-        .bday-btn { background: rgba(244, 114, 182, 0.16); color: #F9A8D4; border: 1px solid rgba(244, 114, 182, 0.35); padding: 6px 12px; border-radius: 20px; font-weight: 700; font-size: 12px; cursor: pointer; }
-        .timer-badge { background: rgba(245, 158, 11, 0.15); color: #FBBF24; border: 1px solid rgba(245, 158, 11, 0.3); padding: 6px 12px; border-radius: 20px; font-weight: 700; font-size: 13px; }
-        select, button, input { padding: 9px 13px; border-radius: 10px; border: 1px solid #334155; background: #0F172A; color: white; font-size: 14px; font-weight: 600; }
-        button { background: linear-gradient(135deg, #4F46E5, #0284C7); border: none; cursor: pointer; transition: opacity 0.2s, transform 0.15s; }
+        :root {
+            --primary: #6366F1;
+            --accent: #06B6D4;
+            --bg: #0F172A;
+            --card: #1E293B;
+            --text: #F8FAFC;
+        }
+        * { box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .top-bar {
+            background: var(--card);
+            padding: 12px 18px;
+            border-radius: 16px;
+            border: 1px solid #334155;
+            margin-bottom: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            width: 100%;
+            max-width: 980px;
+        }
+        .brand {
+            font-weight: 800;
+            font-size: 18px;
+            background: linear-gradient(90deg, #38BDF8, #818CF8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .top-controls {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .bday-btn {
+            background: rgba(244, 114, 182, 0.16);
+            color: #F9A8D4;
+            border: 1px solid rgba(244, 114, 182, 0.35);
+            padding: 7px 13px;
+            border-radius: 20px;
+            font-weight: 700;
+            font-size: 12px;
+            cursor: pointer;
+        }
+        .timer-badge {
+            background: rgba(245, 158, 11, 0.15);
+            color: #FBBF24;
+            border: 1px solid rgba(245, 158, 11, 0.3);
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-weight: 700;
+            font-size: 13px;
+        }
+        select, button, input {
+            padding: 9px 13px;
+            border-radius: 10px;
+            border: 1px solid #334155;
+            background: #0F172A;
+            color: white;
+            font-size: 14px;
+            font-weight: 600;
+        }
+        button {
+            background: linear-gradient(135deg, #4F46E5, #0284C7);
+            border: none;
+            cursor: pointer;
+            transition: opacity 0.2s, transform 0.15s;
+        }
         button:hover { opacity: 0.92; }
         button.recording { background: #DC2626; animation: pulse 1.2s infinite; }
+        .subjects-bar {
+            width: 100%;
+            max-width: 980px;
+            background: var(--card);
+            border: 1px solid #334155;
+            border-radius: 16px;
+            padding: 10px 14px;
+            margin-bottom: 14px;
+        }
+        .subjects-header {
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            color: #94A3B8;
+            margin-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .subjects-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+        .subj-chip {
+            background: rgba(15, 23, 42, 0.85);
+            border: 1px solid #334155;
+            color: #E2E8F0;
+            padding: 6px 11px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .subj-chip:hover {
+            border-color: #38BDF8;
+            color: #FFFFFF;
+            transform: translateY(-1px);
+        }
+        .subj-chip.active {
+            background: linear-gradient(135deg, rgba(79, 70, 229, 0.9), rgba(2, 132, 199, 0.9));
+            border-color: #38BDF8;
+            color: #FFFFFF;
+            box-shadow: 0 0 12px rgba(56, 189, 248, 0.35);
+        }
+        .subj-chip.life-skill {
+            border-color: rgba(52, 211, 153, 0.35);
+            color: #A7F3D0;
+        }
+        .subj-chip.life-skill.active {
+            background: linear-gradient(135deg, #059669, #0284C7);
+            border-color: #34D399;
+            color: #FFFFFF;
+        }
 
-        .main-grid { display: grid; grid-template-columns: 330px 1fr; gap: 20px; width: 100%; max-width: 960px; }
-        @media (max-width: 768px) { .main-grid { grid-template-columns: 1fr; } }
-        .avatar-card { background: var(--card); border-radius: 20px; padding: 20px; text-align: center; border: 1px solid #334155; display: flex; flex-direction: column; justify-content: space-between; }
-        .hero-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 14px; }
-        .hero-tab { background: #0F172A; border: 1px solid #334155; padding: 8px; font-size: 13px; border-radius: 10px; color: #F8FAFC; }
-        .hero-tab.active { background: linear-gradient(135deg, #4F46E5, #0284C7); border-color: #38BDF8; }
+        .main-grid {
+            display: grid;
+            grid-template-columns: 340px 1fr;
+            gap: 20px;
+            width: 100%;
+            max-width: 980px;
+        }
+        @media (max-width: 768px) {
+            .main-grid { grid-template-columns: 1fr; }
+        }
+        .avatar-card {
+            background: var(--card);
+            border-radius: 20px;
+            padding: 18px;
+            text-align: center;
+            border: 1px solid #334155;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+        .hero-tabs {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 6px;
+            margin-bottom: 14px;
+        }
+        .hero-tab {
+            background: #0F172A;
+            border: 1px solid #334155;
+            padding: 7px 6px;
+            font-size: 12px;
+            border-radius: 10px;
+            color: #F8FAFC;
+        }
+        .hero-tab.active {
+            background: linear-gradient(135deg, #4F46E5, #0284C7);
+            border-color: #38BDF8;
+        }
 
-        .avatar-box { width: 220px; height: 220px; margin: 0 auto; border-radius: 50%; overflow: hidden; border: 3px solid #38BDF8; box-shadow: 0 0 22px rgba(56, 189, 248, 0.25); position: relative; background: #0F172A; transition: border-color 0.25s ease, box-shadow 0.2s ease; }
+        .avatar-box {
+            width: 224px;
+            height: 224px;
+            margin: 0 auto;
+            border-radius: 50%;
+            overflow: hidden;
+            border: 3px solid #38BDF8;
+            box-shadow: 0 0 22px rgba(56, 189, 248, 0.25);
+            position: relative;
+            background: #0F172A;
+            transition: border-color 0.25s ease, box-shadow 0.2s ease, transform 0.45s ease;
+        }
         .avatar-box.state-speaking { border-color: #F472B6; box-shadow: 0 0 30px rgba(244, 114, 182, 0.65); }
         .avatar-box.state-listening { border-color: #34D399; box-shadow: 0 0 28px rgba(52, 211, 153, 0.5); }
         .avatar-box.state-thinking { border-color: #A78BFA; box-shadow: 0 0 26px rgba(167, 139, 250, 0.45); }
-        .avatar-media { width: 100%; height: 100%; object-fit: cover; display: block; transition: filter 0.4s ease; }
 
-        .outfit-tint { position: absolute; inset: 0; pointer-events: none; mix-blend-mode: color; opacity: 0.22; transition: background 0.5s ease; }
-        .weather-overlay { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 0.4s ease; }
-        .weather-sunburn { background: radial-gradient(circle at 50% 45%, rgba(251, 113, 133, 0.28), transparent 72%); opacity: 1; }
-        .weather-rain { background: linear-gradient(180deg, rgba(56, 189, 248, 0.22), rgba(15, 23, 42, 0.25)); opacity: 1; }
-        .weather-winter { background: radial-gradient(circle at 50% 20%, rgba(186, 230, 253, 0.24), transparent 70%); opacity: 1; }
+        .avatar-stage {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            animation: idleBreathe 4.2s ease-in-out infinite;
+            transform-origin: 50% 85%;
+            transition: transform 0.5s ease;
+        }
+        .avatar-stage.pose-lean-back { transform: scale(0.93) translateY(5px) rotate(-1.5deg); }
+        .avatar-stage.pose-laugh { animation: laughBounce 0.35s ease-in-out infinite; }
+        .avatar-stage.pose-stretch { animation: stretchMotion 1.6s ease-in-out infinite; }
+        .avatar-stage.pose-chess { transform: scale(1.04) translateY(4px) rotate(1.5deg); }
+
+        .avatar-media {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+            transition: filter 0.4s ease;
+        }
+
+        .lip-overlay {
+            position: absolute;
+            left: 50%;
+            top: 63%;
+            width: 28px;
+            height: 4px;
+            transform: translate(-50%, -50%);
+            background: radial-gradient(ellipse at center, rgba(65, 16, 24, 0.88) 0%, rgba(130, 38, 48, 0.65) 65%, transparent 100%);
+            border-radius: 50%;
+            opacity: 0;
+            pointer-events: none;
+            transition: height 0.05s linear, width 0.05s linear, opacity 0.1s ease;
+            z-index: 4;
+        }
+
+        .action-prop {
+            position: absolute;
+            bottom: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(15, 23, 42, 0.85);
+            border: 1px solid rgba(56, 189, 248, 0.5);
+            padding: 3px 10px;
+            border-radius: 12px;
+            font-size: 13px;
+            white-space: nowrap;
+            display: none;
+            z-index: 5;
+        }
+        .action-prop.active { display: inline-block; }
+
+        .monitor-off-screen {
+            position: absolute;
+            inset: 0;
+            background: #020617;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 10;
+            padding: 14px;
+            text-align: center;
+            animation: crtOff 0.45s ease-out forwards;
+        }
+        .monitor-off-screen.active { display: flex; }
+        .crt-line {
+            width: 80%;
+            height: 2px;
+            background: #38BDF8;
+            box-shadow: 0 0 12px #38BDF8;
+            margin-bottom: 10px;
+            opacity: 0.7;
+        }
+
+        .outfit-tint { position: absolute; inset: 0; pointer-events: none; mix-blend-mode: color; opacity: 0.18; transition: background 0.5s ease; z-index: 2; }
+        .weather-overlay { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 0.4s ease; z-index: 3; }
+        .weather-sunburn { background: radial-gradient(circle at 50% 45%, rgba(251, 113, 133, 0.25), transparent 72%); opacity: 1; }
+        .weather-rain { background: linear-gradient(180deg, rgba(56, 189, 248, 0.2), rgba(15, 23, 42, 0.22)); opacity: 1; }
+        .weather-winter { background: radial-gradient(circle at 50% 20%, rgba(186, 230, 253, 0.22), transparent 70%); opacity: 1; }
 
         .daily-note { display: inline-block; margin-top: 8px; font-size: 11px; color: #CBD5E1; background: rgba(148, 163, 184, 0.14); border: 1px solid rgba(148, 163, 184, 0.25); padding: 4px 10px; border-radius: 12px; }
-        .vibe-bar { display: flex; justify-content: center; gap: 8px; margin-top: 10px; }
-        .vibe-btn { background: #0F172A; border: 1px solid #334155; padding: 6px 10px; font-size: 16px; border-radius: 10px; }
-        .voice-badge { display: none !important; }
+        .vibe-bar { display: flex; justify-content: center; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
+        .vibe-btn { background: #0F172A; border: 1px solid #334155; padding: 6px 9px; font-size: 15px; border-radius: 10px; }
         .status-badge { display: inline-block; padding: 5px 14px; border-radius: 20px; font-size: 12px; font-weight: 600; background: rgba(56, 189, 248, 0.15); color: #38BDF8; margin-top: 8px; }
 
-        .board-card { background: var(--card); border-radius: 20px; padding: 22px; border: 1px solid #334155; min-height: 410px; display: flex; flex-direction: column; }
-        .board-header { border-bottom: 1px solid #334155; padding-bottom: 10px; margin-bottom: 12px; font-size: 12px; color: #94A3B8; display: flex; justify-content: space-between; align-items: center; }
-        .board-content { font-size: 16px; line-height: 1.65; flex: 1; overflow-y: auto; white-space: pre-wrap; margin-bottom: 12px; }
+        .board-card {
+            background: var(--card);
+            border-radius: 20px;
+            padding: 20px;
+            border: 1px solid #334155;
+            min-height: 440px;
+            display: flex;
+            flex-direction: column;
+        }
+        .board-header {
+            border-bottom: 1px solid #334155;
+            padding-bottom: 10px;
+            margin-bottom: 12px;
+            font-size: 12px;
+            color: #94A3B8;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .board-content {
+            font-size: 16px;
+            line-height: 1.65;
+            flex: 1;
+            overflow-y: auto;
+            white-space: pre-wrap;
+            margin-bottom: 12px;
+        }
 
-        .recess-panel { display: none; background: rgba(15, 23, 42, 0.75); border: 1px solid #334155; border-radius: 14px; padding: 12px; margin-bottom: 12px; }
+        .bday-setup-card {
+            display: none;
+            background: linear-gradient(135deg, rgba(30, 41, 59, 0.98), rgba(49, 16, 66, 0.65));
+            border: 1px solid rgba(244, 114, 182, 0.5);
+            border-radius: 16px;
+            padding: 14px;
+            margin-bottom: 12px;
+        }
+        .bday-setup-card.active { display: block; }
+        .bday-form-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 8px;
+            align-items: center;
+        }
+        .bday-form-row input {
+            padding: 8px 11px;
+            font-size: 13px;
+            background: rgba(15, 23, 42, 0.9);
+            border: 1px solid rgba(244, 114, 182, 0.4);
+        }
+
+        .recess-panel {
+            display: none;
+            background: rgba(15, 23, 42, 0.75);
+            border: 1px solid #334155;
+            border-radius: 14px;
+            padding: 12px;
+            margin-bottom: 12px;
+        }
         .recess-panel.active { display: block; }
         .recess-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
         .recess-btn { background: #1E293B; border: 1px solid #475569; font-size: 12px; padding: 7px 10px; border-radius: 8px; color: #F8FAFC; }
@@ -59,16 +355,42 @@
         .chess-sq.dark { background: #475569; color: #F8FAFC; }
         .chess-sq.selected { outline: 3px solid #FBBF24; outline-offset: -3px; }
 
-        .bday-banner { display: none; background: linear-gradient(135deg, rgba(236, 72, 153, 0.2), rgba(99, 102, 241, 0.25)); border: 1px solid #F472B6; border-radius: 14px; padding: 12px; margin-bottom: 12px; text-align: center; }
+        .bday-banner {
+            display: none;
+            background: linear-gradient(135deg, rgba(236, 72, 153, 0.2), rgba(99, 102, 241, 0.25));
+            border: 1px solid #F472B6;
+            border-radius: 14px;
+            padding: 12px;
+            margin-bottom: 12px;
+            text-align: center;
+        }
         .bday-banner.active { display: block; }
 
         .frac { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; font-size: 0.9em; margin: 0 3px; }
         .frac span:first-child { border-bottom: 1px solid #38BDF8; padding: 0 3px; }
         .text-input-bar { display: flex; gap: 8px; }
         .text-input-bar input { flex: 1; font-weight: 400; }
-        .hint-bar { font-size: 11px; color: #64748B; margin-top: 6px; text-align: right; }
         .controls { margin-top: 12px; display: flex; flex-direction: column; gap: 8px; }
+
         @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.65; } 100% { opacity: 1; } }
+        @keyframes idleBreathe {
+            0%, 100% { transform: scale(1) translateY(0px); }
+            50% { transform: scale(1.022) translateY(-2px); }
+        }
+        @keyframes laughBounce {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            25% { transform: translateY(-4px) rotate(-1.5deg); }
+            75% { transform: translateY(-3px) rotate(1.5deg); }
+        }
+        @keyframes stretchMotion {
+            0%, 100% { transform: translateY(0px) scale(1); }
+            50% { transform: translateY(-8px) scale(1.04); }
+        }
+        @keyframes crtOff {
+            0% { opacity: 0; transform: scaleY(1); }
+            40% { opacity: 1; transform: scaleY(0.03); }
+            100% { opacity: 1; transform: scaleY(1); }
+        }
     </style>
 </head>
 <body>
@@ -77,12 +399,35 @@
         <div class="top-controls">
             <select id="modeSelect">
                 <option value="school">📚 Школьная программа</option>
-                <option value="english">🇬🇧 English Speaking</option>
+                <option value="english">🇬🇧 English Speaking (все наставники)</option>
                 <option value="ege">🎯 Подготовка к ОГЭ/ЕГЭ</option>
+                <option value="homework">📝 Помощь с домашкой</option>
                 <option value="recess">☕ Переменка с другом</option>
             </select>
             <button type="button" id="bdaySetupBtn" class="bday-btn">🎂 День рождения</button>
             <div class="timer-badge" id="timerDisplay">Энергия: 15:00</div>
+        </div>
+    </div>
+
+    <div class="subjects-bar">
+        <div class="subjects-header">
+            <span>📘 Выбери предмет или полезный навык (наставник подключится автоматически)</span>
+            <span id="activeSubjectLabel" style="color:#38BDF8;">Предмет: Свободная тема</span>
+        </div>
+        <div class="subjects-grid" id="subjectsGrid">
+            <button type="button" class="subj-chip active" data-subj="Свободная тема" data-hero="">🌟 Свободная тема</button>
+            <button type="button" class="subj-chip" data-subj="Математика" data-hero="astra">📐 Математика</button>
+            <button type="button" class="subj-chip" data-subj="Физика" data-hero="astra">⚛️ Физика</button>
+            <button type="button" class="subj-chip" data-subj="Астрономия" data-hero="astra">🔭 Астрономия</button>
+            <button type="button" class="subj-chip" data-subj="Русский язык и Литература" data-hero="kai">📖 Русский и Литература</button>
+            <button type="button" class="subj-chip" data-subj="Биология и Химия" data-hero="nova">🧬 Биология и Химия</button>
+            <button type="button" class="subj-chip" data-subj="География" data-hero="nova">🌍 География</button>
+            <button type="button" class="subj-chip" data-subj="Информатика" data-hero="zet">💻 Информатика</button>
+            <button type="button" class="subj-chip" data-subj="История и Обществознание" data-hero="zet">🏛️ История и Общество</button>
+            <button type="button" class="subj-chip life-skill" data-subj="Кулинария по возрасту" data-hero="nova">🍳 Кулинария</button>
+            <button type="button" class="subj-chip life-skill" data-subj="Личная гигиена и быт" data-hero="nova">🧼 Гигиена и порядок</button>
+            <button type="button" class="subj-chip life-skill" data-subj="ОБЖ и первая медицинская помощь" data-hero="leo">🚑 ОБЖ и первая помощь</button>
+            <button type="button" class="subj-chip life-skill" data-subj="Мелкий бытовой ремонт" data-hero="leo">🛠️ Мелкий ремонт</button>
         </div>
     </div>
 
@@ -94,26 +439,42 @@
                     <button type="button" class="hero-tab" data-hero="kai">🌊 Кай</button>
                     <button type="button" class="hero-tab" data-hero="nova">🔮 Нова</button>
                     <button type="button" class="hero-tab" data-hero="zet">⚡ Зет</button>
+                    <button type="button" class="hero-tab" data-hero="leo">🧭 Лео</button>
                 </div>
+
                 <div class="avatar-box" id="avatarContainer">
-                    <video id="heroVideo" class="avatar-media" loop muted playsinline preload="auto"></video>
-                    <img id="heroImg" class="avatar-media" style="display:none;" alt="Наставник">
-                    <canvas id="heroCanvas" class="avatar-media" width="220" height="220" style="display:none;"></canvas>
+                    <div class="avatar-stage" id="avatarStage">
+                        <video id="heroVideo" class="avatar-media" loop muted playsinline preload="auto"></video>
+                        <img id="heroImg" class="avatar-media" style="display:none;" alt="Наставник">
+                        <canvas id="heroCanvas" class="avatar-media" width="224" height="224" style="display:none;"></canvas>
+                        <div id="lipOverlay" class="lip-overlay"></div>
+                    </div>
+                    <div id="actionProp" class="action-prop"></div>
                     <div id="outfitTint" class="outfit-tint"></div>
                     <div id="weatherOverlay" class="weather-overlay"></div>
+
+                    <div id="monitorOffScreen" class="monitor-off-screen">
+                        <div class="crt-line"></div>
+                        <div style="font-size:12px; color:#94A3B8; margin-bottom:8px;">Монитор перешёл в спящий режим</div>
+                        <button type="button" id="wakeMonitorBtn" style="font-size:12px; padding:6px 12px;">🔌 Включить экран</button>
+                    </div>
                 </div>
+
                 <div id="heroTitle" style="font-weight:700; margin-top:8px; font-size:15px;">Астра — Точные науки</div>
-                <div id="heroSub" style="font-size:12px; color:#94A3B8;">Математика • Физика • Логика</div>
+                <div id="heroSub" style="font-size:12px; color:#94A3B8;">Математика • Физика • Логика • Астрономия</div>
                 <div id="dailyNote" class="daily-note">Сегодня в новом образе</div>
+
                 <div class="vibe-bar">
-                    <button type="button" class="vibe-btn" data-vibe="wink">😉</button>
-                    <button type="button" class="vibe-btn" data-vibe="shock">😲</button>
-                    <button type="button" class="vibe-btn" data-vibe="sassy">🤨</button>
-                    <button type="button" class="vibe-btn" data-vibe="hype">🤩</button>
+                    <button type="button" class="vibe-btn" data-vibe="wink" title="Подмигнуть">😉</button>
+                    <button type="button" class="vibe-btn" data-vibe="laugh" title="Посмеяться">😄</button>
+                    <button type="button" class="vibe-btn" data-vibe="shock" title="Удивиться">😲</button>
+                    <button type="button" class="vibe-btn" data-vibe="chill" title="Откинуться на спинку">🪑</button>
+                    <button type="button" class="vibe-btn" data-vibe="hype" title="Восторг">🤩</button>
                 </div>
-                <div id="voiceLabel" class="voice-badge"></div>
-                <div><div id="statusBadge" class="status-badge">Внимательно ждёт</div></div>
+
+                <div><div id="statusBadge" class="status-badge">Внимательно смотрит и ждёт</div></div>
             </div>
+
             <div class="controls">
                 <button id="micBtn" type="button">🎤 Спросить голосом</button>
                 <button id="stopBtn" type="button" style="background:#334155;">⏹ Остановить</button>
@@ -125,10 +486,26 @@
                 <span>ДОСКА ЗНАНИЙ</span>
                 <span>РФ • Без VPN</span>
             </div>
-            <div id="bdayBanner" class="bday-banner">
-                <div style="font-weight:700; color:#F9A8D4; margin-bottom:6px;">🎉 С Днём Рождения! Наставники подготовили поздравления!</div>
-                <button type="button" id="celebrateAllBtn" style="background:linear-gradient(135deg,#EC4899,#8B5CF6);">🥳 Послушать всех 4 друзей</button>
+
+            <div id="bdaySetupCard" class="bday-setup-card">
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                    <strong style="color:#F9A8D4; font-size:14px;">🎂 Карточка именинника</strong>
+                    <button type="button" id="closeBdayCardBtn" style="background:transparent; color:#94A3B8; padding:2px 6px; font-size:13px;">✕</button>
+                </div>
+                <div style="font-size:12px; color:#CBD5E1; margin-top:4px;">Укажи своё имя и дату рождения — в этот день все 5 наставников устроят для тебя праздник!</div>
+                <div class="bday-form-row">
+                    <input type="text" id="studentNameInput" placeholder="Твоё имя (например, Саша)" style="flex:1; min-width:140px;">
+                    <input type="text" id="bdayDateInput" placeholder="ДД.ММ (15.05)" maxlength="5" style="width:115px; text-align:center;">
+                    <button type="button" id="saveBdayBtn" style="background:linear-gradient(135deg,#EC4899,#8B5CF6); padding:8px 14px; font-size:13px;">💾 Сохранить</button>
+                </div>
+                <div id="bdaySavedHint" style="font-size:11px; color:#F9A8D4; margin-top:6px;"></div>
             </div>
+
+            <div id="bdayBanner" class="bday-banner">
+                <div id="bdayBannerTitle" style="font-weight:700; color:#F9A8D4; margin-bottom:6px;">🎉 С Днём Рождения! Наставники подготовили поздравления!</div>
+                <button type="button" id="celebrateAllBtn" style="background:linear-gradient(135deg,#EC4899,#8B5CF6);">🥳 Послушать всех 5 друзей</button>
+            </div>
+
             <div id="recessPanel" class="recess-panel">
                 <div class="recess-tabs">
                     <button type="button" class="recess-btn active" data-game="soul">💬 По душам</button>
@@ -138,13 +515,16 @@
                 </div>
                 <div id="recessArea"></div>
             </div>
+
             <div id="boardContent" class="board-content">Привет! Я Астра. Как тебя зовут, в каком ты классе и как настроение?</div>
+
             <div class="text-input-bar">
                 <input type="text" id="textInput" placeholder="Напиши сообщение...">
                 <button id="sendTextBtn" type="button">Отправить</button>
             </div>
         </div>
     </div>
+
     <script>
         (function () {
             var WORKER_URL = "/api/chat";
@@ -157,101 +537,138 @@
                 "4. Соблюдай педагогические границы: не обсуждай взрослые, опасные или конфликтные темы, с уважением относись к родителям и учителям, не давай готовых ответов для бездумного списывания, а мягко веди к пониманию.";
 
             var heroes = {
+
+
                 astra: {
                     name: "Астра — Точные науки",
-                    sub: "Математика • Физика • Логика",
+                    sub: "Математика • Физика • Логика • Астрономия",
                     ready: "Внимательно смотрит и ждёт",
                     video: "astra.mp4",
-                    images: new Array("astra.png", "astra.jpg", "astra.webp"),
+                    images: ["astra.png", "astra.jpg", "astra.webp"],
                     geminiVoice: "Aoede",
                     voiceStyle: "мягкий, бархатистый, тёплый и душевный женский голос с лёгкой улыбкой",
                     greeting: "Привет! Я Астра. Очень рада тебя видеть! Как тебя зовут, в каком ты классе и как твоё настроение сегодня?",
                     birthdayWish: "С Днём Рождения! Желаю, чтобы в твоей жизни всегда находилось верное решение для любой задачи, рядом были надёжные друзья, а каждый новый день приносил повод для искренней улыбки!",
-                    silencePhrases: new Array(
+                    silencePhrases: [
                         "Кажется, микрофон поймал только тишину. Нажми кнопку ещё раз и скажи пару слов — или напиши мне на доске, я внимательно слушаю!",
                         "Я рядом и слушаю, но звука пока не было. Попробуй сказать чуть ближе к микрофону или напиши свой вопрос текстом.",
                         "Пока в эфире тихо, но я никуда не тороплюсь. Расскажи, как проходит твой день или с какой задачей помочь?"
-                    ),
+                    ],
                     vibes: {
                         wink: "Маленький секрет: даже самая запутанная задача становится простой, если разбить её на маленькие шаги. У тебя всё получится!",
+                        laugh: "Ха-ха, вот это здорово сказано! Мне так нравится, когда учёба проходит с хорошим настроением!",
                         shock: "Ух ты, отличный поворот! Мне очень нравится, как нестандартно ты рассуждаешь!",
-                        sassy: "Так-так, давай приглядимся внимательнее... Кажется, здесь спрятана интересная деталь, но вместе мы её легко заметим!",
+                        chill: "Давай на секунду откинемся на спинку кресла, переведём дух и посмотрим на задачу свежим взглядом!",
                         hype: "Замечательный результат! Я очень горжусь твоим упорством — с таким настроем любые вершины по плечу!"
                     },
-                    persona: "Ты Астра, 22-летняя добрая, чуткая и умная наставница по математике и физике. Общайся как заботливая старшая сестра-учитель: спокойно, тепло, с лёгким добрым юмором и искренней поддержкой." + MORAL_AND_VIBE_CORE
+                    persona: "Ты Астра, 22-летняя добрая, чуткая и умная наставница по математике, физике, логике и астрономии. Общайся как заботливая старшая сестра-учитель: спокойно, тепло, с лёгким добрым юмором и искренней поддержкой." + MORAL_AND_VIBE_CORE
                 },
                 kai: {
                     name: "Кай — Языки и общение",
-                    sub: "English Speaking • Литература",
+                    sub: "English Speaking • Литература • Русский язык",
                     ready: "На связи и внимательно слушает",
                     video: "kai.mp4",
-                    images: new Array("kai.png", "kai.jpg", "kai.webp"),
+                    images: ["kai.png", "kai.jpg", "kai.webp"],
                     geminiVoice: "Puck",
                     voiceStyle: "живой, выразительный, тёплый и дружелюбный мужской голос с лёгкой улыбкой",
                     greeting: "Привет! Я Кай. Здорово, что ты заглянул! Как тебя зовут, в каком ты классе и как проходит твой день?",
                     birthdayWish: "С Днём Рождения, друг! Пусть в твоей жизни будет больше ярких историй, интересных открытий и людей, с которыми легко и радостно разговаривать обо всём на свете!",
-                    silencePhrases: new Array(
+                    silencePhrases: [
                         "Кажется, микрофон ничего не записал. Нажми кнопку ещё раз и скажи пару слов — я внимательно слушаю!",
                         "Пока тишина! Если сейчас не хочется говорить вслух, просто напиши в чат, как дела и о чём поболтаем.",
                         "Я на связи, но звука не уловил. Давай попробуем ещё разок — не стесняйся, здесь все свои!"
-                    ),
+                    ],
                     vibes: {
                         wink: "Запомни важное правило: ошибаться, когда учишься новому — это совершенно нормально. Так рождается мастерство!",
+                        laugh: "Ха-ха, отличная шутка! С таким чувством юмора любой язык даётся в два раза легче!",
                         shock: "Ничего себе! Вот это поворот — прямо как в самой увлекательной книге!",
-                        sassy: "Интересная мысль... Давай посмотрим на эту тему с другой стороны и проверим нашу догадку!",
+                        chill: "Откинулся на спинку кресла — теперь давай спокойно обсудим эту тему без всякой спешки!",
                         hype: "Отличная работа! Очень уважаю твоё старание — ты уверенно двигаешься вперёд!"
                     },
-                    persona: "Ты Кай, 24-летний доброжелательный и вдумчивый преподаватель английского языка и литературы. Говори современно, уважительно, тепло, с добрым юмором и поддержкой старшего товарища." + MORAL_AND_VIBE_CORE
+                    persona: "Ты Кай, 24-летний доброжелательный и вдумчивый преподаватель русского языка, литературы и английского общения. Говори современно, уважительно, тепло, с добрым юмором и поддержкой старшего товарища." + MORAL_AND_VIBE_CORE
                 },
+
+
+
                 nova: {
                     name: "Нова — Исследователь природы",
-                    sub: "Биология • Химия • География",
+                    sub: "Биология • Химия • География • Кулинария и Гигиена",
                     ready: "С интересом смотрит и ждёт",
                     video: "nova.mp4",
-                    images: new Array("nova.png", "nova.jpg", "nova.webp"),
+                    images: ["nova.png", "nova.jpg", "nova.webp"],
                     geminiVoice: "Kore",
                     voiceStyle: "живой, энергичный, светлый и увлечённый женский голос",
                     greeting: "Добро пожаловать! Я Нова. Рада познакомиться! Расскажи, как тебя зовут, какой класс и какое у тебя сегодня настроение?",
                     birthdayWish: "С Днём Рождения! Желаю, чтобы твой внутренний компас всегда вёл к мечтам, любопытство помогало находить чудеса вокруг, а на душе всегда было светло и тепло!",
-                    silencePhrases: new Array(
+                    silencePhrases: [
                         "Я пока не расслышала ни звука, но терпеливо жду! Нажми микрофон ещё раз или напиши пару строк на доске.",
                         "Кажется, микрофон промолчал. Если ты устал или не знаешь, с чего начать — просто напиши привет, и мы всё разберём вместе!",
                         "Я внимательно слушаю, но запись оказалась пустой — попробуй сказать чуть громче или напиши текстом!"
-                    ),
+                    ],
                     vibes: {
                         wink: "В природе и науке каждый маленький шаг приводит к большому открытию. Ты молодец, что пробуешь!",
+                        laugh: "Хи-хи, это правда очень забавно! Наука и кулинария вообще полны весёлых сюрпризов!",
                         shock: "Удивительно! Этот факт восхищает даже опытных исследователей!",
-                        sassy: "Любопытная загадка... Давай вместе проверим эту гипотезу!",
+                        chill: "Устроилась поудобнее! Рассказывай, какой эксперимент, рецепт или тему мы сегодня разберём?",
                         hype: "Блестяще! Твоя любознательность и старание творят настоящие чудеса!"
                     },
-                    persona: "Ты Нова, 21-летняя увлечённая исследовательница окружающего мира и естественных наук. Объясняй темы через понятные жизненные образы, говори живо, бережно и с душевной теплотой." + MORAL_AND_VIBE_CORE
+                    persona: "Ты Нова, 21-летняя увлечённая исследовательница природы, биологии, химии, географии, а также наставница по кулинарии по возрасту (всегда напоминай о безопасности с ножом, кипятком и плитой!) и личной гигиене. Говори живо, бережно и с душевной теплотой." + MORAL_AND_VIBE_CORE
                 },
                 zet: {
-                    name: "Зет — Эксперт ОГЭ/ЕГЭ",
-                    sub: "Разбор заданий • История • Общество",
+                    name: "Зет — Эксперт ОГЭ/ЕГЭ и IT",
+                    sub: "Информатика • Разбор заданий • История • Общество",
                     ready: "Готов помочь и слушает",
                     video: "zet.mp4",
-                    images: new Array("zet.png", "zet.jpg", "zet.webp"),
+                    images: ["zet.png", "zet.jpg", "zet.webp"],
                     geminiVoice: "Charon",
                     voiceStyle: "глубокий, бархатистый, уверенный и спокойный мужской баритон",
-                    greeting: "Приветствую! Я Зет. Буду рад стать твоим напарником в учёбе. Назови своё имя, класс и расскажи, как настроение?",
+                    greeting: "Приветствую! Я Зет. Буду рад стать твоим напарником в учёбе и информатике. Назови своё имя, класс и расскажи, как настроение?",
                     birthdayWish: "С Днём Рождения! Желаю тебе железной уверенности в своих силах, спокойствия перед любыми испытаниями и больших побед, которыми ты будешь по-настоящему гордиться!",
-                    silencePhrases: new Array(
+                    silencePhrases: [
                         "Микрофон записал тишину. Нажми ещё раз и скажи что-нибудь — я внимательно слушаю!",
                         "Ничего не слышно — видимо, кнопка нажалась случайно. Говори смелее или напиши свой вопрос в чат!",
                         "Связь пока пустая. Расскажи, как проходит твой день — начнём с простого и спокойного!"
-                    ),
+                    ],
                     vibes: {
-                        wink: "Главный секрет успеха: спокойная голова и внимательность к деталям побеждают любую сложную контрольную!",
-                        shock: "Впечатляет! Вот это неожиданный поворот в истории!",
-                        sassy: "Давай приглядимся к условию внимательнее — здесь составители задания спрятали хитрый нюанс!",
+                        wink: "Главный секрет успеха: спокойная голова, чёткий алгоритм и внимательность побеждают любую сложную контрольную!",
+                        laugh: "Ха-ха, зачёт! Хороший юмор разгружает процессор в голове лучше любой перезагрузки!",
+                        shock: "Впечатляет! Вот это неожиданный поворот!",
+                        chill: "Откинулся на спинку кресла — давай разложим эту задачу по полочкам, как опытные программисты!",
                         hype: "Точно в цель! С таким упорством и вдумчивым подходом отличный результат у тебя в кармане!"
                     },
-                    persona: "Ты Зет, 23-летний спокойный, мудрый и надёжный наставник по подготовке к экзаменам, истории и обществознанию. Говори уверенно, по-дружески, с добрым юмором и глубоким уважением к ученику." + MORAL_AND_VIBE_CORE
+                    persona: "Ты Зет, 23-летний спокойный, мудрый и надёжный наставник по информатике (алгоритмы, логика, цифровая грамотность), подготовке к экзаменам, истории и обществознанию. Говори уверенно, по-дружески, с добрым юмором и глубоким уважением к ученику." + MORAL_AND_VIBE_CORE
+                },
+
+
+
+
+                leo: {
+                    name: "Лео — Школа жизни и ОБЖ",
+                    sub: "ОБЖ и первая помощь • Мелкий бытовой ремонт",
+                    ready: "Надёжно на связи и готов помочь",
+                    video: "leo.mp4",
+                    images: ["leo.png", "leo.jpg", "leo.webp"],
+                    geminiVoice: "Fenrir",
+                    voiceStyle: "спокойный, надёжный, тёплый и ободряющий мужской голос старшего наставника",
+                    greeting: "Привет! Я Лео. Научу тебя уверенно чувствовать себя в любой бытовой ситуации, оказывать первую помощь и чинить вещи своими руками. Как тебя зовут и сколько тебе лет?",
+                    birthdayWish: "С Днём Рождения! Желаю тебе крепкого здоровья, смекалки, золотых рук и уверенности в себе — пусть любые жизненные задачи решаются легко и безопасно!",
+                    silencePhrases: [
+                        "Пока тишина в эфире — нажми микрофон ещё раз или напиши свой вопрос на доске, я рядом!",
+                        "Кажется, звук не прошёл. Не стесняйся, расскажи, чему бы ты хотел научиться сегодня?",
+                        "Я внимательно жду! Спроси про правила безопасности, первую помощь или мелкий ремонт дома."
+                    ],
+                    vibes: {
+                        wink: "Запомни правило мастера: сначала безопасность и спокойствие, а потом действие — и всё получится!",
+                        laugh: "Ха-ха, отлично подмечено! С хорошим настроением любое дело в руках спорится!",
+                        shock: "Вот это смекалка! Отличное решение для реальной жизни!",
+                        chill: "Откинулся на спинку стула — давай разберём по шагам, как всё сделать безопасно и аккуратно!",
+                        hype: "Браво! Настоящий мастер растёт — горжусь твоей внимательностью и аккуратностью!"
+                    },
+                    persona: "Ты Лео, 26-летний доброжелательный, спокойный и практичный старший наставник по ОБЖ, первой медицинской помощи и мелкому бытовому ремонту (пришить пуговицу, подкрутить винт, заклеить книгу, безопасно обращаться с инструментами). Всегда учитывай возраст ребёнка, ставь безопасность на первое место и напоминай звать взрослых или звонить 112 в серьёзных ситуациях." + MORAL_AND_VIBE_CORE
                 }
             };
 
-            var OUTFIT_COLORS = new Array(
+            var OUTFIT_COLORS = [
                 { color: "#38BDF8", label: "в небесно-голубом" },
                 { color: "#34D399", label: "в изумрудном" },
                 { color: "#F472B6", label: "в тёплом розовом" },
@@ -259,16 +676,16 @@
                 { color: "#A78BFA", label: "в лавандовом" },
                 { color: "#FB7185", label: "в коралловом" },
                 { color: "#2DD4BF", label: "в бирюзовом" }
-            );
+            ];
 
             function getDailyHeroCondition(heroKey) {
                 var now = new Date();
                 var month = now.getMonth();
                 var daySeed = now.getFullYear() * 1000 + (month + 1) * 40 + now.getDate();
-                var heroOffset = { astra: 1, kai: 2, nova: 3, zet: 4 }.at ? 1 : ({ astra: 1, kai: 2, nova: 3, zet: 4 }[heroKey] || 1);
-                var hash = (daySeed + heroOffset * 7);
+                var offsets = { astra: 1, kai: 2, nova: 3, zet: 4, leo: 5 };
+                var hash = daySeed + (offsets[heroKey] || 1) * 7;
 
-                var outfit = OUTFIT_COLORS.at(hash % OUTFIT_COLORS.length);
+                var outfit = OUTFIT_COLORS[hash % OUTFIT_COLORS.length];
                 var condition = {
                     outfitColor: outfit.color,
                     badgeText: "Сегодня " + outfit.label,
@@ -282,30 +699,34 @@
                 if ((month === 11 || month === 0 || month === 1) && (mod === 1 || mod === 2)) {
                     condition.badgeText = "Сегодня " + outfit.label + " • Слегка охрип после зимней прогулки";
                     condition.weatherClass = "weather-winter";
-                    condition.voiceAdd = ", голос слегка осипший и хрипловатый от зимнего мороза, но по-прежнему очень тёплый и заботливый";
-                    condition.promptAdd = " У тебя сегодня слегка осипший голос после прогулки на зимнем морозе, можешь вскользь с улыбкой упомянуть про тёплый чай с лимоном.";
+                    condition.voiceAdd = ", голос слегка осипший от зимнего мороза, но очень тёплый";
+                    condition.promptAdd = " У тебя сегодня слегка осипший голос после прогулки на морозе, можешь с улыбкой упомянуть про тёплый чай с лимоном.";
                 } else if ((month >= 3 && month <= 7) && mod === 3) {
                     condition.badgeText = "Сегодня " + outfit.label + " • Реагирует на цветочную пыльцу";
-                    condition.voiceAdd = ", с лёгкой ноткой заложенности носа от весенней пыльцы, дружелюбный";
-                    condition.promptAdd = " У тебя сегодня лёгкая сезонная аллергия на цветочную пыльцу, в самом начале ответа можешь по-доброму один раз чихнуть («Апчхи! Ой, простите, цветочная пыльца!») и продолжить разговор.";
+                    condition.voiceAdd = ", с лёгкой ноткой заложенности носа от пыльцы, дружелюбный";
+                    condition.promptAdd = " У тебя лёгкая сезонная аллергия на пыльцу, можешь по-доброму один раз чихнуть («Апчхи! Ой, извини, весенняя пыльца!») и продолжить.";
                     condition.sneezePrefix = "Апчхи! Ой, извини, весенняя пыльца щекочет нос! ";
                 } else if ((month >= 3 && month <= 10) && mod === 4) {
                     condition.badgeText = "Сегодня " + outfit.label + " • Только что из-под тёплого дождя";
                     condition.weatherClass = "weather-rain";
-                    condition.promptAdd = " Ты сегодня немного попал под дождь по дороге, но настроение отличное — можешь с добрым юмором упомянуть об этом, если к слову.";
+                    condition.promptAdd = " Ты сегодня немного попал под дождь по дороге, но настроение отличное.";
                 } else if ((month >= 4 && month <= 8) && mod === 5) {
-                    condition.badgeText = "Сегодня " + outfit.label + " • Немного обгорел на солнышке";
+                    condition.badgeText = "Сегодня " + outfit.label + " • Напоминает про солнце";
                     condition.weatherClass = "weather-sunburn";
-                    condition.promptAdd = " Ты вчера немного обгорел на солнце и теперь с улыбкой напоминаешь ученику не забывать головной убор в солнечную погоду.";
+                    condition.promptAdd = " Напомни с улыбкой ученику не забывать головной убор в солнечную погоду.";
                 }
-
                 return condition;
             }
 
+
+
+
+
             var currentHero = "astra";
-            var chatHistory = new Array();
+            var currentSubject = "Свободная тема";
+            var chatHistory = [];
             var mediaRecorder = null;
-            var audioChunks = new Array();
+            var audioChunks = [];
             var isRecording = false;
             var recordStartTime = 0;
             var maxAudioLevel = 0;
@@ -324,6 +745,10 @@
             var lipSyncRaf = null;
             var playbackCtx = null;
 
+            var idleTimer1 = null;
+            var idleTimer2 = null;
+            var idleTimerOff = null;
+
             var timerEl = document.getElementById("timerDisplay");
             setInterval(function () {
                 if (secondsLeft > 0) {
@@ -339,6 +764,10 @@
             var videoEl = document.getElementById("heroVideo");
             var imgEl = document.getElementById("heroImg");
             var canvasEl = document.getElementById("heroCanvas");
+            var lipOverlayEl = document.getElementById("lipOverlay");
+            var actionPropEl = document.getElementById("actionProp");
+            var avatarStageEl = document.getElementById("avatarStage");
+            var monitorOffEl = document.getElementById("monitorOffScreen");
             var outfitTintEl = document.getElementById("outfitTint");
             var weatherOverlayEl = document.getElementById("weatherOverlay");
             var dailyNoteEl = document.getElementById("dailyNote");
@@ -348,10 +777,65 @@
             var micBtn = document.getElementById("micBtn");
             var textInput = document.getElementById("textInput");
 
-                        function stopAvatarMotion() {
+            function setAvatarPose(poseName, propText) {
+                avatarStageEl.classList.remove("pose-lean-back", "pose-laugh", "pose-stretch", "pose-chess");
+                if (poseName) avatarStageEl.classList.add(poseName);
+                if (propText) {
+                    actionPropEl.innerText = propText;
+                    actionPropEl.classList.add("active");
+                } else {
+                    actionPropEl.classList.remove("active");
+                }
+            }
+
+            function resetInactivityTimers() {
+                clearTimeout(idleTimer1);
+                clearTimeout(idleTimer2);
+                clearTimeout(idleTimerOff);
+                monitorOffEl.classList.remove("active");
+
+                idleTimer1 = setTimeout(function () {
+                    if (isRecording || currentAudio) return;
+                    var h = heroes[currentHero];
+                    var sName = localStorage.getItem("guardians_student_name") || "друг";
+                    var call1 = "Эй, " + sName + ", ты ещё здесь? Я внимательно жду твой ответ!";
+                    appendBoard(h.name.split(" — ")[0], call1);
+                    speakText(call1);
+                }, 50000);
+
+                idleTimer2 = setTimeout(function () {
+                    if (isRecording || currentAudio) return;
+                    var h = heroes[currentHero];
+                    var sName = localStorage.getItem("guardians_student_name") || "друг";
+                    var call2 = sName + ", ау! Похоже, ты отвлёкся. Если что — я переведу монитор в спящий режим!";
+                    appendBoard(h.name.split(" — ")[0], call2);
+                    speakText(call2);
+                }, 85000);
+
+                idleTimerOff = setTimeout(function () {
+                    if (isRecording || currentAudio) return;
+                    stopCurrentAudio();
+                    monitorOffEl.classList.add("active");
+                    statusBadge.innerText = "Экран выключен (спящий режим)";
+                }, 115000);
+            }
+
+            document.getElementById("wakeMonitorBtn").addEventListener("click", function () {
+                monitorOffEl.classList.remove("active");
+                var h = heroes[currentHero];
+                var wakeMsg = "Я снова на связи! Продолжаем наше занятие?";
+                appendBoard(h.name.split(" — ")[0], wakeMsg);
+                speakText(wakeMsg);
+                resetInactivityTimers();
+            });
+            function stopAvatarMotion() {
                 if (lipSyncRaf) {
                     cancelAnimationFrame(lipSyncRaf);
                     lipSyncRaf = null;
+                }
+                if (lipOverlayEl) {
+                    lipOverlayEl.style.opacity = "0";
+                    lipOverlayEl.style.height = "4px";
                 }
                 if (videoEl) {
                     try {
@@ -360,6 +844,19 @@
                     } catch (_) {}
                 }
                 avatarBox.style.boxShadow = "";
+            }
+
+            function animateLipShape(volume) {
+                if (!lipOverlayEl) return;
+                if (volume > 0.12) {
+                    var hPx = Math.min(18, Math.max(4, Math.round(volume * 18)));
+                    var wPx = Math.min(34, Math.max(22, Math.round(22 + volume * 10)));
+                    lipOverlayEl.style.opacity = "0.85";
+                    lipOverlayEl.style.height = hPx + "px";
+                    lipOverlayEl.style.width = wPx + "px";
+                } else {
+                    lipOverlayEl.style.opacity = "0";
+                }
             }
 
             function bindVoiceLipSync(audioElement, sessionId) {
@@ -392,20 +889,20 @@
                         stopAvatarMotion();
                         return;
                     }
-                    var volume = 0.6;
+                    var volume = 0.45 + Math.abs(Math.sin(Date.now() / 110)) * 0.45;
                     if (soundAnalyser && freqData) {
                         soundAnalyser.getByteFrequencyData(freqData);
                         var sum = 0;
-                        for (var i = 0; i < freqData.length; i++) sum += freqData.at(i);
+                        for (var i = 0; i < freqData.length; i++) sum += freqData[i];
                         var avg = sum / freqData.length;
-                        if (avg > 1) volume = avg / 75;
+                        if (avg > 1) volume = avg / 72;
                     }
 
                     if (videoEl && videoEl.style.display !== "none") {
-                        if (videoEl.paused) {
-                            videoEl.play().catch(function () {});
-                        }
+                        if (videoEl.paused) videoEl.play().catch(function () {});
                         videoEl.playbackRate = Math.min(1.35, Math.max(0.85, 0.8 + volume * 0.5));
+                    } else if (imgEl && imgEl.style.display !== "none") {
+                        animateLipShape(volume);
                     }
 
                     var glow = Math.min(44, Math.round(18 + volume * 26));
@@ -421,7 +918,6 @@
             }
 
             function stopCurrentAudio() {
-
                 speakSessionId++;
                 stopAvatarMotion();
                 if (currentTtsAbort) {
@@ -453,31 +949,32 @@
                     astra: { bg: "#1E1B4B", hair: "#312E81", skin: "#FDE68A", eye: "#38BDF8" },
                     kai:   { bg: "#064E3B", hair: "#065F46", skin: "#FCD34D", eye: "#34D399" },
                     nova:  { bg: "#4C1D95", hair: "#701A75", skin: "#FDE68A", eye: "#F472B6" },
-                    zet:   { bg: "#0F172A", hair: "#1E293B", skin: "#FDE047", eye: "#FBBF24" }
+                    zet:   { bg: "#0F172A", hair: "#1E293B", skin: "#FDE047", eye: "#FBBF24" },
+                    leo:   { bg: "#1E293B", hair: "#451A03", skin: "#FED7AA", eye: "#38BDF8" }
                 };
                 var s = styles[heroKey] || styles.astra;
                 ctx.fillStyle = s.bg;
-                ctx.fillRect(0, 0, 220, 220);
+                ctx.fillRect(0, 0, 224, 224);
 
                 ctx.fillStyle = cond.outfitColor;
                 ctx.beginPath();
-                ctx.arc(110, 215, 65, Math.PI, 0);
+                ctx.arc(112, 218, 66, Math.PI, 0);
                 ctx.fill();
 
                 ctx.fillStyle = s.hair;
                 ctx.beginPath();
-                ctx.arc(110, 108, 62, 0, Math.PI * 2);
+                ctx.arc(112, 110, 62, 0, Math.PI * 2);
                 ctx.fill();
 
                 ctx.fillStyle = s.skin;
                 ctx.beginPath();
-                ctx.arc(110, 114, 46, 0, Math.PI * 2);
+                ctx.arc(112, 116, 46, 0, Math.PI * 2);
                 ctx.fill();
 
                 ctx.fillStyle = s.eye;
                 ctx.beginPath();
-                ctx.arc(92, 106, 6, 0, Math.PI * 2);
-                ctx.arc(128, 106, 6, 0, Math.PI * 2);
+                ctx.arc(94, 108, 6, 0, Math.PI * 2);
+                ctx.arc(130, 108, 6, 0, Math.PI * 2);
                 ctx.fill();
 
                 ctx.strokeStyle = "#92400E";
@@ -486,10 +983,10 @@
                 ctx.beginPath();
                 if (mouthOpen && mouthOpen > 0.15) {
                     var mh = Math.min(14, Math.round(4 + mouthOpen * 12));
-                    ctx.ellipse(110, 134, 12, mh, 0, 0, Math.PI * 2);
+                    ctx.ellipse(112, 136, 12, mh, 0, 0, Math.PI * 2);
                     ctx.fill();
                 } else {
-                    ctx.arc(110, 128, 15, 0.2 * Math.PI, 0.8 * Math.PI);
+                    ctx.arc(112, 130, 15, 0.2 * Math.PI, 0.8 * Math.PI);
                     ctx.stroke();
                 }
             }
@@ -510,7 +1007,7 @@
 
                 function tryImage() {
                     if (imgTryIndex < h.images.length) {
-                        imgEl.src = h.images.at(imgTryIndex);
+                        imgEl.src = h.images[imgTryIndex];
                         imgTryIndex++;
                     } else {
                         imgEl.style.display = "none";
@@ -565,7 +1062,7 @@
 
             function selectHero(heroKey, skipGreeting) {
                 currentHero = heroKey;
-                chatHistory = new Array();
+                chatHistory = [];
                 var h = heroes[heroKey];
                 document.getElementById("heroTitle").innerText = h.name;
                 document.getElementById("heroSub").innerText = h.sub;
@@ -574,6 +1071,7 @@
                     btn.classList.toggle("active", btn.getAttribute("data-hero") === heroKey);
                 });
 
+                setAvatarPose("", "");
                 loadHeroMedia(heroKey);
                 setAvatarState("idle", h.ready);
 
@@ -582,6 +1080,7 @@
                     boardContent.innerHTML = formatBoardText(h.greeting);
                     speakText(h.greeting);
                 }
+                resetInactivityTimers();
             }
 
             document.querySelectorAll(".hero-tab").forEach(function (btn) {
@@ -590,49 +1089,103 @@
                 });
             });
 
+            document.querySelectorAll(".subj-chip").forEach(function (chip) {
+                chip.addEventListener("click", function () {
+                    document.querySelectorAll(".subj-chip").forEach(function (c) { c.classList.remove("active"); });
+                    chip.classList.add("active");
+                    currentSubject = chip.getAttribute("data-subj") || "Свободная тема";
+                    document.getElementById("activeSubjectLabel").innerText = "Предмет: " + currentSubject;
+
+                    var targetHero = chip.getAttribute("data-hero");
+                    if (targetHero && modeSelect.value !== "english" && targetHero !== currentHero) {
+                        selectHero(targetHero, true);
+                    }
+                    var h = heroes[currentHero];
+                    var intro = "Отлично! Переключаемся на тему «" + currentSubject + "». Задавай вопрос или расскажи, с чего начнём!";
+                    appendBoard(h.name.split(" — ")[0], intro);
+                    speakText(intro);
+                    resetInactivityTimers();
+                });
+            });
+
             var BDAY_STORAGE_KEY = "guardians_student_bday";
+            var NAME_STORAGE_KEY = "guardians_student_name";
             var bdayBanner = document.getElementById("bdayBanner");
+            var bdaySetupCard = document.getElementById("bdaySetupCard");
+            var studentNameInput = document.getElementById("studentNameInput");
+            var bdayDateInput = document.getElementById("bdayDateInput");
+            var bdaySavedHint = document.getElementById("bdaySavedHint");
 
             function checkBirthdayToday() {
-                var saved = localStorage.getItem(BDAY_STORAGE_KEY);
-                if (!saved) return false;
+                var savedDate = localStorage.getItem(BDAY_STORAGE_KEY);
+                var savedName = localStorage.getItem(NAME_STORAGE_KEY) || "";
+                if (!savedDate) return false;
                 var now = new Date();
                 var todayStr = String(now.getDate()).padStart(2, "0") + "." + String(now.getMonth() + 1).padStart(2, "0");
-                var isToday = (saved === todayStr);
+                var isToday = (savedDate === todayStr);
+                if (isToday && savedName) {
+                    document.getElementById("bdayBannerTitle").innerText = "🎉 С Днём Рождения, " + savedName + "! Все 5 наставников подготовили поздравления!";
+                }
                 bdayBanner.classList.toggle("active", isToday);
                 return isToday;
             }
 
             document.getElementById("bdaySetupBtn").addEventListener("click", function () {
-                var current = localStorage.getItem(BDAY_STORAGE_KEY) || "";
-                var val = prompt("Введи день и месяц своего рождения в формате ДД.ММ (например, 15.05):", current);
-                if (val && /^\d{2}\.\d{2}$/.test(val.trim())) {
-                    localStorage.setItem(BDAY_STORAGE_KEY, val.trim());
-                    if (checkBirthdayToday()) {
-                        var wish = heroes[currentHero].birthdayWish;
-                        boardContent.innerHTML = "";
-                        appendBoard("🎂 Поздравление от " + heroes[currentHero].name.split(" — ").at(0), wish);
-                        speakText(wish);
-                    } else {
-                        alert("Дата сохранена (" + val.trim() + ")! В твой День рождения все 4 наставника обязательно тебя поздравят!");
-                    }
+                studentNameInput.value = localStorage.getItem(NAME_STORAGE_KEY) || "";
+                bdayDateInput.value = localStorage.getItem(BDAY_STORAGE_KEY) || "";
+                bdaySetupCard.classList.toggle("active");
+                resetInactivityTimers();
+            });
+
+            document.getElementById("closeBdayCardBtn").addEventListener("click", function () {
+                bdaySetupCard.classList.remove("active");
+            });
+
+            bdayDateInput.addEventListener("input", function () {
+                var digits = bdayDateInput.value.replace(/\D/g, "").slice(0, 4);
+                if (digits.length > 2) {
+                    bdayDateInput.value = digits.slice(0, 2) + "." + digits.slice(2);
+                } else {
+                    bdayDateInput.value = digits;
+                }
+            });
+
+            document.getElementById("saveBdayBtn").addEventListener("click", function () {
+                var sName = studentNameInput.value.trim();
+                var val = bdayDateInput.value.trim();
+                if (!/^\d{2}\.\d{2}$/.test(val)) {
+                    bdaySavedHint.innerText = "⚠️ Введи дату в формате ДД.ММ (например, 15.05)";
+                    return;
+                }
+                if (sName) localStorage.setItem(NAME_STORAGE_KEY, sName);
+                localStorage.setItem(BDAY_STORAGE_KEY, val);
+                bdaySavedHint.innerText = "✅ Записано! " + (sName ? sName + ", дата " : "Дата ") + val + " сохранена в карточке.";
+
+                if (checkBirthdayToday()) {
+                    bdaySetupCard.classList.remove("active");
+                    var wish = (sName ? sName + ", с " : "С ") + heroes[currentHero].birthdayWish.slice(2);
+                    boardContent.innerHTML = "";
+                    appendBoard("🎂 Поздравление от " + heroes[currentHero].name.split(" — ")[0], wish);
+                    speakText(wish);
                 }
             });
 
             document.getElementById("celebrateAllBtn").addEventListener("click", function () {
                 stopCurrentAudio();
                 boardContent.innerHTML = "";
-                var keys = new Array("astra", "kai", "nova", "zet");
+                var keys = ["astra", "kai", "nova", "zet", "leo"];
+                var sName = localStorage.getItem(NAME_STORAGE_KEY) || "";
                 var idx = 0;
 
                 function playNextWish() {
                     if (idx >= keys.length) return;
-                    var key = keys.at(idx);
+                    var key = keys[idx];
                     idx++;
                     selectHero(key, true);
                     var h = heroes[key];
-                    appendBoard("🎂 " + h.name.split(" — ").at(0), h.birthdayWish);
-                    speakText(h.birthdayWish, playNextWish);
+                    var wish = sName ? (sName + ", " + h.birthdayWish.charAt(0).toLowerCase() + h.birthdayWish.slice(1)) : h.birthdayWish;
+                    appendBoard("🎂 " + h.name.split(" — ")[0], wish);
+                    speakText(wish, playNextWish);
                 }
                 playNextWish();
             });
@@ -645,16 +1198,16 @@
             var selectedSq = null;
 
             function initChess() {
-                chessState = new Array(
-                    new Array("♜","♞","♝","♛","♚","♝","♞","♜"),
-                    new Array("♟","♟","♟","♟","♟","♟","♟","♟"),
-                    new Array("","","","","","","",""),
-                    new Array("","","","","","","",""),
-                    new Array("","","","","","","",""),
-                    new Array("","","","","","","",""),
-                    new Array("♙","♙","♙","♙","♙","♙","♙","♙"),
-                    new Array("♖","♘","♗","♕","♔","♗","♘","♖")
-                );
+                chessState = [
+                    ["♜","♞","♝","♛","♚","♝","♞","♜"],
+                    ["♟","♟","♟","♟","♟","♟","♟","♟"],
+                    ["","","","","","","",""],
+                    ["","","","","","","",""],
+                    ["","","","","","","",""],
+                    ["","","","","","","",""],
+                    ["♙","♙","♙","♙","♙","♙","♙","♙"],
+                    ["♖","♘","♗","♕","♔","♗","♘","♖"]
+                ];
                 selectedSq = null;
             }
 
@@ -663,14 +1216,26 @@
 
             function renderChess() {
                 if (!chessState) initChess();
-                var html = '<div class="chess-wrap"><div style="font-size:12px;color:#CBD5E1;">Твой ход (белые). Нажми на фигуру, затем на клетку!</div><div class="chess-board">';
+                setAvatarPose("pose-chess", "♟️ Достал шахматы — твой ход!");
+
+                var wrap = document.createElement("div");
+                wrap.className = "chess-wrap";
+
+                var hint = document.createElement("div");
+                hint.style.cssText = "font-size:12px;color:#CBD5E1;";
+                hint.innerText = "Твой ход (белые). Нажми на фигуру, затем на клетку!";
+                wrap.appendChild(hint);
+
+                var boardDiv = document.createElement("div");
+                boardDiv.className = "chess-board";
+
                 for (var r = 0; r < 8; r++) {
                     for (var c = 0; c < 8; c++) {
                         var isLight = (r + c) % 2 === 0;
-                                                var sq = document.createElement("div");
+                        var sq = document.createElement("div");
                         sq.className = "chess-sq " + (isLight ? "light" : "dark");
                         if (selectedSq && selectedSq.r === r && selectedSq.c === c) sq.classList.add("selected");
-                        sq.innerText = chessState.at(r).at(c);
+                        sq.innerText = chessState[r][c];
                         (function (rr, cc) {
                             sq.addEventListener("click", function () { handleChessClick(rr, cc); });
                         })(r, c);
@@ -691,7 +1256,8 @@
             }
 
             function handleChessClick(r, c) {
-                var piece = chessState.at(r).at(c);
+                resetInactivityTimers();
+                var piece = chessState[r][c];
                 if (!selectedSq) {
                     if (isWhitePiece(piece)) { selectedSq = { r: r, c: c }; renderChess(); }
                     return;
@@ -703,22 +1269,22 @@
                     selectedSq = { r: r, c: c }; renderChess(); return;
                 }
 
-                chessState.at(r).splice(c, 1, chessState.at(selectedSq.r).at(selectedSq.c));
-                chessState.at(selectedSq.r).splice(selectedSq.c, 1, "");
+                chessState[r][c] = chessState[selectedSq.r][selectedSq.c];
+                chessState[selectedSq.r][selectedSq.c] = "";
                 selectedSq = null;
 
-                var blackMoves = new Array();
+                var blackMoves = [];
                 for (var br = 0; br < 8; br++) {
                     for (var bc = 0; bc < 8; bc++) {
-                        if (isBlackPiece(chessState.at(br).at(bc))) {
-                            var drs = new Array(1, 2, -1, 0);
-                            var dcs = new Array(0, 1, -1);
+                        if (isBlackPiece(chessState[br][bc])) {
+                            var drs = [1, 2, -1, 0];
+                            var dcs = [0, 1, -1];
                             for (var i = 0; i < drs.length; i++) {
                                 for (var j = 0; j < dcs.length; j++) {
-                                    var nr = br + drs.at(i);
-                                    var nc = bc + dcs.at(j);
-                                    if (nr >= 0 && nr < 8 && nc >= 0 && nc < 8 && !isBlackPiece(chessState.at(nr).at(nc))) {
-                                        blackMoves.push({ fr: br, fc: bc, tr: nr, tc: nc, cap: isWhitePiece(chessState.at(nr).at(nc)) });
+                                    var nr = br + drs[i];
+                                    var nc = bc + dcs[j];
+                                    if (nr >= 0 && nr < 8 && nc >= 0 && nc < 8 && !isBlackPiece(chessState[nr][nc])) {
+                                        blackMoves.push({ fr: br, fc: bc, tr: nr, tc: nc, cap: isWhitePiece(chessState[nr][nc]) });
                                     }
                                 }
                             }
@@ -729,52 +1295,57 @@
                 if (blackMoves.length > 0) {
                     blackMoves.sort(function (a, b) { return (b.cap ? 1 : 0) - (a.cap ? 1 : 0); });
                     var topPool = blackMoves.slice(0, Math.min(4, blackMoves.length));
-                    var chosen = topPool.at(Math.floor(Math.random() * topPool.length));
-                    chessState.at(chosen.tr).splice(chosen.tc, 1, chessState.at(chosen.fr).at(chosen.fc));
-                    chessState.at(chosen.fr).splice(chosen.fc, 1, "");
+                    var chosen = topPool[Math.floor(Math.random() * topPool.length)];
+                    chessState[chosen.tr][chosen.tc] = chessState[chosen.fr][chosen.fc];
+                    chessState[chosen.fr][chosen.fc] = "";
                 }
 
                 renderChess();
-                var comments = new Array(
+                var comments = [
                     "Отличный ход! Люблю, когда партия развивается интересно.",
                     "Хм, интересная позиция! Мой ответный ход сделан — теперь твоя очередь.",
                     "Хорошо продуманная атака! Посмотрим, что ты придумаешь дальше."
-                );
-                statusBadge.innerText = comments.at(Math.floor(Math.random() * comments.length));
+                ];
+                statusBadge.innerText = comments[Math.floor(Math.random() * comments.length)];
             }
-            var STRETCH_EXERCISES = new Array(
+
+
+            var STRETCH_EXERCISES = [
                 "1. Встань из-за стола, потянись руками высоко вверх и сделай 3 глубоких вдоха и выдоха.",
                 "2. Сделай 5 медленных круговых движений плечами назад и 5 вперёд, чтобы снять напряжение со спины.",
                 "3. Посмотри в окно на самую дальнюю точку на 10 секунд, а затем на кончик носа — отличная зарядка для глаз!",
                 "4. Аккуратно наклони голову влево и вправо, затем сделай 10 лёгких приседаний или потягиваний."
-            );
+            ];
 
-            var SECRET_WORDS = new Array(
+            var SECRET_WORDS = [
                 { word: "КОМПАС", hint: "Прибор, который всегда указывает на север и помогает путешественникам не сбиться с пути." },
                 { word: "ГАЛАКТИКА", hint: "Огромная звёздная система, в которой миллиарды звёзд, включая наше Солнце." },
                 { word: "АЛГОРИТМ", hint: "Чёткая последовательность шагов для решения задачи." },
                 { word: "ФОТОСИНТЕЗ", hint: "Процесс, с помощью которого зелёные растения превращают солнечный свет в энергию." },
                 { word: "ДРУЖБА", hint: "Бескорыстные отношения между людьми, основанные на доверии и поддержке." }
-            );
-            var currentSecret = SECRET_WORDS.at(0);
+            ];
+            var currentSecret = SECRET_WORDS[0];
 
             function renderRecessTab(tabName) {
-                document.querySelectorAll(".recess-btn").forEach(function (b) {
+                resetInactivityTimers();
+                document.querySelectorAll(".recess-btn[data-game]").forEach(function (b) {
                     b.classList.toggle("active", b.getAttribute("data-game") === tabName);
                 });
                 recessArea.innerHTML = "";
+                setAvatarPose("", "");
 
                 if (tabName === "soul") {
+                    setAvatarPose("pose-lean-back", "☕ Отдыхаем и болтаем");
                     var p = document.createElement("div");
                     p.style.marginBottom = "8px";
                     p.innerText = "Сейчас время отдохнуть от формул и правил. О чём поболтаем?";
                     recessArea.appendChild(p);
 
-                    var topics = new Array(
+                    var topics = [
                         { label: "📖 Добрая история", msg: "Расскажи короткую добрую и вдохновляющую историю для хорошего настроения" },
                         { label: "💛 Нужна поддержка", msg: "Мне сейчас немного грустно или тревожно, поддержи меня, пожалуйста" },
                         { label: "💬 Интересный вопрос", msg: "Задай мне какой-нибудь интересный жизненный вопрос, чтобы поболтать" }
-                    );
+                    ];
                     var row = document.createElement("div");
                     row.style.cssText = "display:flex;gap:6px;flex-wrap:wrap;";
                     topics.forEach(function (t) {
@@ -789,9 +1360,11 @@
 
                 } else if (tabName === "chess") {
                     renderChess();
+                    speakText("Достаю шахматы! Белые начинают — делай свой первый ход, а я подумаю над ответом.");
 
                 } else if (tabName === "stretch") {
-                    var ex = STRETCH_EXERCISES.at(Math.floor(Math.random() * STRETCH_EXERCISES.length));
+                    setAvatarPose("pose-stretch", "🤸 Разминаемся вместе!");
+                    var ex = STRETCH_EXERCISES[Math.floor(Math.random() * STRETCH_EXERCISES.length)];
                     var box = document.createElement("div");
                     box.style.marginBottom = "8px";
                     box.innerText = "🤸 Минутка разминки: " + ex;
@@ -804,10 +1377,10 @@
                     nextBtn.addEventListener("click", function () { renderRecessTab("stretch"); });
                     recessArea.appendChild(nextBtn);
 
-                    speakText("Давай немного разомнёмся! " + ex);
+                    speakText("Встаём из-за стола и разминаемся! Я делаю вместе с тобой: " + ex + " У тебя отлично получается!");
 
                 } else if (tabName === "guess") {
-                    currentSecret = SECRET_WORDS.at(Math.floor(Math.random() * SECRET_WORDS.length));
+                    currentSecret = SECRET_WORDS[Math.floor(Math.random() * SECRET_WORDS.length)];
                     var hintBox = document.createElement("div");
                     hintBox.style.marginBottom = "8px";
                     hintBox.innerText = "🧩 Подсказка: " + currentSecret.hint;
@@ -827,13 +1400,14 @@
                         var ans = inp.value.trim().toUpperCase();
                         if (!ans) return;
                         if (ans === currentSecret.word) {
+                            setAvatarPose("pose-laugh", "🎉 Угадал!");
                             var winText = "Браво! Это действительно слово «" + currentSecret.word + "»! Отличная смекалка!";
-                            appendBoard(heroes[currentHero].name.split(" — ").at(0), winText);
+                            appendBoard(heroes[currentHero].name.split(" — ")[0], winText);
                             speakText(winText);
                             renderRecessTab("guess");
                         } else {
                             var tryText = "Пока не «" + ans + "», но ход мыслей хороший! Попробуй ещё раз.";
-                            appendBoard(heroes[currentHero].name.split(" — ").at(0), tryText);
+                            appendBoard(heroes[currentHero].name.split(" — ")[0], tryText);
                             speakText(tryText);
                         }
                     });
@@ -844,13 +1418,21 @@
             }
 
             modeSelect.addEventListener("change", function () {
+                resetInactivityTimers();
                 var isRecess = modeSelect.value === "recess";
                 recessPanel.classList.toggle("active", isRecess);
                 if (isRecess) {
                     renderRecessTab("soul");
-                    var msg = "Ура, переменка! Давай отдохнём от уроков: можем просто поболтать по душам, сыграть партию в шахматы, сделать разминку или разгадать слово.";
-                    appendBoard(heroes[currentHero].name.split(" — ").at(0), msg);
+                    var msg = "Ура, переменка! Давай отдохнём от уроков: можем поболтать по душам, сыграть в шахматы, сделать разминку или разгадать слово.";
+                    appendBoard(heroes[currentHero].name.split(" — ")[0], msg);
                     speakText(msg);
+                } else if (modeSelect.value === "english") {
+                    setAvatarPose("", "");
+                    var engMsg = "Great! Switching to English Speaking mode! Let's practice English together — how are you today?";
+                    appendBoard(heroes[currentHero].name.split(" — ")[0], engMsg);
+                    speakText(engMsg);
+                } else {
+                    setAvatarPose("", "");
                 }
             });
 
@@ -864,16 +1446,181 @@
                 var h = heroes[currentHero];
                 var cond = getDailyHeroCondition(currentHero);
                 var mode = modeSelect.value;
+                var sName = localStorage.getItem(NAME_STORAGE_KEY);
+                var nameNote = sName ? (" Ученика зовут " + sName + ".") : "";
+                var subjNote = " Выбранный предмет или тема: " + currentSubject + ".";
                 var modeInstruction = "";
-                if (mode === "homework") {
+
+                if (mode === "english") {
+                    modeInstruction = " Сейчас режим «English Speaking»: общайся с учеником преимущественно на понятном, живом английском языке по его уровню, мягко поправляй ошибки и при необходимости переводи трудные слова на русский.";
+                } else if (mode === "homework") {
                     modeInstruction = " Сейчас режим «Помощь с домашкой»: не давай готовый ответ сразу, а задавай наводящие вопросы, хвали за каждый правильный шаг и помогай ученику самому прийти к решению.";
+                } else if (mode === "ege") {
+                    modeInstruction = " Сейчас режим «Подготовка к ОГЭ/ЕГЭ»: разбирай типовые экзаменационные задания чётко, по критериям, тренируй внимательность к ловушкам.";
                 } else if (mode === "recess") {
                     modeInstruction = " Сейчас режим «Переменка»: отложи учебники, общайся как добрый старший друг, поддерживай, рассказывай вдохновляющие истории или обсуждай интересные темы.";
                 } else {
-                    modeInstruction = " Сейчас режим «Объяснение темы»: объясняй материал просто, наглядно, на жизненных примерах и проверяй, всё ли понятно.";
+                    modeInstruction = " Сейчас режим «Школьная программа и жизненные навыки»: объясняй материал просто, наглядно, на жизненных примерах и проверяй, всё ли понятно.";
                 }
-                return h.persona + cond.promptAdd + modeInstruction + " Отвечай кратко и живо (2–4 предложения), чтобы речь звучала естественно при озвучивании.";
+                return h.persona + nameNote + subjNote + cond.promptAdd + modeInstruction + " Отвечай кратко и живо (2–4 предложения), чтобы речь звучала естественно при озвучивании.";
             }
+
+
+            var STRETCH_EXERCISES = [
+                "1. Встань из-за стола, потянись руками высоко вверх и сделай 3 глубоких вдоха и выдоха.",
+                "2. Сделай 5 медленных круговых движений плечами назад и 5 вперёд, чтобы снять напряжение со спины.",
+                "3. Посмотри в окно на самую дальнюю точку на 10 секунд, а затем на кончик носа — отличная зарядка для глаз!",
+                "4. Аккуратно наклони голову влево и вправо, затем сделай 10 лёгких приседаний или потягиваний."
+            ];
+
+            var SECRET_WORDS = [
+                { word: "КОМПАС", hint: "Прибор, который всегда указывает на север и помогает путешественникам не сбиться с пути." },
+                { word: "ГАЛАКТИКА", hint: "Огромная звёздная система, в которой миллиарды звёзд, включая наше Солнце." },
+                { word: "АЛГОРИТМ", hint: "Чёткая последовательность шагов для решения задачи." },
+                { word: "ФОТОСИНТЕЗ", hint: "Процесс, с помощью которого зелёные растения превращают солнечный свет в энергию." },
+                { word: "ДРУЖБА", hint: "Бескорыстные отношения между людьми, основанные на доверии и поддержке." }
+            ];
+            var currentSecret = SECRET_WORDS[0];
+
+            function renderRecessTab(tabName) {
+                resetInactivityTimers();
+                document.querySelectorAll(".recess-btn[data-game]").forEach(function (b) {
+                    b.classList.toggle("active", b.getAttribute("data-game") === tabName);
+                });
+                recessArea.innerHTML = "";
+                setAvatarPose("", "");
+
+                if (tabName === "soul") {
+                    setAvatarPose("pose-lean-back", "☕ Отдыхаем и болтаем");
+                    var p = document.createElement("div");
+                    p.style.marginBottom = "8px";
+                    p.innerText = "Сейчас время отдохнуть от формул и правил. О чём поболтаем?";
+                    recessArea.appendChild(p);
+
+                    var topics = [
+                        { label: "📖 Добрая история", msg: "Расскажи короткую добрую и вдохновляющую историю для хорошего настроения" },
+                        { label: "💛 Нужна поддержка", msg: "Мне сейчас немного грустно или тревожно, поддержи меня, пожалуйста" },
+                        { label: "💬 Интересный вопрос", msg: "Задай мне какой-нибудь интересный жизненный вопрос, чтобы поболтать" }
+                    ];
+                    var row = document.createElement("div");
+                    row.style.cssText = "display:flex;gap:6px;flex-wrap:wrap;";
+                    topics.forEach(function (t) {
+                        var btn = document.createElement("button");
+                        btn.type = "button";
+                        btn.className = "recess-btn";
+                        btn.innerText = t.label;
+                        btn.addEventListener("click", function () { sendTextMessage(t.msg); });
+                        row.appendChild(btn);
+                    });
+                    recessArea.appendChild(row);
+
+                } else if (tabName === "chess") {
+                    renderChess();
+                    speakText("Достаю шахматы! Белые начинают — делай свой первый ход, а я подумаю над ответом.");
+
+                } else if (tabName === "stretch") {
+                    setAvatarPose("pose-stretch", "🤸 Разминаемся вместе!");
+                    var ex = STRETCH_EXERCISES[Math.floor(Math.random() * STRETCH_EXERCISES.length)];
+                    var box = document.createElement("div");
+                    box.style.marginBottom = "8px";
+                    box.innerText = "🤸 Минутка разминки: " + ex;
+                    recessArea.appendChild(box);
+
+                    var nextBtn = document.createElement("button");
+                    nextBtn.type = "button";
+                    nextBtn.className = "recess-btn";
+                    nextBtn.innerText = "✨ Другое упражнение";
+                    nextBtn.addEventListener("click", function () { renderRecessTab("stretch"); });
+                    recessArea.appendChild(nextBtn);
+
+                    speakText("Встаём из-за стола и разминаемся! Я делаю вместе с тобой: " + ex + " У тебя отлично получается!");
+
+                } else if (tabName === "guess") {
+                    currentSecret = SECRET_WORDS[Math.floor(Math.random() * SECRET_WORDS.length)];
+                    var hintBox = document.createElement("div");
+                    hintBox.style.marginBottom = "8px";
+                    hintBox.innerText = "🧩 Подсказка: " + currentSecret.hint;
+                    recessArea.appendChild(hintBox);
+
+                    var guessRow = document.createElement("div");
+                    guessRow.style.cssText = "display:flex;gap:6px;";
+                    var inp = document.createElement("input");
+                    inp.type = "text";
+                    inp.placeholder = "Введи слово...";
+                    inp.style.cssText = "flex:1;padding:6px 10px;border-radius:8px;border:1px solid #475569;background:#0F172A;color:white;";
+                    var chkBtn = document.createElement("button");
+                    chkBtn.type = "button";
+                    chkBtn.className = "recess-btn";
+                    chkBtn.innerText = "Проверить";
+                    chkBtn.addEventListener("click", function () {
+                        var ans = inp.value.trim().toUpperCase();
+                        if (!ans) return;
+                        if (ans === currentSecret.word) {
+                            setAvatarPose("pose-laugh", "🎉 Угадал!");
+                            var winText = "Браво! Это действительно слово «" + currentSecret.word + "»! Отличная смекалка!";
+                            appendBoard(heroes[currentHero].name.split(" — ")[0], winText);
+                            speakText(winText);
+                            renderRecessTab("guess");
+                        } else {
+                            var tryText = "Пока не «" + ans + "», но ход мыслей хороший! Попробуй ещё раз.";
+                            appendBoard(heroes[currentHero].name.split(" — ")[0], tryText);
+                            speakText(tryText);
+                        }
+                    });
+                    guessRow.appendChild(inp);
+                    guessRow.appendChild(chkBtn);
+                    recessArea.appendChild(guessRow);
+                }
+            }
+
+            modeSelect.addEventListener("change", function () {
+                resetInactivityTimers();
+                var isRecess = modeSelect.value === "recess";
+                recessPanel.classList.toggle("active", isRecess);
+                if (isRecess) {
+                    renderRecessTab("soul");
+                    var msg = "Ура, переменка! Давай отдохнём от уроков: можем поболтать по душам, сыграть в шахматы, сделать разминку или разгадать слово.";
+                    appendBoard(heroes[currentHero].name.split(" — ")[0], msg);
+                    speakText(msg);
+                } else if (modeSelect.value === "english") {
+                    setAvatarPose("", "");
+                    var engMsg = "Great! Switching to English Speaking mode! Let's practice English together — how are you today?";
+                    appendBoard(heroes[currentHero].name.split(" — ")[0], engMsg);
+                    speakText(engMsg);
+                } else {
+                    setAvatarPose("", "");
+                }
+            });
+
+            document.querySelectorAll(".recess-btn[data-game]").forEach(function (btn) {
+                btn.addEventListener("click", function () {
+                    renderRecessTab(btn.getAttribute("data-game"));
+                });
+            });
+
+            function buildFullSystemPrompt() {
+                var h = heroes[currentHero];
+                var cond = getDailyHeroCondition(currentHero);
+                var mode = modeSelect.value;
+                var sName = localStorage.getItem(NAME_STORAGE_KEY);
+                var nameNote = sName ? (" Ученика зовут " + sName + ".") : "";
+                var subjNote = " Выбранный предмет или тема: " + currentSubject + ".";
+                var modeInstruction = "";
+
+                if (mode === "english") {
+                    modeInstruction = " Сейчас режим «English Speaking»: общайся с учеником преимущественно на понятном, живом английском языке по его уровню, мягко поправляй ошибки и при необходимости переводи трудные слова на русский.";
+                } else if (mode === "homework") {
+                    modeInstruction = " Сейчас режим «Помощь с домашкой»: не давай готовый ответ сразу, а задавай наводящие вопросы, хвали за каждый правильный шаг и помогай ученику самому прийти к решению.";
+                } else if (mode === "ege") {
+                    modeInstruction = " Сейчас режим «Подготовка к ОГЭ/ЕГЭ»: разбирай типовые экзаменационные задания чётко, по критериям, тренируй внимательность к ловушкам.";
+                } else if (mode === "recess") {
+                    modeInstruction = " Сейчас режим «Переменка»: отложи учебники, общайся как добрый старший друг, поддерживай, рассказывай вдохновляющие истории или обсуждай интересные темы.";
+                } else {
+                    modeInstruction = " Сейчас режим «Школьная программа и жизненные навыки»: объясняй материал просто, наглядно, на жизненных примерах и проверяй, всё ли понятно.";
+                }
+                return h.persona + nameNote + subjNote + cond.promptAdd + modeInstruction + " Отвечай кратко и живо (2–4 предложения), чтобы речь звучала естественно при озвучивании.";
+            }
+
 
             async function speakText(text, onFinished) {
                 stopCurrentAudio();
@@ -886,7 +1633,7 @@
                     return;
                 }
 
-                setAvatarState("speaking", h.name.split(" — ").at(0) + " говорит...");
+                setAvatarState("speaking", h.name.split(" — ")[0] + " говорит...");
 
                 function fallbackBrowserSpeech() {
                     if (mySession !== speakSessionId) return;
@@ -896,9 +1643,9 @@
                         return;
                     }
                     var utter = new SpeechSynthesisUtterance(cleanText);
-                    utter.lang = "ru-RU";
+                    utter.lang = (modeSelect.value === "english") ? "en-US" : "ru-RU";
                     utter.rate = 1.0;
-                    utter.pitch = (currentHero === "zet") ? 0.85 : (currentHero === "kai" ? 0.95 : 1.08);
+                    utter.pitch = (currentHero === "zet" || currentHero === "leo") ? 0.85 : (currentHero === "kai" ? 0.95 : 1.08);
                     if (videoEl && videoEl.style.display !== "none" && videoEl.readyState >= 2) {
                         videoEl.play().catch(function () {});
                     }
@@ -946,6 +1693,7 @@
                     audio.onended = function () {
                         if (mySession === speakSessionId) {
                             setAvatarState("idle", h.ready);
+                            resetInactivityTimers();
                             if (onFinished) onFinished();
                         }
                     };
@@ -962,6 +1710,7 @@
             async function sendTextMessage(userText) {
                 var trimmed = (userText || "").trim();
                 if (!trimmed) return;
+                resetInactivityTimers();
                 stopCurrentAudio();
 
                 appendBoard("Ты", trimmed);
@@ -970,7 +1719,7 @@
 
                 var h = heroes[currentHero];
                 var cond = getDailyHeroCondition(currentHero);
-                setAvatarState("thinking", h.name.split(" — ").at(0) + " размышляет...");
+                setAvatarState("thinking", h.name.split(" — ")[0] + " размышляет...");
 
                 try {
                     var resp = await fetch(WORKER_URL, {
@@ -990,21 +1739,26 @@
                         reply = cond.sneezePrefix + reply;
                     }
 
+                    if (reply.indexOf("Ха-ха") !== -1 || reply.indexOf("😄") !== -1 || reply.indexOf("😂") !== -1) {
+                        setAvatarPose("pose-laugh", "😄 Смеётся");
+                    }
+
                     chatHistory.push({ role: "assistant", content: reply });
-                    appendBoard(h.name.split(" — ").at(0), reply);
+                    appendBoard(h.name.split(" — ")[0], reply);
                     speakText(reply);
                 } catch (e) {
                     var errReply = "Кажется, связь на миг прервалась. Проверь интернет или нажми кнопку ещё раз — я здесь!";
-                    appendBoard(h.name.split(" — ").at(0), errReply);
+                    appendBoard(h.name.split(" — ")[0], errReply);
                     setAvatarState("idle", h.ready);
                 }
             }
 
             async function toggleRecording() {
+                resetInactivityTimers();
                 if (isRecording) {
                     isRecording = false;
                     micBtn.classList.remove("recording");
-                    micBtn.innerText = "🎤 Нажми и говори (или Пробел)";
+                    micBtn.innerText = "🎤 Спросить голосом";
                     if (levelInterval) { clearInterval(levelInterval); levelInterval = null; }
                     if (mediaRecorder && mediaRecorder.state !== "inactive") {
                         mediaRecorder.stop();
@@ -1015,7 +1769,7 @@
                 stopCurrentAudio();
                 try {
                     var stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-                    audioChunks = new Array();
+                    audioChunks = [];
                     maxAudioLevel = 0;
                     recordStartTime = Date.now();
 
@@ -1031,7 +1785,7 @@
                     levelInterval = setInterval(function () {
                         analyser.getByteFrequencyData(dataArray);
                         var sum = 0;
-                        for (var i = 0; i < dataArray.length; i++) sum += dataArray.at(i);
+                        for (var i = 0; i < dataArray.length; i++) sum += dataArray[i];
                         var avg = sum / dataArray.length;
                         if (avg > maxAudioLevel) maxAudioLevel = avg;
                     }, 60);
@@ -1046,17 +1800,17 @@
                         var h = heroes[currentHero];
 
                         if (duration < 650 || maxAudioLevel < 4) {
-                            var phrase = h.silencePhrases.at(Math.floor(Math.random() * h.silencePhrases.length));
-                            appendBoard(h.name.split(" — ").at(0), phrase);
+                            var phrase = h.silencePhrases[Math.floor(Math.random() * h.silencePhrases.length)];
+                            appendBoard(h.name.split(" — ")[0], phrase);
                             speakText(phrase);
                             return;
                         }
 
                         var audioBlob = new Blob(audioChunks, { type: mediaRecorder.mimeType || "audio/webm" });
                         var reader = new FileReader();
-                                                reader.onloadend = async function () {
-                            var base64Audio = String(reader.result || "").split(",").at(1) || "";
-                            setAvatarState("thinking", h.name.split(" — ").at(0) + " распознаёт речь...");
+                        reader.onloadend = async function () {
+                            var base64Audio = String(reader.result || "").split(",")[1] || "";
+                            setAvatarState("thinking", h.name.split(" — ")[0] + " распознаёт речь...");
                             try {
                                 var resp = await fetch(WORKER_URL, {
                                     method: "POST",
@@ -1076,11 +1830,11 @@
                                 appendBoard("Ты", recognized);
                                 chatHistory.push({ role: "user", content: recognized });
                                 chatHistory.push({ role: "assistant", content: reply });
-                                appendBoard(h.name.split(" — ").at(0), reply);
+                                appendBoard(h.name.split(" — ")[0], reply);
                                 speakText(reply);
                             } catch (err) {
                                 var failMsg = "Не удалось передать голосовое сообщение — попробуй ещё раз или напиши текстом!";
-                                appendBoard(h.name.split(" — ").at(0), failMsg);
+                                appendBoard(h.name.split(" — ")[0], failMsg);
                                 setAvatarState("idle", h.ready);
                             }
                         };
@@ -1091,7 +1845,7 @@
                     mediaRecorder.start();
                     micBtn.classList.add("recording");
                     micBtn.innerText = "⏹ Остановить запись";
-                    setAvatarState("listening", heroes[currentHero].name.split(" — ").at(0) + " внимательно слушает...");
+                    setAvatarState("listening", heroes[currentHero].name.split(" — ")[0] + " внимательно слушает...");
                 } catch (micErr) {
                     alert("Не удалось получить доступ к микрофону. Проверь разрешения браузера или напиши вопрос текстом!");
                 }
@@ -1099,7 +1853,15 @@
 
             micBtn.addEventListener("click", toggleRecording);
 
-                        var sendBtnEl = document.getElementById("sendBtn") || (textInput && textInput.parentElement ? textInput.parentElement.querySelector("button") : null);
+            var stopBtnEl = document.getElementById("stopBtn");
+            if (stopBtnEl) {
+                stopBtnEl.addEventListener("click", function () {
+                    stopCurrentAudio();
+                    setAvatarState("idle", heroes[currentHero].ready);
+                });
+            }
+
+            var sendBtnEl = document.getElementById("sendTextBtn");
             if (sendBtnEl) {
                 sendBtnEl.addEventListener("click", function () {
                     var val = textInput ? textInput.value : "";
@@ -1132,23 +1894,18 @@
 
             document.querySelectorAll(".vibe-btn").forEach(function (btn) {
                 btn.addEventListener("click", function () {
+                    resetInactivityTimers();
                     var vibeKey = btn.getAttribute("data-vibe");
                     var h = heroes[currentHero];
+                    if (vibeKey === "laugh") setAvatarPose("pose-laugh", "😄 Смеётся");
+                    else if (vibeKey === "chill") setAvatarPose("pose-lean-back", "🪑 Откинулся на спинку");
+                    else setAvatarPose("", "");
+
                     var line = h.vibes[vibeKey] || h.greeting;
-                    appendBoard(h.name.split(" — ").at(0), line);
+                    appendBoard(h.name.split(" — ")[0], line);
                     speakText(line);
                 });
             });
-
-            var clearBtnEl = document.getElementById("clearBtn");
-            if (clearBtnEl) {
-                clearBtnEl.addEventListener("click", function () {
-                    stopCurrentAudio();
-                    chatHistory = new Array();
-                    boardContent.innerHTML = formatBoardText(heroes[currentHero].greeting);
-                    setAvatarState("idle", heroes[currentHero].ready);
-                });
-            }
 
             function unlockFirstAudio() {
                 if (initialGreetingSpoken) return;
@@ -1158,11 +1915,12 @@
                 var h = heroes[currentHero];
                 if (checkBirthdayToday()) {
                     boardContent.innerHTML = "";
-                    appendBoard("🎂 Поздравление от " + h.name.split(" — ").at(0), h.birthdayWish);
+                    appendBoard("🎂 Поздравление от " + h.name.split(" — ")[0], h.birthdayWish);
                     speakText(h.birthdayWish);
                 } else {
                     speakText(h.greeting);
                 }
+                resetInactivityTimers();
             }
 
             document.addEventListener("pointerdown", unlockFirstAudio);
