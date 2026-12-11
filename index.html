@@ -914,6 +914,15 @@
                     talkToggleBtn.innerText = "🎙️ Начать разговор";
                 }
             }
+            function renderReplyOnBoard(rawReply, resetFirst) {
+                if (resetFirst) clearBoardVisuals();
+                var magnetRegex = /\[МАГНИТ:\s*([^|\]]+)\|\s*([^\]]+)\]/g, m;
+                while ((m = magnetRegex.exec(rawReply)) !== null) { spawnMagnetCard(m[1].trim(), m[2].trim()); }
+                var visibleText = rawReply.replace(magnetRegex, "").trim();
+                boardContent.innerText = visibleText;
+                boardContent.scrollTop = 0;
+                return visibleText;
+            }
 
                         function setAvatarState(state, text) {
                 avatarContainer.classList.remove("state-speaking", "state-listening", "state-thinking");
