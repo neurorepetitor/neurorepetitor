@@ -915,17 +915,38 @@
                 }
             }
 
-            function setAvatarState(state, text) {
+                        function setAvatarState(state, text) {
                 avatarContainer.classList.remove("state-speaking", "state-listening", "state-thinking");
                 avatarStage.classList.remove("anim-speak", "anim-rocking");
                 if (state) avatarContainer.classList.add("state-" + state);
                 statusBadge.innerText = text;
+                if (lipAnimFrame) { cancelAnimationFrame(lipAnimFrame); lipAnimFrame = null; }
+                if (lipOverlay) lipOverlay.style.opacity = "0";
+
                 if (state === "speaking") {
                     avatarStage.classList.add("anim-speak");
-                    if (heroVideo.style.display !== "none") heroVideo.play().catch(function () {});
+                    if (heroVideo.style.display !== "none") {
+                        heroVideo.play().catch(function () {});
+                    } else if (lipOverlay) {
+                        lipOverlay.className = "soft-smile-mouth";
+                        lipOverlay.style.display = "block";
+                        var t = 0;
+                        function smilePulse() {
+                            t += 0.22;
+                            var open = Math.abs(Math.sin(t));
+                            lipOverlay.style.opacity = "0.85";
+                            lipOverlay.style.width = (22 + open * 5) + "px";
+                            lipOverlay.style.height = (4 + open * 6) + "px";
+                            lipAnimFrame = requestAnimationFrame(smilePulse);
+                        }
+                        smilePulse();
+                    }
                 } else {
                     if (heroVideo.style.display !== "none") heroVideo.pause();
                     if (!state) resetIdleRockTimer();
+                }
+            }
+
                 }
             }
 
