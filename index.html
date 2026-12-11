@@ -1118,6 +1118,37 @@
                 var m = String(Math.floor(secLeft / 60)).padStart(2, "0"), s = String(secLeft % 60).padStart(2, "0");
                 document.getElementById("timerDisplay").innerText = "Энергия: " + m + ":" + s;
             }, 1000);
+            function loadHeroMedia(heroKey) {
+                var h = heroes[heroKey], cond = getDailyHeroCondition(heroKey);
+                document.getElementById("heroTitle").innerText = h.name;
+                document.getElementById("heroSub").innerText = h.sub;
+                document.getElementById("dailyNote").innerText = cond.badgeText;
+                document.getElementById("outfitTint").style.background = cond.outfitColor;
+                document.getElementById("weatherOverlay").className = "weather-overlay " + cond.weatherClass;
+                heroVideo.style.display = "none"; heroImg.style.display = "none"; heroCanvas.style.display = "none";
+                var capName = heroKey[0].toUpperCase() + heroKey.slice(1);
+                var imgList = [heroKey + ".png", heroKey + ".jpg", heroKey + ".jpeg", heroKey + ".webp", capName + ".png", capName + ".jpg"];
+                function tryImg(idx) {
+                    if (idx >= imgList.length) {
+                        heroCanvas.style.display = "block";
+                        var cx = heroCanvas.getContext("2d");
+                        var grad = cx.createLinearGradient(0, 0, 224, 224);
+                        grad.addColorStop(0, "#1E293B"); grad.addColorStop(1, "#0284C7");
+                        cx.fillStyle = grad; cx.fillRect(0, 0, 224, 224);
+                        cx.fillStyle = "#F8FAFC"; cx.font = "bold 76px sans-serif"; cx.textAlign = "center";
+                        cx.fillText(h.name[0], 112, 138);
+                        return;
+                    }
+                    heroImg.onload = function () { heroImg.style.display = "block"; };
+                    heroImg.onerror = function () { tryImg(idx + 1); };
+                    heroImg.src = imgList[idx];
+                }
+                if (h.video) {
+                    heroVideo.onloadeddata = function () { heroVideo.style.display = "block"; };
+                    heroVideo.onerror = function () { tryImg(0); };
+                    heroVideo.src = h.video;
+                } else { tryImg(0); }
+            }
 
             loadHeroMedia("astra");
             checkBirthday();
