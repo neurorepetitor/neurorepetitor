@@ -758,8 +758,6 @@
                     if (heroVideo.style.display !== "none") heroVideo.pause();
                 }
             }
-
-            
             function loadHeroMedia(heroKey) {
                 var h = heroes[heroKey], cond = getDailyHeroCondition(heroKey);
                 document.getElementById("heroTitle").innerText = h.name;
@@ -848,42 +846,6 @@
                 } else { setAvatarState(null, h.ready); }
             }
 
-                function animateMouth() {
-                    pulseT += 0.25;
-                    lipOverlay.style.opacity = "0.85";
-                    lipOverlay.style.height = (5 + Math.abs(Math.sin(pulseT)) * 12) + "px";
-                    lipAnimFrame = requestAnimationFrame(animateMouth);
-                }
-                animateMouth();
-                try {
-                    var res = await fetch(TTS_URL, {
-                        method: "POST",
-                        headers: { "Content-Type": "application/json" },
-                        body: JSON.stringify({ text: clean, voice: h.geminiVoice })
-                    });
-                    if (res.ok) {
-                        var audioBlob = await res.blob();
-                        var blobUrl = URL.createObjectURL(audioBlob);
-                        currentAudio = new Audio(blobUrl);
-                        currentAudio.onended = function () {
-                            URL.revokeObjectURL(blobUrl);
-                            setAvatarState(null, h.ready);
-                        };
-                        await currentAudio.play();
-                        return;
-                    }
-                } catch (e) {}
-                if (window.speechSynthesis) {
-                    var utt = new SpeechSynthesisUtterance(clean);
-                    var voices = window.speechSynthesis.getVoices();
-                    var ruVoice = voices.find(function (v) { return v.lang && v.lang.indexOf("ru") !== -1; });
-                    if (ruVoice) utt.voice = ruVoice;
-                    utt.lang = "ru-RU";
-                    utt.onend = function () { setAvatarState(null, h.ready); };
-                    utt.onerror = function () { setAvatarState(null, h.ready); };
-                    window.speechSynthesis.speak(utt);
-                } else { setAvatarState(null, h.ready); }
-            }
             function renderReplyOnBoard(rawReply, resetFirst) {
                 if (resetFirst) clearBoardVisuals();
                 var magnetRegex = /\[МАГНИТ:\s*([^|\]]+)\|\s*([^\]]+)\]/g, m;
