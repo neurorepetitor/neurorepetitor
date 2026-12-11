@@ -1099,20 +1099,25 @@
 
             micBtn.addEventListener("click", toggleRecording);
 
-            document.getElementById("sendBtn").addEventListener("click", function () {
-                var val = textInput.value;
-                textInput.value = "";
-                sendTextMessage(val);
-            });
-
-            textInput.addEventListener("keydown", function (e) {
-                if (e.key === "Enter") {
-                    e.preventDefault();
-                    var val = textInput.value;
-                    textInput.value = "";
+                        var sendBtnEl = document.getElementById("sendBtn") || (textInput && textInput.parentElement ? textInput.parentElement.querySelector("button") : null);
+            if (sendBtnEl) {
+                sendBtnEl.addEventListener("click", function () {
+                    var val = textInput ? textInput.value : "";
+                    if (textInput) textInput.value = "";
                     sendTextMessage(val);
-                }
-            });
+                });
+            }
+
+            if (textInput) {
+                textInput.addEventListener("keydown", function (e) {
+                    if (e.key === "Enter") {
+                        e.preventDefault();
+                        var val = textInput.value;
+                        textInput.value = "";
+                        sendTextMessage(val);
+                    }
+                });
+            }
 
             document.addEventListener("keydown", function (e) {
                 if (e.code === "Space" && document.activeElement !== textInput && document.activeElement.tagName !== "INPUT") {
@@ -1135,12 +1140,15 @@
                 });
             });
 
-            document.getElementById("clearBtn").addEventListener("click", function () {
-                stopCurrentAudio();
-                chatHistory = new Array();
-                boardContent.innerHTML = formatBoardText(heroes[currentHero].greeting);
-                setAvatarState("idle", heroes[currentHero].ready);
-            });
+            var clearBtnEl = document.getElementById("clearBtn");
+            if (clearBtnEl) {
+                clearBtnEl.addEventListener("click", function () {
+                    stopCurrentAudio();
+                    chatHistory = new Array();
+                    boardContent.innerHTML = formatBoardText(heroes[currentHero].greeting);
+                    setAvatarState("idle", heroes[currentHero].ready);
+                });
+            }
 
             function unlockFirstAudio() {
                 if (initialGreetingSpoken) return;
@@ -1166,5 +1174,3 @@
     </script>
 </body>
 </html>
-
-
