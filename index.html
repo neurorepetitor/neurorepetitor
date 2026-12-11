@@ -1149,6 +1149,49 @@
                     heroVideo.src = h.video;
                 } else { tryImg(0); }
             }
+            function stopAudio() {
+                if (currentAudio) { currentAudio.pause(); currentAudio = null; }
+                if (window.speechSynthesis) window.speechSynthesis.cancel();
+                setAvatarState(null, heroes[currentHero].ready);
+            }
+
+            function onTeacherFinishSpeaking() {
+                setAvatarState(null, heroes[currentHero].ready);
+                if (isConversationActive) {
+                    setTimeout(function () { if (isConversationActive) startListeningCycle(); }, 350);
+                }
+            }
+
+            async function speakText(text) {
+                stopAudio();
+                var clean = text.replace(/\[МАГНИТ:[^\]]+\]/g, "").replace(/[*#_`]/g, "")
+                    .replace(/[\p{Emoji_Presentation}\p{Extended_Pictographic}]/gu, "").trim();
+                if (!clean) { onTeacherFinishSpeaking(); return; }
+                var h = heroes[currentHero];
+                setAvatarState("speaking", "Говорит: " + h.name.split(" ")[0]);
+                try {
+                    var res = await fetch(TTS_URL, {
+                        method: "POST", headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({ text: clean, voice: h.geminiVoice })
+                    });
+                    if (res.ok) {
+                        var audioBlob = await res.blob(), blobUrl = URL.createObjectURL(audioBlob);
+                        currentAudio = new Audio(blobUrl);
+                        currentAudio.onended = function () { URL.revokeObjectURL(blobUrl); onTeacherFinishSpeaking(); };
+                        await currentAudio.play();
+                        return;
+                    }
+                } catch (e) {}
+                if (window.speechSynthesis) {
+                    var utt = new SpeechSynthesisUtterance(clean);
+                    var voices = window.speechSynthesis.getVoices();
+                    var ruVoice = voices.find(function (v) { return v.lang && v.lang.indexOf("ru") !== -1; });
+                    if (ruVoice) utt.voice = ruVoice;
+                    utt.lang = "ru-RU";
+                    utt.onend = onTeacherFinishSpeaking; utt.onerror = onTeacherFinishSpeaking;
+                    window.speechSynthesis.speak(utt);
+                } else { onTeacherFinishSpeaking(); }
+            }
 
             loadHeroMedia("astra");
             checkBirthday();
