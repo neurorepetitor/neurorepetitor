@@ -686,12 +686,14 @@ button:hover{opacity:.92}
             }
             window.addEventListener("resize", resizeDrawCanvas);
 
-            function clearBoardVisuals() {
+                       function clearBoardVisuals() {
                 dCtx.clearRect(0, 0, drawCanvas.width, drawCanvas.height);
                 magnetLayer.innerHTML = "";
                 boardContent.innerText = "";
+                boardStage.querySelectorAll(".handwritten-note").forEach(function (n) { n.remove(); });
             }
             document.getElementById("clearBoardBtn").onclick = clearBoardVisuals;
+
 
                       document.getElementById("boardThemeBtn").onclick = function () {
                 isWhiteBoard = !isWhiteBoard;
