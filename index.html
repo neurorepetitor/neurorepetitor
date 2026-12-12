@@ -693,7 +693,7 @@ button:hover{opacity:.92}
             }
             document.getElementById("clearBoardBtn").onclick = clearBoardVisuals;
 
-            document.getElementById("boardThemeBtn").onclick = function () {
+                      document.getElementById("boardThemeBtn").onclick = function () {
                 isWhiteBoard = !isWhiteBoard;
                 boardStage.classList.toggle("white-school", isWhiteBoard);
                 this.innerText = isWhiteBoard ? I18N[currentLang].neonBoard : I18N[currentLang].whiteBoard;
@@ -708,11 +708,14 @@ button:hover{opacity:.92}
 
             function setActiveTool(toolName, btnId) {
                 drawTool = toolName;
-                ["toolPenBtn", "toolMarkerBtn", "toolLineBtn", "toolEraserBtn"].forEach(function (id) {
-                    document.getElementById(id).classList.toggle("active", id === btnId);
+                ["toolPenBtn", "toolTextBtn", "toolMarkerBtn", "toolLineBtn", "toolEraserBtn"].forEach(function (id) {
+                    var el = document.getElementById(id);
+                    if (el) el.classList.toggle("active", id === btnId);
                 });
+                drawCanvas.style.cursor = toolName === "text" ? "text" : "crosshair";
             }
             document.getElementById("toolPenBtn").onclick = function () { setActiveTool("pen", "toolPenBtn"); };
+            document.getElementById("toolTextBtn").onclick = function () { setActiveTool("text", "toolTextBtn"); };
             document.getElementById("toolMarkerBtn").onclick = function () { setActiveTool("marker", "toolMarkerBtn"); };
             document.getElementById("toolLineBtn").onclick = function () { setActiveTool("line", "toolLineBtn"); };
             document.getElementById("toolEraserBtn").onclick = function () { setActiveTool("eraser", "toolEraserBtn"); };
@@ -730,22 +733,77 @@ button:hover{opacity:.92}
                 dCtx.lineCap = "round"; dCtx.lineJoin = "round";
                 if (drawTool === "eraser") {
                     dCtx.globalCompositeOperation = "destination-out";
-                    dCtx.lineWidth = 22; dCtx.shadowBlur = 0; dCtx.globalAlpha = 1;
+                    dCtx.lineWidth = 24; dCtx.shadowBlur = 0; dCtx.globalAlpha = 1;
                     return;
                 }
                 dCtx.globalCompositeOperation = "source-over";
                 dCtx.strokeStyle = drawColor;
-                dCtx.shadowColor = isWhiteBoard ? "transparent" : drawColor;
-                dCtx.shadowBlur = isWhiteBoard ? 0 : (drawTool === "marker" ? 4 : 2);
-                dCtx.lineWidth = drawTool === "marker" ? 4.5 : 2.6;
-                dCtx.globalAlpha = drawTool === "marker" ? 0.55 : 1;
+                dCtx.shadowColor = "transparent";
+                dCtx.shadowBlur = 0;
+                dCtx.lineWidth = drawTool === "marker" ? 6 : 3.2;
+                dCtx.globalAlpha = drawTool === "marker" ? 0.5 : 1;
+            }
+
+            function spawnHandwrittenText(x, y, initialText) {
+                var inp = document.createElement("textarea");
+                inp.className = "handwritten-input";
+                inp.style.left = Math.min(x, Math.max(20, boardStage.clientWidth - 200)) + "px";
+                inp.style.top = Math.min(y, Math.max(20, boardStage.clientHeight - 60)) + "px";
+                inp.style.color = drawColor;
+                inp.rows = 1;
+                inp.value = initialText || "";
+                boardStage.appendChild(inp);
+                setTimeout(function () { inp.focus(); }, 10);
+
+                function commitText() {
+                    var val = inp.value.trim();
+                    var leftPos = inp.style.left, topPos = inp.style.top;
+                    inp.remove();
+                    if (!val) return;
+                    var note = document.createElement("div");
+                    note.className = "handwritten-note";
+                    note.style.left = leftPos;
+                    note.style.top = topPos;
+                    note.style.color = drawColor;
+                    note.innerText = val;
+
+                    var drag = false, ox = 0, oy = 0;
+                    note.addEventListener("pointerdown", function (e) {
+                        if (drawTool === "eraser") { note.remove(); return; }
+                        drag = true; ox = e.clientX - note.offsetLeft; oy = e.clientY - note.offsetTop;
+                        e.stopPropagation();
+                    });
+                    window.addEventListener("pointermove", function (e) {
+                        if (drag) { note.style.left = (e.clientX - ox) + "px"; note.style.top = (e.clientY - oy) + "px"; }
+                    });
+                    window.addEventListener("pointerup", function () { drag = false; });
+                    note.addEventListener("dblclick", function () {
+                        var cur = note.innerText, nx = note.offsetLeft, ny = note.offsetTop;
+                        note.remove();
+                        spawnHandwrittenText(nx, ny, cur);
+                    });
+                    boardStage.appendChild(note);
+                }
+
+                inp.addEventListener("blur", commitText);
+                inp.addEventListener("keydown", function (e) {
+                    if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); inp.blur(); }
+                });
             }
 
             function getCanvasPos(e) {
                 var rect = drawCanvas.getBoundingClientRect(), t = e.touches ? e.touches[0] : e;
-                return { x: t.clientX - rect.left, y: t.clientY - rect.top };
+                return {
+                    x: (t.clientX - rect.left) * (drawCanvas.width / rect.width),
+                    y: (t.clientY - rect.top) * (drawCanvas.height / rect.height)
+                };
             }
             drawCanvas.addEventListener("pointerdown", function (e) {
+                var rect = drawCanvas.getBoundingClientRect(), t = e.touches ? e.touches[0] : e;
+                if (drawTool === "text") {
+                    spawnHandwrittenText(t.clientX - rect.left, t.clientY - rect.top);
+                    return;
+                }
                 isDrawing = true; var p = getCanvasPos(e); applyStrokeStyle();
                 if (drawTool === "line") { lineStart = p; lineSnapshot = dCtx.getImageData(0, 0, drawCanvas.width, drawCanvas.height); }
                 else { dCtx.beginPath(); dCtx.moveTo(p.x, p.y); }
@@ -759,10 +817,10 @@ button:hover{opacity:.92}
             });
             window.addEventListener("pointerup", function () {
                 isDrawing = false; lineStart = null; lineSnapshot = null;
-                dCtx.globalCompositeOperation = "source-over"; dCtx.shadowBlur = 0;
+                dCtx.globalCompositeOperation = "source-over";
             });
 
-            /* Контрастный снимок доски: тёмные линии на белом фоне, чтобы учитель чётко видел даже светлый неон */
+            /* Чёткий высококонтрастный снимок доски без клякс для точного чтения учителем */
             function getHighContrastBoardSnapshot() {
                 var w = drawCanvas.width || 780, h = drawCanvas.height || 540;
                 var raw = dCtx.getImageData(0, 0, w, h), data = raw.data;
@@ -771,9 +829,8 @@ button:hover{opacity:.92}
                 var iCtx = inkCanvas.getContext("2d");
                 var outImg = iCtx.createImageData(w, h);
                 for (var i = 0; i < data.length; i += 4) {
-                    var a = data[i + 3];
-                    if (a > 20) {
-                        outImg.data[i] = 15; outImg.data[i + 1] = 23; outImg.data[i + 2] = 42; outImg.data[i + 3] = Math.min(255, a * 2);
+                    if (data[i + 3] > 90) {
+                        outImg.data[i] = 0; outImg.data[i + 1] = 0; outImg.data[i + 2] = 0; outImg.data[i + 3] = 255;
                     }
                 }
                 iCtx.putImageData(outImg, 0, 0);
@@ -783,16 +840,27 @@ button:hover{opacity:.92}
                 var tCtx = tmp.getContext("2d");
                 tCtx.fillStyle = "#FFFFFF";
                 tCtx.fillRect(0, 0, w, h);
+
                 if (boardContent.innerText.trim()) {
                     tCtx.fillStyle = "#1E3A8A";
-                    tCtx.font = "bold 18px Segoe UI, sans-serif";
+                    tCtx.font = "bold 20px 'Segoe UI', sans-serif";
                     boardContent.innerText.split("\n").forEach(function (line, idx) {
-                        tCtx.fillText(line, 20, 35 + idx * 24);
+                        tCtx.fillText(line, 20, 38 + idx * 26);
                     });
                 }
+
+                boardStage.querySelectorAll(".handwritten-note").forEach(function (note) {
+                    tCtx.fillStyle = "#000000";
+                    tCtx.font = "bold 32px 'Caveat', cursive, sans-serif";
+                    note.innerText.split("\n").forEach(function (ln, idx) {
+                        tCtx.fillText(ln, note.offsetLeft + 6, note.offsetTop + 28 + idx * 32);
+                    });
+                });
+
                 tCtx.drawImage(inkCanvas, 0, 0);
                 return tmp.toDataURL("image/png");
             }
+
             function teacherDrawShape(shapeName) {
                 var w = drawCanvas.width, h = drawCanvas.height, cx = w * 0.65, cy = h * 0.52;
                 dCtx.save();
