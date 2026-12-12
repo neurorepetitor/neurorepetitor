@@ -1674,6 +1674,12 @@
                     }
                 }
             };
+                ["wBdayInput", "pBdayInput"].forEach(function (id) {
+                document.getElementById(id).addEventListener("input", function () {
+                    var d = this.value.replace(/\D/g, "").slice(0, 4);
+                    this.value = d.length > 2 ? d.slice(0, 2) + "." + d.slice(2) : d;
+                });
+            });
 
             applyLanguage("ru");
             syncProfileFields();
