@@ -7,11 +7,6 @@
 <link rel="preconnect" href="https://googleapis.com">
 <link rel="preconnect" href="https://gstatic.com" crossorigin>
 <link href="https://googleapis.com" rel="stylesheet">
-.handwritten-note{position:absolute;z-index:3;font-family:'Caveat',cursive;font-size:32px;font-weight:700;line-height:1.2;transform:rotate(-1deg);cursor:move;user-select:none;white-space:pre-wrap;padding:2px 6px;border-radius:6px}
-.handwritten-note:hover{outline:1.5px dashed rgba(56,189,248,.6)}
-.handwritten-input{position:absolute;z-index:15;font-family:'Caveat',cursive;font-size:32px;font-weight:700;background:rgba(15,23,42,.92);border:1.5px dashed #38BDF8;border-radius:8px;padding:4px 8px;min-width:180px;outline:none;resize:both}
-.board-stage.white-school .handwritten-input{background:rgba(255,255,255,.96);border-color:#1E3A8A}
-.notebook-handwritten{font-family:'Caveat',cursive;font-size:28px;font-weight:700;color:#1E3A8A;line-height:1.3;white-space:pre-wrap;margin-top:8px}
 <style>
 :root{--primary:#6366F1;--accent:#06B6D4;--bg:#080D19;--card:#121A2C;--border:#24324D;--text:#F8FAFC}
 *{box-sizing:border-box}
@@ -20,42 +15,18 @@ body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(
 .modal-overlay{position:fixed;inset:0;z-index:100;background:radial-gradient(circle at 50% 40%,rgba(22,32,56,.92),rgba(8,13,25,.98));backdrop-filter:blur(14px);display:flex;align-items:center;justify-content:center;padding:20px}
 .modal-overlay.hidden{display:none}
 .center-card{max-width:560px;width:100%;background:linear-gradient(160deg,#162038,#0D1424);border:1px solid rgba(56,189,248,.38);border-radius:26px;padding:26px;text-align:center;box-shadow:0 25px 70px rgba(0,0,0,.7),0 0 40px rgba(99,102,241,.22)}
-.sparkle-card {
-    position: relative;
-    overflow: hidden;
-    border: 1.5px solid rgba(56, 189, 248, 0.55);
-    animation: cardAura 4s ease-in-out infinite alternate;
-}
-.sparkle-card::before {
-    content: "";
-    position: absolute;
-    top: -50%; left: -50%;
-    width: 200%; height: 200%;
-    background: conic-gradient(from 0deg, transparent 0%, rgba(56, 189, 248, 0.14) 25%, rgba(244, 114, 182, 0.18) 50%, transparent 75%);
-    animation: rotateShine 9s linear infinite;
-    pointer-events: none;
-}
-.sparkle-card > * { position: relative; z-index: 2; }
-.sparkle-stars {
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    z-index: 1;
-    background-image:
-        radial-gradient(2px 2px at 15% 22%, #FFF, transparent),
-        radial-gradient(2.5px 2.5px at 82% 18%, #38BDF8, transparent),
-        radial-gradient(2px 2px at 74% 78%, #F472B6, transparent),
-        radial-gradient(2.5px 2.5px at 24% 82%, #C084FC, transparent),
-        radial-gradient(1.5px 1.5px at 50% 12%, #FFF, transparent);
-    animation: twinkleStars 2.6s ease-in-out infinite alternate;
-}
-@keyframes cardAura {
-    0% { box-shadow: 0 25px 70px rgba(0,0,0,0.75), 0 0 30px rgba(56, 189, 248, 0.28); border-color: rgba(56, 189, 248, 0.55); }
-    100% { box-shadow: 0 25px 70px rgba(0,0,0,0.75), 0 0 48px rgba(236, 72, 153, 0.42); border-color: rgba(244, 114, 182, 0.75); }
-}
-@keyframes rotateShine { 100% { transform: rotate(360deg); } }
-@keyframes twinkleStars { 0% { opacity: 0.35; } 100% { opacity: 0.95; } }
-
+.sparkle-card{position:relative;overflow:hidden;border:1.5px solid rgba(56,189,248,.55);animation:cardAura 4s ease-in-out infinite alternate}
+.sparkle-card::before{content:"";position:absolute;top:-50%;left:-50%;width:200%;height:200%;background:conic-gradient(from 0deg,transparent 0%,rgba(56,189,248,.14) 25%,rgba(244,114,182,.18) 50%,transparent 75%);animation:rotateShine 9s linear infinite;pointer-events:none}
+.sparkle-card>*{position:relative;z-index:2}
+.sparkle-stars{position:absolute;inset:0;pointer-events:none;z-index:1;background-image:radial-gradient(2px 2px at 15% 22%,#FFF,transparent),radial-gradient(2.5px 2.5px at 82% 18%,#38BDF8,transparent),radial-gradient(2px 2px at 74% 78%,#F472B6,transparent),radial-gradient(2.5px 2.5px at 24% 82%,#C084FC,transparent),radial-gradient(1.5px 1.5px at 50% 12%,#FFF,transparent);animation:twinkleStars 2.6s ease-in-out infinite alternate}
+@keyframes cardAura{0%{box-shadow:0 25px 70px rgba(0,0,0,.75),0 0 30px rgba(56,189,248,.28);border-color:rgba(56,189,248,.55)}100%{box-shadow:0 25px 70px rgba(0,0,0,.75),0 0 48px rgba(236,72,153,.42);border-color:rgba(244,114,182,.75)}}
+@keyframes rotateShine{100%{transform:rotate(360deg)}}
+@keyframes twinkleStars{0%{opacity:.35}100%{opacity:.95}}
+.handwritten-note{position:absolute;z-index:3;font-family:'Caveat',cursive;font-size:32px;font-weight:700;line-height:1.2;transform:rotate(-1deg);cursor:move;user-select:none;white-space:pre-wrap;padding:2px 6px;border-radius:6px}
+.handwritten-note:hover{outline:1.5px dashed rgba(56,189,248,.6)}
+.handwritten-input{position:absolute;z-index:15;font-family:'Caveat',cursive;font-size:32px;font-weight:700;background:rgba(15,23,42,.92);border:1.5px dashed #38BDF8;border-radius:8px;padding:4px 8px;min-width:180px;outline:none;resize:both}
+.board-stage.white-school .handwritten-input{background:rgba(255,255,255,.96);border-color:#1E3A8A}
+.notebook-handwritten{font-family:'Caveat',cursive;font-size:28px;font-weight:700;color:#1E3A8A;line-height:1.3;white-space:pre-wrap;margin-top:8px}
 .center-title{font-size:25px;font-weight:800;margin:6px 0 8px;background:linear-gradient(90deg,#38BDF8,#C084FC,#F472B6);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
 .center-sub{font-size:13.5px;color:#94A3B8;line-height:1.5;margin-bottom:18px}
 .welcome-form{display:grid;grid-template-columns:1.3fr 82px 128px 115px;gap:8px;margin-bottom:18px}
