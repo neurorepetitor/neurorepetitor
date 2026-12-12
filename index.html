@@ -1025,6 +1025,7 @@ button:hover{opacity:.92}
                 if (month === 11 || month === 0 || month === 1) weatherEl.classList.add("weather-winter");
                 else if (dayIdx === 3 || dayIdx === 6) weatherEl.classList.add("weather-rain");
                 return { promptAdd: "" };
+            }
             function drawFallbackAvatar(heroKey) {
                 heroVideo.style.display = "none"; heroImg.style.display = "none"; heroCanvas.style.display = "block";
                 var ctx = heroCanvas.getContext("2d");
