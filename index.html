@@ -940,7 +940,6 @@ button:hover{opacity:.92}
                     attachDraggableMagnet(card);
                 } catch (e) {}
             }
-
             document.getElementById("openNotebookBtn").onclick = function () {
                 var d = new Date();
                 var subjObj = SUBJECTS_LIST.find(function (s) { return s.id === currentSubjectId; }) || SUBJECTS_LIST[0];
@@ -949,11 +948,24 @@ button:hover{opacity:.92}
                     : d.toLocaleDateString("ru-RU", { day: "numeric", month: "long" }) + ".\nКлассная работа.\n" + subjObj.ru;
                 document.getElementById("notebookDate").innerText = dateLine;
                 document.getElementById("notebookBody").innerText = boardContent.innerText || "";
+
+                var oldHw = document.getElementById("notebookHwBox");
+                if (oldHw) oldHw.remove();
+                var notes = Array.from(boardStage.querySelectorAll(".handwritten-note")).map(function (n) { return n.innerText; });
+                if (notes.length > 0) {
+                    var hwDiv = document.createElement("div");
+                    hwDiv.id = "notebookHwBox";
+                    hwDiv.className = "notebook-handwritten";
+                    hwDiv.innerText = notes.join("\n");
+                    document.getElementById("notebookBody").after(hwDiv);
+                }
+
                 var sketchImg = document.getElementById("notebookSketch");
                 sketchImg.src = drawCanvas.toDataURL("image/png");
                 sketchImg.style.display = "block";
                 document.getElementById("notebookModal").classList.add("active");
             };
+
             document.getElementById("closeNotebookBtn").onclick = function () { document.getElementById("notebookModal").classList.remove("active"); };
             document.getElementById("printSheetBtn").onclick = function () { window.print(); };
 
