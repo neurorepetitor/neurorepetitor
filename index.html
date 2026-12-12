@@ -1,189 +1,158 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Хранители Знаний — AI Друзья и Наставники</title>
-    <link rel="preconnect" href="https://googleapis.com">
-    <link rel="preconnect" href="https://gstatic.com" crossorigin>
-    <link href="https://googleapis.com" rel="stylesheet">
-    <style>
-        :root { --primary: #6366F1; --accent: #06B6D4; --bg: #080D19; --card: #121A2C; --border: #24324D; --text: #F8FAFC; }
-        * { box-sizing: border-box; }
-        body { font-family: 'Segoe UI', system-ui, sans-serif; background: var(--bg); color: var(--text); margin: 0; padding: 10px 14px; display: flex; flex-direction: column; align-items: center; min-height: 100vh; }
-        .top-bar, .subjects-bar, .workspace { width: 100%; max-width: 1480px; }
-
-        .modal-overlay { position: fixed; inset: 0; z-index: 100; background: radial-gradient(circle at 50% 40%, rgba(22, 32, 56, 0.92), rgba(8, 13, 25, 0.98)); backdrop-filter: blur(14px); display: flex; align-items: center; justify-content: center; padding: 20px; }
-        .modal-overlay.hidden { display: none; }
-        .center-card { max-width: 520px; width: 100%; background: linear-gradient(160deg, #162038, #0D1424); border: 1px solid rgba(56, 189, 248, 0.38); border-radius: 26px; padding: 28px 26px; text-align: center; box-shadow: 0 25px 70px rgba(0, 0, 0, 0.7), 0 0 40px rgba(99, 102, 241, 0.22); }
-                <div class="lang-switch" style="margin: 0 auto 14px; width: fit-content;">
-            <button type="button" class="lang-btn active" data-lang="ru">🇷🇺 RU</button>
-            <button type="button" class="lang-btn" data-lang="en">🇺🇸 EN</button>
-        </div>
-
-        .center-title { font-size: 25px; font-weight: 800; margin: 6px 0 8px; background: linear-gradient(90deg, #38BDF8, #C084FC, #F472B6); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
-        .center-sub { font-size: 13.5px; color: #94A3B8; line-height: 1.5; margin-bottom: 18px; }
-        .welcome-form { display: grid; grid-template-columns: 1fr 110px 130px; gap: 8px; margin-bottom: 18px; }
-        @media (max-width: 540px) { .welcome-form { grid-template-columns: 1fr; } }
-        .start-session-btn { width: 100%; padding: 15px 22px; border-radius: 15px; font-size: 16px; font-weight: 800; color: #FFF; background: linear-gradient(135deg, #4F46E5, #06B6D4); box-shadow: 0 10px 28px rgba(6, 182, 212, 0.4); }
-        .start-session-btn { position: relative; overflow: hidden; }
-        .start-session-btn::after { content: ""; position: absolute; inset: 0; background: linear-gradient(115deg, transparent 30%, rgba(255,255,255,0.45) 50%, transparent 70%); transform: translateX(-100%); animation: shineSweep 2.6s infinite; }
-        @keyframes shineSweep { 100% { transform: translateX(100%); } }
-
-        .bday-card-box { max-width: 620px; border-color: rgba(244, 114, 182, 0.55); box-shadow: 0 25px 70px rgba(0,0,0,0.8), 0 0 45px rgba(236, 72, 153, 0.3); }
-        .heroes-collage { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin: 14px 0; }
-        .collage-item { width: 82px; text-align: center; transition: transform 0.3s ease; }
-        .collage-item.speaking-now { transform: scale(1.14); }
-        .collage-avatar { width: 70px; height: 70px; border-radius: 50%; object-fit: cover; border: 2.5px solid #334155; background: #0F172A; display: block; margin: 0 auto 4px; }
-        .collage-item.speaking-now .collage-avatar { border-color: #F472B6; box-shadow: 0 0 20px rgba(244, 114, 182, 0.85); }
-        .collage-name { font-size: 11px; font-weight: 700; color: #CBD5E1; }
-        .bday-speech-box { background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(244, 114, 182, 0.35); border-radius: 16px; padding: 14px 16px; font-size: 14.5px; line-height: 1.55; color: #FCE7F3; min-height: 82px; margin-bottom: 14px; }
-        .top-bar { background: var(--card); padding: 7px 14px; border-radius: 14px; border: 1px solid var(--border); margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
-        .brand { font-weight: 800; font-size: 15px; background: linear-gradient(90deg, #38BDF8, #D946EF); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
-        .top-controls { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
-        select, button, input { padding: 7px 10px; border-radius: 10px; border: 1px solid var(--border); background: #0B1220; color: var(--text); font-size: 12.5px; font-weight: 600; outline: none; }
-        select:focus, input:focus { border-color: #38BDF8; }
-        button { background: linear-gradient(135deg, #4F46E5, #0284C7); border: none; cursor: pointer; transition: opacity 0.2s, transform 0.15s; }
-        button:hover { opacity: 0.92; }
-        .pill-btn { background: rgba(30, 41, 59, 0.9); color: #E2E8F0; border: 1px solid var(--border); border-radius: 18px; font-size: 12px; padding: 5px 11px; }
-        .streak-badge { background: rgba(249, 115, 22, 0.15); color: #FDBA74; border: 1px solid rgba(249, 115, 22, 0.35); border-radius: 18px; font-size: 12px; font-weight: 700; padding: 5px 10px; cursor: pointer; }
-        .lang-switch { display: flex; background: #0B1220; border: 1px solid var(--border); border-radius: 18px; overflow: hidden; }
-        .lang-btn { background: transparent; border: none; padding: 5px 9px; font-size: 12px; color: #94A3B8; border-radius: 0; }
-        .lang-btn.active { background: #1E293B; color: #FFF; }
-
-        .lesson-timer { display: flex; align-items: center; gap: 7px; background: rgba(15, 23, 42, 0.9); border: 1px solid rgba(56, 189, 248, 0.35); padding: 5px 12px; border-radius: 20px; }
-        .lesson-timer.hidden-recess { display: none; }
-        .timer-ring { width: 13px; height: 13px; border-radius: 50%; background: conic-gradient(#38BDF8 var(--prog, 100%), #1E293B 0); }
-        .timer-text { font-variant-numeric: tabular-nums; font-size: 12.5px; font-weight: 800; color: #E0F2FE; }
-        .bell-alert { display: none; align-items: center; gap: 6px; background: linear-gradient(135deg, rgba(245, 158, 11, 0.25), rgba(234, 88, 12, 0.25)); border: 1px solid #FBBF24; color: #FDE68A; padding: 5px 12px; border-radius: 20px; font-size: 12.5px; font-weight: 800; cursor: pointer; }
-        .bell-alert.active { display: flex; }
-        .bell-icon { display: inline-block; font-size: 15px; animation: bellRing 0.9s ease-in-out infinite; transform-origin: 50% 0%; }
-        @keyframes bellRing { 0%, 100% { transform: rotate(0deg); } 25% { transform: rotate(18deg); } 50% { transform: rotate(-16deg); } 75% { transform: rotate(12deg); } }
-
-        /* Лента быстрого выбора предметов */
-        .subjects-bar { background: var(--card); border: 1px solid var(--border); border-radius: 13px; padding: 7px 12px; margin-bottom: 10px; display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
-        .subj-chip { background: rgba(11, 18, 32, 0.9); border: 1px solid var(--border); color: #CBD5E1; padding: 4px 10px; border-radius: 16px; font-size: 11.5px; font-weight: 600; }
-        .subj-chip:hover { border-color: #38BDF8; color: #FFF; }
-        .subj-chip.active { background: linear-gradient(135deg, #4F46E5, #0284C7); border-color: #38BDF8; color: #FFF; }
-        .subj-chip.life-skill { border-color: rgba(52, 211, 153, 0.35); color: #A7F3D0; }
-        .subj-chip.life-skill.active { background: linear-gradient(135deg, #059669, #0284C7); border-color: #34D399; color: #FFF; }
-
-        /* 3-колоночный макет */
-        .workspace { display: grid; grid-template-columns: 265px 1fr 330px; gap: 12px; flex: 1; align-items: stretch; min-height: calc(100vh - 115px); }
-        .workspace.chat-hidden { grid-template-columns: 265px 1fr; }
-        .workspace.chat-hidden .chat-panel { display: none; }
-        @media (max-width: 1080px) {
-            .workspace, .workspace.chat-hidden { grid-template-columns: 1fr; }
-            .chat-panel { position: fixed; right: 12px; bottom: 12px; top: 62px; width: min(360px, calc(100vw - 24px)); z-index: 45; box-shadow: 0 20px 50px rgba(0,0,0,0.85); }
-        }
-
-        .avatar-card { background: var(--card); border-radius: 18px; padding: 14px; text-align: center; border: 1px solid var(--border); display: flex; flex-direction: column; justify-content: space-between; }
-        .hero-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; margin-bottom: 10px; }
-        .hero-tab { background: #0B1220; border: 1px solid var(--border); padding: 6px 4px; font-size: 11px; border-radius: 9px; color: var(--text); }
-        .hero-tab.active { background: linear-gradient(135deg, #4F46E5, #0284C7); border-color: #38BDF8; }
-        .avatar-box { width: 186px; height: 186px; margin: 0 auto; border-radius: 50%; overflow: hidden; border: 3px solid #38BDF8; position: relative; background: #0B1220; transition: border-color 0.25s, box-shadow 0.2s; }
-        .avatar-box.state-speaking { border-color: #F472B6; box-shadow: 0 0 28px rgba(244, 114, 182, 0.6); }
-        .avatar-box.state-listening { border-color: #34D399; box-shadow: 0 0 26px rgba(52, 211, 153, 0.5); }
-        .avatar-box.state-thinking { border-color: #A78BFA; box-shadow: 0 0 24px rgba(167, 139, 250, 0.45); }
-        .avatar-stage { width: 100%; height: 100%; position: relative; animation: idleBreathe 4.2s ease-in-out infinite; }
-        .avatar-media { width: 100%; height: 100%; object-fit: cover; display: block; }
-        .soft-smile-mouth { position: absolute; left: 50%; top: 63.5%; width: 22px; height: 6px; transform: translate(-50%, -50%); border-bottom: 2.5px solid rgba(185, 85, 95, 0.72); border-radius: 0 0 50% 50%; opacity: 0; pointer-events: none; z-index: 4; }
-        .outfit-tint { position: absolute; inset: 0; pointer-events: none; mix-blend-mode: color; opacity: 0.16; z-index: 2; }
-        .weather-overlay { position: absolute; inset: 0; pointer-events: none; opacity: 0; z-index: 3; }
-        .weather-rain { background: linear-gradient(180deg, rgba(56, 189, 248, 0.2), rgba(15, 23, 42, 0.22)); opacity: 1; }
-        .weather-winter { background: radial-gradient(circle at 50% 20%, rgba(186, 230, 253, 0.22), transparent 70%); opacity: 1; }
-        .feedback-bar { display: grid; grid-template-columns: repeat(2, 1fr); gap: 5px; margin-top: 8px; }
-        .fb-btn { background: #0B1220; border: 1px solid var(--border); padding: 6px 4px; font-size: 11px; border-radius: 9px; color: var(--text); display: flex; align-items: center; justify-content: center; gap: 4px; }
-        .fb-btn:hover { border-color: #38BDF8; }
-        .status-badge { display: inline-block; padding: 4px 12px; border-radius: 16px; font-size: 11px; font-weight: 600; background: rgba(56, 189, 248, 0.14); color: #38BDF8; margin-top: 7px; }
-        .talk-main-btn { width: 100%; padding: 10px 14px; border-radius: 12px; font-size: 13.5px; font-weight: 700; color: #FFF; background: linear-gradient(135deg, #4F46E5, #06B6D4); }
-        .talk-main-btn.active-call { background: linear-gradient(135deg, #E11D48, #9333EA); animation: pulse 1.6s infinite; }
-
-        /* Единая школьная доска */
-        .board-shell { background: var(--card); border-radius: 18px; border: 1px solid var(--border); display: flex; flex-direction: column; overflow: hidden; position: relative; min-height: 550px; }
-        .board-stage { position: relative; flex: 1; width: 100%; background: radial-gradient(circle at 50% 30%, #10192D, #080C16); transition: background 0.3s ease; overflow: hidden; }
-        .board-stage.white-school { background: linear-gradient(180deg, #FFFFFF 0%, #F8FAFC 100%); }
-        .board-stage.grid-active::before { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 1; background-image: linear-gradient(to right, rgba(56, 189, 248, 0.16) 1px, transparent 1px), linear-gradient(to bottom, rgba(56, 189, 248, 0.16) 1px, transparent 1px); background-size: 24px 24px; }
-        .board-stage.white-school.grid-active::before { background-image: linear-gradient(to right, rgba(30, 58, 138, 0.14) 1px, transparent 1px), linear-gradient(to bottom, rgba(30, 58, 138, 0.14) 1px, transparent 1px); }
-
-        .board-watermark { position: absolute; top: 10px; left: 14px; z-index: 5; font-size: 11.5px; font-weight: 700; color: rgba(148, 163, 184, 0.75); background: rgba(15, 23, 42, 0.5); padding: 4px 10px; border-radius: 10px; pointer-events: none; }
-        .board-stage.white-school .board-watermark { background: rgba(226, 232, 240, 0.8); color: #334155; }
-        .board-float-actions { position: absolute; top: 10px; right: 12px; z-index: 6; display: flex; gap: 5px; flex-wrap: wrap; }
-        .float-btn { background: rgba(15, 23, 42, 0.78); backdrop-filter: blur(6px); border: 1px solid rgba(148, 163, 184, 0.3); color: #F8FAFC; padding: 5px 9px; border-radius: 9px; font-size: 11.5px; font-weight: 700; display: flex; align-items: center; gap: 4px; }
-        .board-stage.white-school .float-btn { background: rgba(255, 255, 255, 0.9); border-color: #CBD5E1; color: #0F172A; }
-        .unread-dot { background: #EC4899; color: #FFF; font-size: 10px; padding: 1px 5px; border-radius: 8px; display: none; }
-        .unread-dot.active { display: inline-block; }
-
-        .board-content { position: relative; z-index: 2; padding: 46px 22px 20px; font-size: 17px; line-height: 1.65; white-space: pre-wrap; overflow-y: auto; height: 100%; color: #E2E8F0; }
-        .board-stage.white-school .board-content { color: #0F172A; font-weight: 500; }
-        #drawCanvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 3; pointer-events: none; touch-action: none; }
-        .board-stage.draw-active #drawCanvas { pointer-events: auto; cursor: crosshair; }
-
-        .magnet-layer { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
-        .magnet-card { position: absolute; pointer-events: auto; background: #FFFFFF; color: #0F172A; border: 1.5px solid #CBD5E1; border-radius: 14px; padding: 9px 11px; max-width: 210px; text-align: center; box-shadow: 0 10px 25px rgba(2, 6, 23, 0.35); cursor: grab; user-select: none; }
-        .magnet-pin { width: 10px; height: 10px; border-radius: 50%; background: #DC2626; margin: 0 auto 5px; }
-        .magnet-img { width: 100%; max-height: 130px; object-fit: cover; border-radius: 8px; margin-bottom: 5px; display: block; }
-        .magnet-formula { font-family: 'Cambria Math', serif; font-size: 18px; font-weight: 700; color: #1E3A8A; background: #EFF6FF; padding: 5px 9px; border-radius: 8px; margin-bottom: 4px; }
-        .magnet-caption { font-size: 11.5px; font-weight: 700; color: #334155; }
-
-        .board-shelf { height: 42px; background: #0E1626; border-top: 2px solid #26334D; padding: 0 10px; display: flex; align-items: center; justify-content: space-between; gap: 6px; overflow-x: auto; }
-        .board-stage.white-school + .board-shelf { background: linear-gradient(180deg, #E2E8F0, #CBD5E1); border-top: 2px solid #94A3B8; }
-        .shelf-group { display: flex; align-items: center; gap: 4px; }
-        .tool-btn { background: rgba(30, 41, 59, 0.85); border: 1px solid #334155; color: #E2E8F0; padding: 4px 8px; border-radius: 7px; font-size: 11.5px; }
-        .board-stage.white-school + .board-shelf .tool-btn { background: #FFFFFF; border-color: #94A3B8; color: #0F172A; }
-        .tool-btn.active { background: #0284C7 !important; border-color: #38BDF8 !important; color: #FFF !important; }
-        .color-dot { width: 17px; height: 17px; border-radius: 50%; border: 2px solid #64748B; padding: 0; cursor: pointer; }
-        .color-dot.active { border-color: #FFF; transform: scale(1.2); }
-
-        .chat-panel { background: var(--card); border-radius: 18px; border: 1px solid var(--border); display: flex; flex-direction: column; overflow: hidden; }
-        .chat-header { padding: 10px 14px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; font-size: 13px; font-weight: 700; }
-        .chat-close-btn { background: transparent; color: #94A3B8; padding: 2px 6px; font-size: 14px; }
-        .chat-messages { flex: 1; padding: 12px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; max-height: calc(100vh - 210px); }
-        .msg-bubble { max-width: 88%; padding: 8px 12px; border-radius: 14px; font-size: 13px; line-height: 1.45; word-wrap: break-word; }
-        .msg-teacher { align-self: flex-start; background: #1A253C; border: 1px solid #2A3B5E; color: #F1F5F9; border-bottom-left-radius: 4px; }
-        .msg-student { align-self: flex-end; background: linear-gradient(135deg, #4F46E5, #0284C7); color: #FFF; border-bottom-right-radius: 4px; }
-        .msg-system { align-self: center; font-size: 11px; color: #94A3B8; background: rgba(148, 163, 184, 0.1); padding: 3px 10px; border-radius: 10px; }
-        .msg-photo { max-width: 100%; border-radius: 8px; margin-bottom: 5px; display: block; }
-        .photo-preview-bar { display: none; padding: 5px 12px; background: #0B1220; border-top: 1px solid var(--border); align-items: center; justify-content: space-between; font-size: 11.5px; color: #38BDF8; }
-        .photo-preview-bar.active { display: flex; }
-        .chat-input-bar { padding: 8px; border-top: 1px solid var(--border); display: flex; gap: 5px; align-items: center; background: #0E1525; }
-        .chat-input-bar input[type="text"] { flex: 1; font-weight: 400; padding: 7px 9px; }
-
-        .floating-card { display: none; position: absolute; top: 48px; left: 14px; right: 14px; z-index: 14; background: rgba(15, 23, 42, 0.97); backdrop-filter: blur(10px); border: 1px solid #38BDF8; border-radius: 16px; padding: 14px; box-shadow: 0 18px 40px rgba(0,0,0,0.7); max-height: calc(100% - 60px); overflow-y: auto; }
-        .floating-card.active { display: block; }
-        .recess-tabs { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 10px; align-items: center; }
-        .recess-btn { background: #1E293B; border: 1px solid #475569; color: #E2E8F0; padding: 5px 9px; border-radius: 8px; font-size: 11.5px; }
-        .recess-btn.active { background: #0284C7; border-color: #38BDF8; color: #FFF; }
-        .chess-board { display: grid; grid-template-columns: repeat(8, 34px); grid-template-rows: repeat(8, 34px); border: 2px solid #64748B; border-radius: 6px; overflow: hidden; margin: 6px auto; width: fit-content; }
-        .chess-sq { width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; font-size: 22px; cursor: pointer; }
-        .chess-sq.light { background: #CBD5E1; color: #0F172A; }
-        .chess-sq.dark { background: #475569; color: #F8FAFC; }
-        .chess-sq.selected { outline: 3px solid #FBBF24; outline-offset: -3px; }
-        .chess-sq.hint { box-shadow: inset 0 0 0 3px #34D399; }
-
-        /* Настоящий размер школьной тетради (165 x 205 мм) */
-        .notebook-modal { display: none; position: fixed; inset: 0; z-index: 110; background: rgba(2, 6, 23, 0.9); backdrop-filter: blur(8px); align-items: center; justify-content: center; padding: 16px; overflow-y: auto; }
-        .notebook-modal.active { display: flex; }
-        .notebook-sheet { width: 165mm; min-height: 205mm; background-color: #FFFFFF; background-image: linear-gradient(to right, rgba(59, 130, 246, 0.3) 1px, transparent 1px), linear-gradient(to bottom, rgba(59, 130, 246, 0.3) 1px, transparent 1px); background-size: 5mm 5mm; position: relative; padding: 14mm 24mm 14mm 14mm; box-shadow: 0 20px 60px rgba(0,0,0,0.75); color: #1E3A8A; font-family: 'Caveat', 'Bad Script', cursive, sans-serif; font-size: 21px; line-height: 10mm; }
-        .notebook-sheet::after { content: ""; position: absolute; top: 0; bottom: 0; right: 20mm; width: 1.5px; background: rgba(239, 68, 68, 0.7); }
-        .notebook-date { text-align: right; margin-bottom: 5mm; }
-        .notebook-body { white-space: pre-wrap; }
-        .notebook-sketch { max-width: 100%; max-height: 90mm; margin-top: 5mm; display: block; }
-        .notebook-actions { position: fixed; top: 14px; right: 18px; display: flex; gap: 8px; z-index: 120; }
-        @media print {
-            @page { size: 165mm 205mm; margin: 0; }
-            body * { visibility: hidden; }
-            .notebook-modal, .notebook-sheet, .notebook-sheet * { visibility: visible; }
-            .notebook-modal { position: absolute; inset: 0; padding: 0; background: none; }
-            .notebook-sheet { box-shadow: none; width: 165mm; min-height: 205mm; }
-            .notebook-actions { display: none !important; }
-        }
-
-        .prop-badge { position: absolute; bottom: 10px; left: 50%; transform: translateX(-50%); background: rgba(15, 23, 42, 0.9); border: 1px solid #38BDF8; color: #F8FAFC; padding: 4px 10px; border-radius: 12px; font-size: 11.5px; font-weight: 700; display: none; z-index: 6; }
-        .prop-badge.active { display: inline-block; }
-        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.68; } }
-        @keyframes idleBreathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.018) translateY(-2px); } }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Хранители Знаний — AI Друзья и Наставники</title>
+<style>
+:root{--primary:#6366F1;--accent:#06B6D4;--bg:#080D19;--card:#121A2C;--border:#24324D;--text:#F8FAFC}
+*{box-sizing:border-box}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);margin:0;padding:10px 14px;display:flex;flex-direction:column;align-items:center;min-height:100vh}
+.top-bar,.subjects-bar,.workspace{width:100%;max-width:1480px}
+.modal-overlay{position:fixed;inset:0;z-index:100;background:radial-gradient(circle at 50% 40%,rgba(22,32,56,.92),rgba(8,13,25,.98));backdrop-filter:blur(14px);display:flex;align-items:center;justify-content:center;padding:20px}
+.modal-overlay.hidden{display:none}
+.center-card{max-width:560px;width:100%;background:linear-gradient(160deg,#162038,#0D1424);border:1px solid rgba(56,189,248,.38);border-radius:26px;padding:26px;text-align:center;box-shadow:0 25px 70px rgba(0,0,0,.7),0 0 40px rgba(99,102,241,.22)}
+.center-title{font-size:25px;font-weight:800;margin:6px 0 8px;background:linear-gradient(90deg,#38BDF8,#C084FC,#F472B6);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.center-sub{font-size:13.5px;color:#94A3B8;line-height:1.5;margin-bottom:18px}
+.welcome-form{display:grid;grid-template-columns:1.3fr 82px 128px 115px;gap:8px;margin-bottom:18px}
+.profile-form{display:grid;grid-template-columns:1.2fr 74px 116px 104px;gap:6px;margin-bottom:10px}
+@media(max-width:600px){.welcome-form,.profile-form{grid-template-columns:1fr 1fr}}
+.modern-field{background:rgba(11,18,32,.92);border:1px solid rgba(56,189,248,.28);border-radius:12px;padding:10px;color:#F8FAFC;font-size:13px;font-weight:600;transition:.2s;width:100%;outline:none}
+.modern-field:focus{border-color:#38BDF8;box-shadow:0 0 0 3px rgba(56,189,248,.18)}
+.modern-field::placeholder,select.modern-field.placeholder-shown{color:rgba(148,163,184,.55);font-weight:500}
+select.modern-field option{background:#0F172A;color:#F8FAFC}
+.start-session-btn{width:100%;padding:14px 22px;border-radius:15px;font-size:16px;font-weight:800;color:#FFF;background:linear-gradient(135deg,#4F46E5,#06B6D4);box-shadow:0 10px 28px rgba(6,182,212,.4)}
+.bday-card-box{max-width:680px;background:radial-gradient(circle at 50% 0%,rgba(236,72,153,.24),rgba(13,20,36,.98) 65%);border:1.5px solid rgba(244,114,182,.65);box-shadow:0 25px 80px rgba(0,0,0,.85),0 0 55px rgba(236,72,153,.35)}
+.bday-confetti{font-size:22px;letter-spacing:6px;margin-bottom:4px;animation:floatC 2.4s ease-in-out infinite}
+@keyframes floatC{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+.heroes-collage{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin:14px 0}
+.collage-item{width:94px;text-align:center;transition:transform .35s,opacity .3s;opacity:.7}
+.collage-item.speaking-now{transform:scale(1.18) translateY(-4px);opacity:1}
+.collage-media-wrap{width:80px;height:80px;border-radius:50%;margin:0 auto 6px;overflow:hidden;border:2.5px solid #334155;background:#0F172A;display:flex;align-items:center;justify-content:center}
+.collage-item.speaking-now .collage-media-wrap{border-color:#F472B6;box-shadow:0 0 24px rgba(244,114,182,.9),0 0 40px rgba(56,189,248,.45)}
+.collage-avatar{width:100%;height:100%;object-fit:cover;display:block}
+.collage-name{font-size:12px;font-weight:800;color:#CBD5E1}
+.collage-item.speaking-now .collage-name{color:#F9A8D4}
+.bday-speech-box{background:rgba(15,23,42,.88);border:1px solid rgba(244,114,182,.45);border-radius:16px;padding:14px 16px;font-size:14.5px;line-height:1.55;color:#FCE7F3;min-height:82px;margin-bottom:14px;display:flex;align-items:center;justify-content:center}
+.top-bar{background:var(--card);padding:7px 14px;border-radius:14px;border:1px solid var(--border);margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+.brand{font-weight:800;font-size:15px;background:linear-gradient(90deg,#38BDF8,#D946EF);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.top-controls{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+select,button,input{padding:7px 10px;border-radius:10px;border:1px solid var(--border);background:#0B1220;color:var(--text);font-size:12.5px;font-weight:600;outline:none}
+select:focus,input:focus{border-color:#38BDF8}
+button{background:linear-gradient(135deg,#4F46E5,#0284C7);border:none;cursor:pointer;transition:opacity .2s,transform .15s}
+button:hover{opacity:.92}
+.pill-btn{background:rgba(30,41,59,.9);color:#E2E8F0;border:1px solid var(--border);border-radius:18px;font-size:12px;padding:5px 11px}
+.streak-badge{background:rgba(249,115,22,.15);color:#FDBA74;border:1px solid rgba(249,115,22,.35);border-radius:18px;font-size:12px;font-weight:700;padding:5px 10px;cursor:pointer}
+.lang-switch{display:flex;background:#0B1220;border:1px solid var(--border);border-radius:18px;overflow:hidden}
+.lang-btn{background:transparent;border:none;padding:5px 10px;font-size:12px;color:#94A3B8;border-radius:0;display:inline-flex;align-items:center;gap:5px}
+.lang-btn.active{background:#1E293B;color:#FFF}
+.flag-ico{width:16px;height:11px;border-radius:2px;display:inline-block;vertical-align:middle;flex-shrink:0}
+.lesson-timer{display:flex;align-items:center;gap:7px;background:rgba(15,23,42,.9);border:1px solid rgba(56,189,248,.35);padding:5px 12px;border-radius:20px}
+.lesson-timer.hidden-recess{display:none}
+.timer-ring{width:13px;height:13px;border-radius:50%;background:conic-gradient(#38BDF8 var(--prog,100%),#1E293B 0)}
+.timer-text{font-variant-numeric:tabular-nums;font-size:12.5px;font-weight:800;color:#E0F2FE}
+.bell-alert{display:none;align-items:center;gap:6px;background:linear-gradient(135deg,rgba(245,158,11,.25),rgba(234,88,12,.25));border:1px solid #FBBF24;color:#FDE68A;padding:5px 12px;border-radius:20px;font-size:12.5px;font-weight:800;cursor:pointer}
+.bell-alert.active{display:flex}
+.bell-icon{display:inline-block;font-size:15px;animation:bellRing .9s ease-in-out infinite;transform-origin:50% 0%}
+@keyframes bellRing{0%,100%{transform:rotate(0)}25%{transform:rotate(18deg)}50%{transform:rotate(-16deg)}75%{transform:rotate(12deg)}}
+.subjects-bar{background:var(--card);border:1px solid var(--border);border-radius:13px;padding:7px 12px;margin-bottom:10px;display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+.subj-chip{background:rgba(11,18,32,.9);border:1px solid var(--border);color:#CBD5E1;padding:4px 10px;border-radius:16px;font-size:11.5px;font-weight:600}
+.subj-chip:hover{border-color:#38BDF8;color:#FFF}
+.subj-chip.active{background:linear-gradient(135deg,#4F46E5,#0284C7);border-color:#38BDF8;color:#FFF}
+.subj-chip.life-skill{border-color:rgba(52,211,153,.35);color:#A7F3D0}
+.subj-chip.life-skill.active{background:linear-gradient(135deg,#059669,#0284C7);border-color:#34D399;color:#FFF}
+.workspace{display:grid;grid-template-columns:265px 1fr 330px;gap:12px;flex:1;align-items:stretch;min-height:calc(100vh - 115px)}
+.workspace.chat-hidden{grid-template-columns:265px 1fr}
+.workspace.chat-hidden .chat-panel{display:none}
+@media(max-width:1080px){.workspace,.workspace.chat-hidden{grid-template-columns:1fr}.chat-panel{position:fixed;right:12px;bottom:12px;top:62px;width:min(360px,calc(100vw - 24px));z-index:45;box-shadow:0 20px 50px rgba(0,0,0,.85)}}
+.avatar-card{background:var(--card);border-radius:18px;padding:14px;text-align:center;border:1px solid var(--border);display:flex;flex-direction:column;justify-content:space-between}
+.hero-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-bottom:10px}
+.hero-tab{background:#0B1220;border:1px solid var(--border);padding:6px 4px;font-size:11px;border-radius:9px;color:var(--text)}
+.hero-tab.active{background:linear-gradient(135deg,#4F46E5,#0284C7);border-color:#38BDF8}
+.avatar-box{width:186px;height:186px;margin:0 auto;border-radius:24px;overflow:hidden;position:relative;border:2px solid #2A3B5E;background:#0B1220;transition:box-shadow .3s,border-color .3s}
+.avatar-box.state-speaking{border-color:#38BDF8;box-shadow:0 0 24px rgba(56,189,248,.45)}
+.avatar-box.state-listening{border-color:#34D399;box-shadow:0 0 24px rgba(52,211,153,.45)}
+.avatar-box.state-thinking{border-color:#C084FC;box-shadow:0 0 24px rgba(192,132,252,.45)}
+.avatar-stage{width:100%;height:100%;position:relative;animation:idleBreathe 4.2s ease-in-out infinite}
+.avatar-media{width:100%;height:100%;object-fit:cover;display:block}
+.soft-smile-mouth{position:absolute;left:50%;top:63.5%;width:22px;height:6px;transform:translate(-50%,-50%);border-bottom:2.5px solid rgba(185,85,95,.72);border-radius:0 0 50% 50%;opacity:0;pointer-events:none;z-index:4}
+.outfit-tint{position:absolute;inset:0;pointer-events:none;mix-blend-mode:color;opacity:.16;z-index:2}
+.weather-overlay{position:absolute;inset:0;pointer-events:none;opacity:0;z-index:3}
+.weather-rain{background:linear-gradient(180deg,rgba(56,189,248,.2),rgba(15,23,42,.22));opacity:1}
+.weather-winter{background:radial-gradient(circle at 50% 20%,rgba(186,230,253,.22),transparent 70%);opacity:1}
+.feedback-bar{display:grid;grid-template-columns:repeat(2,1fr);gap:5px;margin-top:8px}
+.fb-btn{background:#0B1220;border:1px solid var(--border);padding:6px 4px;font-size:11px;border-radius:9px;color:var(--text);display:flex;align-items:center;justify-content:center;gap:4px}
+.fb-btn:hover{border-color:#38BDF8}
+.status-badge{display:inline-block;padding:4px 12px;border-radius:16px;font-size:11px;font-weight:600;background:rgba(56,189,248,.14);color:#38BDF8;margin-top:7px}
+.talk-main-btn{width:100%;padding:10px 14px;border-radius:12px;font-size:13.5px;font-weight:700;color:#FFF;background:linear-gradient(135deg,#4F46E5,#06B6D4)}
+.talk-main-btn.active-call{background:linear-gradient(135deg,#E11D48,#9333EA);animation:pulse 1.6s infinite}
+.board-shell{background:var(--card);border-radius:18px;border:1px solid var(--border);display:flex;flex-direction:column;overflow:hidden;position:relative;min-height:550px}
+.board-stage{position:relative;flex:1;width:100%;background:radial-gradient(circle at 50% 30%,#10192D,#080C16);transition:background .3s;overflow:hidden}
+.board-stage.white-school{background:linear-gradient(180deg,#FFF 0%,#F8FAFC 100%)}
+.board-stage.grid-active::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:1;background-image:linear-gradient(to right,rgba(56,189,248,.16) 1px,transparent 1px),linear-gradient(to bottom,rgba(56,189,248,.16) 1px,transparent 1px);background-size:24px 24px}
+.board-stage.white-school.grid-active::before{background-image:linear-gradient(to right,rgba(30,58,138,.14) 1px,transparent 1px),linear-gradient(to bottom,rgba(30,58,138,.14) 1px,transparent 1px)}
+.board-watermark{position:absolute;top:10px;left:14px;z-index:5;font-size:11.5px;font-weight:700;color:rgba(148,163,184,.75);background:rgba(15,23,42,.5);padding:4px 10px;border-radius:10px;pointer-events:none}
+.board-stage.white-school .board-watermark{background:rgba(226,232,240,.8);color:#334155}
+.board-float-actions{position:absolute;top:10px;right:12px;z-index:6;display:flex;gap:5px;flex-wrap:wrap}
+.float-btn{background:rgba(15,23,42,.78);backdrop-filter:blur(6px);border:1px solid rgba(148,163,184,.3);color:#F8FAFC;padding:5px 9px;border-radius:9px;font-size:11.5px;font-weight:700;display:flex;align-items:center;gap:4px}
+.board-stage.white-school .float-btn{background:rgba(255,255,255,.9);border-color:#CBD5E1;color:#0F172A}
+.unread-dot{background:#EC4899;color:#FFF;font-size:10px;padding:1px 5px;border-radius:8px;display:none}
+.unread-dot.active{display:inline-block}
+.board-content{position:relative;z-index:2;padding:46px 22px 20px;font-size:17px;line-height:1.65;white-space:pre-wrap;overflow-y:auto;height:100%;color:#E2E8F0;pointer-events:none}
+.board-stage.white-school .board-content{color:#0F172A;font-weight:500}
+#drawCanvas{position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:auto;cursor:crosshair;touch-action:none}
+.magnet-layer{position:absolute;inset:0;z-index:4;pointer-events:none}
+.magnet-card{position:absolute;pointer-events:auto;background:linear-gradient(155deg,rgba(15,23,42,.92),rgba(30,41,59,.92));backdrop-filter:blur(10px);color:#F8FAFC;border:1.5px solid #38BDF8;border-radius:16px;padding:10px 12px;max-width:225px;text-align:center;box-shadow:0 0 22px rgba(56,189,248,.35),0 10px 25px rgba(2,6,23,.65);cursor:grab;user-select:none}
+.magnet-close{position:absolute;top:5px;right:7px;background:transparent;color:#94A3B8;font-size:12px;padding:0 4px;line-height:1}
+.magnet-close:hover{color:#F472B6}
+.magnet-pin{width:10px;height:10px;border-radius:50%;background:#38BDF8;box-shadow:0 0 10px #38BDF8;margin:0 auto 6px}
+.magnet-img{width:100%;max-height:135px;object-fit:cover;border-radius:10px;margin-bottom:6px;display:block;border:1px solid rgba(56,189,248,.4)}
+.magnet-formula{font-family:'Cambria Math',serif;font-size:18px;font-weight:700;color:#7DD3FC;background:rgba(56,189,248,.12);border:1px solid rgba(56,189,248,.35);padding:6px 10px;border-radius:10px;margin-bottom:5px;text-shadow:0 0 10px rgba(56,189,248,.5)}
+.magnet-caption{font-size:11.5px;font-weight:700;color:#E0F2FE}
+.board-shelf{height:42px;background:#0E1626;border-top:2px solid #26334D;padding:0 10px;display:flex;align-items:center;justify-content:space-between;gap:6px;overflow-x:auto}
+.board-stage.white-school+.board-shelf{background:linear-gradient(180deg,#E2E8F0,#CBD5E1);border-top:2px solid #94A3B8}
+.shelf-group{display:flex;align-items:center;gap:4px}
+.tool-btn{background:rgba(30,41,59,.85);border:1px solid #334155;color:#E2E8F0;padding:4px 8px;border-radius:7px;font-size:11.5px}
+.board-stage.white-school+.board-shelf .tool-btn{background:#FFF;border-color:#94A3B8;color:#0F172A}
+.tool-btn.active{background:#0284C7!important;border-color:#38BDF8!important;color:#FFF!important}
+.color-dot{width:17px;height:17px;border-radius:50%;border:2px solid #64748B;padding:0;cursor:pointer}
+.color-dot.active{border-color:#FFF;transform:scale(1.2)}
+.chat-panel{background:var(--card);border-radius:18px;border:1px solid var(--border);display:flex;flex-direction:column;overflow:hidden}
+.chat-header{padding:10px 14px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:700}
+.chat-close-btn{background:transparent;color:#94A3B8;padding:2px 6px;font-size:14px}
+.chat-messages{flex:1;padding:12px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;max-height:calc(100vh - 210px)}
+.msg-bubble{max-width:88%;padding:8px 12px;border-radius:14px;font-size:13px;line-height:1.45;word-wrap:break-word}
+.msg-teacher{align-self:flex-start;background:#1A253C;border:1px solid #2A3B5E;color:#F1F5F9;border-bottom-left-radius:4px}
+.msg-student{align-self:flex-end;background:linear-gradient(135deg,#4F46E5,#0284C7);color:#FFF;border-bottom-right-radius:4px}
+.msg-photo{max-width:100%;border-radius:8px;margin-bottom:5px;display:block}
+.photo-preview-bar{display:none;padding:5px 12px;background:#0B1220;border-top:1px solid var(--border);align-items:center;justify-content:space-between;font-size:11.5px;color:#38BDF8}
+.photo-preview-bar.active{display:flex}
+.chat-input-bar{padding:8px;border-top:1px solid var(--border);display:flex;gap:5px;align-items:center;background:#0E1525}
+.chat-input-bar input[type="text"]{flex:1;font-weight:400;padding:7px 9px}
+.floating-card{display:none;position:absolute;top:52px;left:14px;right:14px;max-width:520px;margin:0 auto;z-index:20;background:rgba(15,23,42,.95);backdrop-filter:blur(12px);border:1.5px solid #38BDF8;border-radius:18px;padding:14px;box-shadow:0 20px 50px rgba(0,0,0,.85)}
+.floating-card.active{display:block}
+.recess-tabs{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:10px}
+.recess-btn{background:#1E293B;border:1px solid #334155;color:#CBD5E1;padding:5px 9px;border-radius:9px;font-size:11.5px}
+.recess-btn.active{background:#0284C7;border-color:#38BDF8;color:#FFF}
+.chess-board{display:grid;grid-template-columns:repeat(8,1fr);width:248px;height:248px;margin:8px auto;border:2px solid #38BDF8;border-radius:8px;overflow:hidden}
+.chess-sq{display:flex;align-items:center;justify-content:center;font-size:21px;cursor:pointer;user-select:none}
+.chess-sq.light{background:#CBD5E1;color:#0F172A}
+.chess-sq.dark{background:#334155;color:#F8FAFC}
+.chess-sq.selected{background:#F59E0B!important}
+.chess-sq.hint{box-shadow:inset 0 0 0 3px #38BDF8}
+.notebook-modal{display:none;position:fixed;inset:0;z-index:110;background:rgba(8,13,25,.92);backdrop-filter:blur(8px);flex-direction:column;align-items:center;justify-content:center;padding:16px}
+.notebook-modal.active{display:flex}
+.notebook-actions{display:flex;gap:8px;margin-bottom:10px}
+.notebook-sheet{width:min(165mm,94vw);height:min(205mm,82vh);background:#FFF;color:#1E3A8A;border-radius:8px;padding:18px 22px;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,.8);background-image:linear-gradient(to right,rgba(59,130,246,.16) 1px,transparent 1px),linear-gradient(to bottom,rgba(59,130,246,.16) 1px,transparent 1px);background-size:18px 18px}
+.notebook-date{text-align:right;font-weight:700;font-size:14px;margin-bottom:10px;white-space:pre-line}
+.notebook-body{font-size:16px;line-height:1.6;white-space:pre-wrap}
+.notebook-sketch{max-width:100%;margin-top:10px}
+.prop-badge{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);background:rgba(15,23,42,.9);border:1px solid #38BDF8;color:#F8FAFC;padding:4px 10px;border-radius:12px;font-size:11.5px;font-weight:700;display:none;z-index:6}
+.prop-badge.active{display:inline-block}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.68}}
+@keyframes idleBreathe{0%,100%{transform:scale(1)}50%{transform:scale(1.018) translateY(-2px)}}
+@media print{body *{visibility:hidden}#notebookSheet,#notebookSheet *{visibility:visible}#notebookSheet{position:fixed;left:0;top:0;width:165mm;height:205mm;box-shadow:none}}
+</style>
 </head>
 <body>
     <!-- Стартовый экран с анкетой ученика -->
@@ -193,17 +162,19 @@
             <h1 id="wTitle" class="center-title">Хранители Знаний</h1>
             <p id="wSub" class="center-sub">Укажи своё имя, дату рождения и класс — наставник подстроится под твою школьную программу и запомнит прогресс!</p>
             <div class="welcome-form">
-                <input type="text" id="wNameInput" placeholder="Твоё имя">
-                <input type="text" id="wBdayInput" placeholder="ДД.ММ" maxlength="5" style="text-align:center;">
-                <select id="wGradeSelect"></select>
+                <input type="text" id="wNameInput" class="modern-field" placeholder="Твоё имя">
+                <select id="wDaySelect" class="modern-field placeholder-shown"></select>
+                <select id="wMonthSelect" class="modern-field placeholder-shown"></select>
+                <select id="wGradeSelect" class="modern-field placeholder-shown"></select>
             </div>
             <button type="button" id="startSessionBtn" class="start-session-btn">🚀 Начать занятие</button>
         </div>
     </div>
 
-    <!-- Праздничная открытка-коллаж от всех 5 наставников -->
+    <!-- Праздничная видео-открытка от всех 5 наставников -->
     <div id="bdayModal" class="modal-overlay hidden">
         <div class="center-card bday-card-box">
+            <div class="bday-confetti">🎊 ✨ 🎂 ✨ 🎊</div>
             <h2 id="bdayModalTitle" class="center-title">🎉 С Днём Рождения!</h2>
             <div id="heroesCollage" class="heroes-collage"></div>
             <div id="bdaySpeechBox" class="bday-speech-box"></div>
@@ -217,11 +188,15 @@
         <div class="top-controls">
             <select id="modeSelect"></select>
             <button type="button" id="profileBtn" class="pill-btn">👤 Профиль</button>
-            <div id="streakBadge" class="streak-badge" title="Дневник достижений">🔥 1 дн.</div>
+            <div id="streakBadge" class="streak-badge" title="Серия занятий">🔥 1 дн.</div>
             <button type="button" id="speedBtn" class="pill-btn" title="Скорость речи">🐇 1.0x</button>
             <div class="lang-switch">
-                <button type="button" class="lang-btn active" data-lang="ru">🇷🇺 RU</button>
-                <button type="button" class="lang-btn" data-lang="en">🇺🇸 EN</button>
+                <button type="button" class="lang-btn active" data-lang="ru">
+                    <svg class="flag-ico" viewBox="0 0 3 2"><rect width="3" height="2" fill="#fff"/><rect width="3" height="1.33" y=".67" fill="#0039a6"/><rect width="3" height=".67" y="1.33" fill="#d52b1e"/></svg> RU
+                </button>
+                <button type="button" class="lang-btn" data-lang="en">
+                    <svg class="flag-ico" viewBox="0 0 19 10"><rect width="19" height="10" fill="#b22234"/><path d="M0 1.5h19M0 3.1h19M0 4.6h19M0 6.2h19M0 7.7h19M0 9.2h19" stroke="#fff" stroke-width=".77"/><rect width="7.6" height="5.4" fill="#3c3b6e"/></svg> US
+                </button>
             </div>
             <div id="lessonTimerBox" class="lesson-timer">
                 <div id="timerRing" class="timer-ring"></div>
@@ -231,8 +206,8 @@
         </div>
     </div>
 
-    <!-- Лента предметов сверху -->
     <div id="subjectsBar" class="subjects-bar"></div>
+
     <div id="workspace" class="workspace">
         <!-- Левая колонка: Наставник -->
         <div class="avatar-card">
@@ -244,7 +219,6 @@
                     <button type="button" class="hero-tab" data-hero="zet">⚡ Зет</button>
                     <button type="button" class="hero-tab" data-hero="leo">🧭 Лео</button>
                 </div>
-
                 <div class="avatar-box" id="avatarContainer">
                     <div class="avatar-stage" id="avatarStage">
                         <video id="heroVideo" class="avatar-media" loop muted playsinline preload="auto"></video>
@@ -256,17 +230,14 @@
                     <div id="outfitTint" class="outfit-tint"></div>
                     <div id="weatherOverlay" class="weather-overlay"></div>
                 </div>
-
                 <div id="heroTitle" style="font-weight:700; margin-top:7px; font-size:13.5px;"></div>
                 <div id="heroSub" style="font-size:11px; color:#94A3B8;"></div>
-
                 <div class="feedback-bar">
                     <button type="button" id="feynmanBtn" class="fb-btn">🎓 Проверь меня!</button>
                     <button type="button" id="similarBtn" class="fb-btn">🔄 Похожий пример</button>
                     <button type="button" id="fbGreatBtn" class="fb-btn">🤩 Понятно</button>
                     <button type="button" id="fbUnclearBtn" class="fb-btn">😕 Проще</button>
                 </div>
-
                 <div><div id="statusBadge" class="status-badge"></div></div>
             </div>
             <div style="margin-top:8px;">
@@ -274,11 +245,10 @@
             </div>
         </div>
 
-        <!-- Центральная колонка: Единая школьная доска -->
+        <!-- Центральная колонка: Школьная доска (рисовать можно всегда) -->
         <div class="board-shell">
             <div id="boardStage" class="board-stage">
                 <div id="boardWatermark" class="board-watermark"></div>
-
                 <div class="board-float-actions">
                     <button type="button" id="boardThemeBtn" class="float-btn">⬜ Белая</button>
                     <button type="button" id="gridToggleBtn" class="float-btn"># Клетка</button>
@@ -296,22 +266,23 @@
                     <div id="recessArea"></div>
                 </div>
 
+                <!-- Профиль ученика (только личные данные ученика, без лишней инфы об учителях) -->
                 <div id="profileCard" class="floating-card" style="border-color:#F472B6;">
-                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-                        <strong id="profCardTitle" style="color:#F9A8D4; font-size:13px;">👤 Профиль ученика и достижения</strong>
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                        <strong id="profCardTitle" style="color:#F9A8D4; font-size:13.5px;">👤 Профиль ученика</strong>
                         <button type="button" id="closeProfCardBtn" style="background:transparent; color:#94A3B8; padding:2px 6px;">✕</button>
                     </div>
-                    <div class="welcome-form" style="margin-bottom:8px;">
-                        <input type="text" id="pNameInput" placeholder="Имя">
-                        <input type="text" id="pBdayInput" placeholder="ДД.ММ" maxlength="5" style="text-align:center;">
-                        <select id="pGradeSelect"></select>
+                    <div class="profile-form">
+                        <input type="text" id="pNameInput" class="modern-field" placeholder="Имя">
+                        <select id="pDaySelect" class="modern-field placeholder-shown"></select>
+                        <select id="pMonthSelect" class="modern-field placeholder-shown"></select>
+                        <select id="pGradeSelect" class="modern-field placeholder-shown"></select>
                     </div>
                     <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
                         <button type="button" id="saveProfBtn" style="background:linear-gradient(135deg,#EC4899,#8B5CF6);">💾 Сохранить</button>
                         <button type="button" id="replayBdayBtn" class="pill-btn">🎂 Открытка ДР</button>
                         <span id="profSavedHint" style="font-size:11.5px; color:#A7F3D0;"></span>
                     </div>
-                    <div id="diaryLog" style="margin-top:10px; font-size:12px; color:#CBD5E1; border-top:1px solid #334155; padding-top:8px;"></div>
                 </div>
 
                 <div id="boardContent" class="board-content"></div>
@@ -321,19 +292,18 @@
 
             <div class="board-shelf">
                 <div class="shelf-group">
-                    <button type="button" id="drawToggleBtn" class="tool-btn">✏️ Писать: Выкл</button>
                     <button type="button" id="toolPenBtn" class="tool-btn active">🖊️</button>
                     <button type="button" id="toolMarkerBtn" class="tool-btn">🖍️</button>
                     <button type="button" id="toolLineBtn" class="tool-btn">📏</button>
                     <button type="button" id="toolEraserBtn" class="tool-btn">🧽</button>
                 </div>
                 <div class="shelf-group">
-                    <button type="button" class="color-dot active" data-color="#00F5FF" style="background:#00F5FF;color:#00F5FF;"></button>
-                    <button type="button" class="color-dot" data-color="#D946EF" style="background:#D946EF;color:#D946EF;"></button>
-                    <button type="button" class="color-dot" data-color="#39FF14" style="background:#39FF14;color:#39FF14;"></button>
-                    <button type="button" class="color-dot" data-color="#FFE600" style="background:#FFE600;color:#FFE600;"></button>
-                    <button type="button" class="color-dot" data-color="#1E3A8A" style="background:#1E3A8A;color:#1E3A8A;"></button>
-                    <button type="button" class="color-dot" data-color="#DC2626" style="background:#DC2626;color:#DC2626;"></button>
+                    <button type="button" class="color-dot active" data-color="#00F5FF" style="background:#00F5FF;"></button>
+                    <button type="button" class="color-dot" data-color="#D946EF" style="background:#D946EF;"></button>
+                    <button type="button" class="color-dot" data-color="#39FF14" style="background:#39FF14;"></button>
+                    <button type="button" class="color-dot" data-color="#FFE600" style="background:#FFE600;"></button>
+                    <button type="button" class="color-dot" data-color="#1E3A8A" style="background:#1E3A8A;"></button>
+                    <button type="button" class="color-dot" data-color="#DC2626" style="background:#DC2626;"></button>
                 </div>
                 <div class="shelf-group">
                     <button type="button" id="clearBoardBtn" class="tool-btn">🧹</button>
@@ -374,11 +344,11 @@
             <img id="notebookSketch" class="notebook-sketch" style="display:none;" alt="">
         </div>
     </div>
+
     <script>
         (function () {
             var WORKER_URL = "/api/chat";
             var TTS_URL = "/api/tts";
-
             var SUBJECTS_LIST = [
                 { id: "free", hero: "", skill: false, ru: "🌟 Свободная тема", en: "🌟 Free Topic" },
                 { id: "math", hero: "astra", skill: false, ru: "📐 Математика", en: "📐 Mathematics" },
@@ -398,19 +368,19 @@
             var I18N = {
                 ru: {
                     brand: "⚡ ХРАНИТЕЛИ ЗНАНИЙ", wTitle: "Хранители Знаний",
-                    wSub: "Укажи своё имя, дату рождения и класс — наставник подстроится под твою программу и запомнит прогресс!",
-                    namePh: "Твоё имя", bdayPh: "ДД.ММ", startBtn: "🚀 Начать занятие",
+                    wSub: "Укажи своё имя, дату рождения и класс — наставник подстроится под твою школьную программу и запомнит прогресс!",
+                    namePh: "Твоё имя", dayPh: "День", monthPh: "Месяц", gradePh: "Класс", startBtn: "🚀 Начать занятие",
                     profBtn: "👤 Профиль", bell: "Переменка!", streakSuffix: " дн.",
-                    modes: { school: "📚 Школьный урок", homework: "📝 Разбор ДЗ", ege: "🎯 ОГЭ / ЕГЭ", speaking: "🇬🇧 English Speaking", recess: "☕ Переменка" },
+                    months: ["Январь","Февраль","Март","Апрель","Май","Июнь","Июль","Август","Сентябрь","Октябрь","Ноябрь","Декабрь"],
+                    modes: { school: "📚 Школьный урок", homework: "📝 Разбор ДЗ", ege: "🎯 ОГЭ / ЕГЭ", speaking: "🇺🇸 American English", recess: "☕ Переменка" },
                     grades: ["1 класс","2 класс","3 класс","4 класс","5 класс","6 класс","7 класс","8 класс","9 класс","10 класс","11 класс"],
                     feynman: "🎓 Проверь меня!", similar: "🔄 Похожий пример", great: "🤩 Понятно", unclear: "😕 Проще",
                     talkStart: "🎙️ Голос", talkStop: "⏹️ Стоп",
                     whiteBoard: "⬜ Белая", neonBoard: "🌌 Неон", grid: "# Клетка", check: "🔍 Проверить", chat: "💬 Чат",
-                    drawOff: "✏️ Писать: Выкл", drawOn: "✏️ Писать: Вкл", printBtn: "🖨️ В тетрадь",
-                    chatTitle: "💬 Чат урока", inputPh: "Напиши ответ или вопрос...",
+                    printBtn: "🖨️ В тетрадь", chatTitle: "💬 Чат урока", inputPh: "Напиши ответ или вопрос...",
                     soul: "💬 По душам", chess: "♟️ Шахматы", stretch: "🤸 Разминка", backLesson: "📚 К уроку",
                     bdayHeading: "🎉 С Днём Рождения!", bdayThanks: "🥳 Спасибо, друзья!",
-                    profTitle: "👤 Профиль ученика и дневник", save: "💾 Сохранить", replayBday: "🎂 Открытка ДР",
+                    profTitle: "👤 Профиль ученика", save: "💾 Сохранить", replayBday: "🎂 Открытка ДР",
                     printSheet: "🖨️ Печать в тетрадь", close: "✕ Закрыть",
                     chessModes: { teacher: "🧑‍🏫 С наставником", bot: "🤖 С компьютером", online: "🌍 Онлайн с учеником" },
                     goodGame: "👍 Отличная игра", badPlayer: "👎 Плохой соперник"
@@ -418,18 +388,18 @@
                 en: {
                     brand: "⚡ KNOWLEDGE KEEPERS", wTitle: "Knowledge Keepers",
                     wSub: "Enter your name, birthday, and grade — your mentor will tailor lessons to your school level and remember your progress!",
-                    namePh: "Your name", bdayPh: "DD.MM", startBtn: "🚀 Start Lesson",
+                    namePh: "Your name", dayPh: "Day", monthPh: "Month", gradePh: "Grade", startBtn: "🚀 Start Lesson",
                     profBtn: "👤 Profile", bell: "Recess!", streakSuffix: " d.",
+                    months: ["January","February","March","April","May","June","July","August","September","October","November","December"],
                     modes: { school: "📚 School Lesson", homework: "📝 Homework Help", ege: "🎯 Exam Prep (SAT/ACT)", speaking: "🇷🇺 Russian Speaking", recess: "☕ Recess" },
                     grades: ["Grade 1","Grade 2","Grade 3","Grade 4","Grade 5","Grade 6","Grade 7","Grade 8","Grade 9","Grade 10","Grade 11","Grade 12"],
                     feynman: "🎓 Quiz Me!", similar: "🔄 Similar Example", great: "🤩 Got It", unclear: "😕 Simpler",
                     talkStart: "🎙️ Voice", talkStop: "⏹️ Stop",
                     whiteBoard: "⬜ Whiteboard", neonBoard: "🌌 Neon", grid: "# Grid", check: "🔍 Check Board", chat: "💬 Chat",
-                    drawOff: "✏️ Draw: Off", drawOn: "✏️ Draw: On", printBtn: "🖨️ Notebook",
-                    chatTitle: "💬 Lesson Chat", inputPh: "Type your answer or question...",
+                    printBtn: "🖨️ Notebook", chatTitle: "💬 Lesson Chat", inputPh: "Type your answer or question...",
                     soul: "💬 Friendly Chat", chess: "♟️ Chess", stretch: "🤸 Stretch", backLesson: "📚 Back to Class",
                     bdayHeading: "🎉 Happy Birthday!", bdayThanks: "🥳 Thank you, friends!",
-                    profTitle: "👤 Student Profile & Diary", save: "💾 Save", replayBday: "🎂 Birthday Card",
+                    profTitle: "👤 Student Profile", save: "💾 Save", replayBday: "🎂 Birthday Card",
                     printSheet: "🖨️ Print Notebook", close: "✕ Close",
                     chessModes: { teacher: "🧑‍🏫 With Mentor", bot: "🤖 vs Computer", online: "🌍 Online Student" },
                     goodGame: "👍 Great Game", badPlayer: "👎 Bad Opponent"
@@ -438,24 +408,21 @@
 
             function getMoralCore(lang) {
                 if (lang === "en") {
-                    return "\nStrict Teaching & Board Rules:\n" +
-                        "1. You are a warm, encouraging older friend and mentor. Help the student truly understand the topic without giving away raw answers to copy.\n" +
-                        "2. STRICT SEPARATION:\n" +
-                        "   - Normal conversational text (questions, praise, hints) goes ONLY to Chat and Voice.\n" +
-                        "   - Write examples, rules, formulas, and solution steps onto the board using [ДОСКА: text for board].\n" +
-                        "   - Clear the board before a new problem with [СТЕРЕТЬ_ДОСКУ].\n" +
-                        "   - Draw shapes with [РИСУНОК: triangle | rectangle | circle | axes | arrow].\n" +
-                        "   - Attach topic-relevant magnets only: [ФОРМУЛА: a² + b² = c² | Pythagorean Theorem] or [КАРТИНКА: Isaac Newton | Isaac Newton].\n" +
-                        "3. Save lesson progress at the end with [ПАМЯТЬ: current topic | next topic | ДЗ_ДА or ДЗ_НЕТ]. Reply in English (unless mode is Russian Speaking).";
+                    return "\nCRITICAL LANGUAGE & TEACHING RULES:\n" +
+                        "1. Speak and write 100% in natural American English (unless mode is Russian Speaking). NEVER mix Russian words into English replies.\n" +
+                        "2. You are a warm, encouraging older friend and mentor. Help the student truly understand the topic without giving away raw answers to copy.\n" +
+                        "3. If an image is attached (handwritten board or homework photo), inspect every single line, number, drawing, and symbol carefully and comment specifically on what you see.\n" +
+                        "4. Write examples, rules, and steps onto the board using [ДОСКА: text for board]. Clear board: [СТЕРЕТЬ_ДОСКУ]. Draw shape: [РИСУНОК: triangle | rectangle | circle | axes | arrow].\n" +
+                        "5. Attach topic-relevant magnets: [ФОРМУЛА: a² + b² = c² | Pythagorean Theorem] or [КАРТИНКА: Isaac Newton | Isaac Newton] (use a short 1-3 word English Wikipedia search title).\n" +
+                        "6. Save progress at the end: [ПАМЯТЬ: current topic | next topic | ДЗ_ДА or ДЗ_НЕТ].";
                 }
-                return "\nПравила общения и разграничения ЧАТА и ДОСКИ:\n" +
-                    "1. Ты тёплый старший друг и наставник. Помогай ученику понять материал и улучшить оценки, не давая просто списывать.\n" +
-                    "2. СТРОГОЕ РАЗДЕЛЕНИЕ:\n" +
-                    "   - Обычный разговор (вопросы, похвала, подсказки) идёт ТОЛЬКО в чат и озвучивается голосом.\n" +
-                    "   - Примеры, правила и шаги решения записывай на доску тегом [ДОСКА: текст для доски].\n" +
-                    "   - Очистить доску перед новой задачей: [СТЕРЕТЬ_ДОСКУ]. Нарисовать фигуру: [РИСУНОК: треугольник | прямоугольник | круг | оси | стрелка].\n" +
-                    "   - Магниты строго по теме: [ФОРМУЛА: a² + b² = c² | Теорема Пифагора] или [КАРТИНКА: А.С. Пушкин | А.С. Пушкин].\n" +
-                    "3. В конце ответа сохраняй прогресс: [ПАМЯТЬ: текущая тема | следующая тема | ДЗ_ДА или ДЗ_НЕТ]. Отвечай на русском (кроме режима English Speaking).";
+                return "\nПРАВИЛА ЯЗЫКА, ДОСКИ И ОБЩЕНИЯ:\n" +
+                    "1. Отвечай строго на русском языке (кроме режима American English). Не смешивай языки без необходимости.\n" +
+                    "2. Ты тёплый старший друг и наставник. Помогай ученику понять материал и улучшить оценки, не давая просто списывать.\n" +
+                    "3. Если прикреплено изображение (снимок доски или фото тетради из чата), внимательно рассмотри каждую цифру, букву, формулу и рисунок на картинке и подробно разбери написанное учеником.\n" +
+                    "4. Примеры, правила и шаги решения записывай на доску тегом [ДОСКА: текст для доски]. Очистить доску: [СТЕРЕТЬ_ДОСКУ]. Нарисовать фигуру: [РИСУНОК: треугольник | прямоугольник | круг | оси | стрелка].\n" +
+                    "5. Магниты строго по теме: [ФОРМУЛА: a² + b² = c² | Теорема Пифагора] или [КАРТИНКА: Александр Пушкин | А.С. Пушкин] (для картинки пиши точное название статьи Википедии из 1-3 слов).\n" +
+                    "6. В конце ответа сохраняй прогресс: [ПАМЯТЬ: текущая тема | следующая тема | ДЗ_ДА или ДЗ_НЕТ].";
             }
 
             var heroes = {
@@ -473,9 +440,9 @@
                 },
                 nova: {
                     ru: { name: "Нова — Природа и быт", sub: "Биология • Химия • География • Кулинария", ready: "С интересом ждёт", greet: "Добро пожаловать! Я Нова. Что интересного изучим сегодня?", wish: "С Днём Рождения! Пусть любопытство всегда ведёт тебя к удивительным открытиям!" },
-                    en: { name: "Nova — Nature & Life Skills", sub: "Biology • Chemistry • Geography • Cooking", ready: "Curious & ready", greet: "Welcome! I'm Nova. What fascinating part of nature or life skills shall we explore today?", wish: "Happy Birthday! May your curiosity always guide you to wonderful discoveries!" },
+                    en: { name: "Nova — Nature & Life Skills", sub: "Biology • Chemistry • Geography • Cooking", ready: "Curious & ready", greet: "Welcome! I'm Nova. What fascinating part of nature or life skills shall we explore today?", wish: "Happy Birthday! May your curiosity always lead you to amazing discoveries!" },
                     video: "nova.mp4", image: "nova.png", voice: "Kore",
-                    persona: "You are Nova, a 21-year-old explorer and mentor in Biology, Chemistry, Geography, Cooking, and Hygiene."
+                    persona: "You are Nova, a warm 23-year-old mentor in Biology, Chemistry, Geography, and Life Skills."
                 },
                 zet: {
                     ru: { name: "Зет — IT, История и ОГЭ/ЕГЭ", sub: "Информатика • История • Обществознание", ready: "Готов помочь", greet: "Приветствую! Я Зет. Назови тему или задачу — разложим всё по полочкам!", wish: "С Днём Рождения! Желаю уверенности в своих силах и больших побед!" },
@@ -490,24 +457,23 @@
                     persona: "You are Leo, a 26-year-old practical mentor in Safety, First Aid, and Basic Home Repair."
                 }
             };
+
             var OUTFIT_COLORS = ["#38BDF8", "#34D399", "#F472B6", "#FBBF24", "#A78BFA", "#FB7185", "#2DD4BF"];
             var currentLang = "ru", currentHero = "astra", currentSubjectId = "free", activeRecessTab = "soul";
-            var isWhiteBoard = false, drawEnabled = false, drawTool = "pen", drawColor = "#00F5FF";
+            var isWhiteBoard = false, drawTool = "pen", drawColor = "#00F5FF";
             var isDrawing = false, lineStart = null, lineSnapshot = null, pendingPhotoBase64 = null;
             var currentAudio = null, lipAnimFrame = null, unreadCount = 0, speechRate = 1.0;
-            var isConversationActive = false, silenceCount = 0, idleRockTimer = null, isSending = false;
+            var isConversationActive = false, silenceCount = 0, isSending = false;
             var sessionStarted = false, LESSON_SECONDS = 45 * 60, secLeft = LESSON_SECONDS, bellRung = false;
 
             var workspace = document.getElementById("workspace"), boardStage = document.getElementById("boardStage");
             var boardContent = document.getElementById("boardContent"), magnetLayer = document.getElementById("magnetLayer");
             var drawCanvas = document.getElementById("drawCanvas"), dCtx = drawCanvas.getContext("2d", { willReadFrequently: true });
             var chatMessages = document.getElementById("chatMessages"), unreadDot = document.getElementById("unreadDot");
-            var avatarContainer = document.getElementById("avatarContainer"), avatarStage = document.getElementById("avatarStage");
+            var avatarContainer = document.getElementById("avatarContainer");
             var heroVideo = document.getElementById("heroVideo"), heroImg = document.getElementById("heroImg"), heroCanvas = document.getElementById("heroCanvas");
             var lipOverlay = document.getElementById("lipOverlay"), statusBadge = document.getElementById("statusBadge");
             var propBadge = document.getElementById("propBadge"), talkToggleBtn = document.getElementById("talkToggleBtn");
-
-            /* Дата сегодняшнего дня и ежедневная очистка диалогов в 23:59 */
             function getTodayKey() {
                 var d = new Date();
                 return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
@@ -517,9 +483,8 @@
 
             function loadDailyChats() {
                 var raw = JSON.parse(localStorage.getItem("hz_daily_chats") || "null");
-                if (raw && raw.day === getTodayKey() && raw.chats) {
-                    perHeroChats = raw.chats;
-                } else {
+                if (raw && raw.day === getTodayKey() && raw.chats) perHeroChats = raw.chats;
+                else {
                     perHeroChats = { astra: [], kai: [], nova: [], zet: [], leo: [] };
                     localStorage.setItem("hz_daily_chats", JSON.stringify({ day: getTodayKey(), chats: perHeroChats }));
                 }
@@ -529,7 +494,6 @@
             }
             loadDailyChats();
 
-            /* Трекер серий занятий (Streak) и дневник */
             function updateStreak() {
                 var today = getTodayKey();
                 var st = JSON.parse(localStorage.getItem("hz_streak") || '{"count":0,"lastDay":""}');
@@ -559,20 +523,18 @@
                 if (currentLang === "en") {
                     var msgEn = "Welcome back, " + nm + "! Last time (" + mem.date + ") we covered \"" + mem.lastTopic + "\". ";
                     if (mem.didHomework) msgEn += "How did your homework go at school — what grade did you get? ";
-                    if (mem.nextTopic && mem.nextTopic !== "none") msgEn += "Shall we move on to \"" + mem.nextTopic + "\" today?";
+                    if (mem.nextTopic && mem.nextTopic !== "none" && mem.nextTopic !== "нет") msgEn += "Shall we move on to \"" + mem.nextTopic + "\" today?";
                     return msgEn;
                 }
                 var msgRu = "С возвращением, " + nm + "! В прошлый раз (" + mem.date + ") мы разбирали тему «" + mem.lastTopic + "». ";
                 if (mem.didHomework) msgRu += "Кстати, мы тогда делали ДЗ — как его проверили в школе, какую оценку поставили? ";
-                if (mem.nextTopic && mem.nextTopic !== "нет") msgRu += "Предлагаю сегодня двинуться дальше и разобрать тему «" + mem.nextTopic + "». Начнём?";
+                if (mem.nextTopic && mem.nextTopic !== "нет" && mem.nextTopic !== "none") msgRu += "Предлагаю сегодня двинуться дальше и разобрать тему «" + mem.nextTopic + "». Начнём?";
                 return msgRu;
             }
 
-            /* Личный чат каждого учителя без дублей и смешивания */
             function renderActiveHeroChat() {
                 chatMessages.innerHTML = "";
-                var list = perHeroChats[currentHero] || [];
-                list.forEach(function (m) {
+                (perHeroChats[currentHero] || []).forEach(function (m) {
                     var div = document.createElement("div");
                     div.className = "msg-bubble " + (m.role === "assistant" ? "msg-teacher" : "msg-student");
                     if (m.image) {
@@ -589,7 +551,6 @@
                 });
                 chatMessages.scrollTop = chatMessages.scrollHeight;
             }
-
             function pushChatMessage(heroKey, role, text, photoDataUrl) {
                 if (!text && !photoDataUrl) return;
                 if (!perHeroChats[heroKey]) perHeroChats[heroKey] = [];
@@ -599,13 +560,10 @@
                 if (heroKey === currentHero) {
                     renderActiveHeroChat();
                     if (role === "assistant" && workspace.classList.contains("chat-hidden")) {
-                        unreadCount++;
-                        unreadDot.innerText = unreadCount;
-                        unreadDot.classList.add("active");
+                        unreadCount++; unreadDot.innerText = unreadCount; unreadDot.classList.add("active");
                     }
                 }
             }
-
             function toggleChatPanel() {
                 var willHide = !workspace.classList.contains("chat-hidden");
                 workspace.classList.toggle("chat-hidden", willHide);
@@ -615,7 +573,6 @@
             document.getElementById("toggleChatBtn").onclick = toggleChatPanel;
             document.getElementById("closeChatBtn").onclick = toggleChatPanel;
 
-            /* Сжатие фото ДЗ перед отправкой */
             function compressImageFile(file, callback) {
                 var reader = new FileReader();
                 reader.onload = function (ev) {
@@ -634,7 +591,6 @@
                 };
                 reader.readAsDataURL(file);
             }
-
             var photoFileInput = document.getElementById("photoFileInput");
             document.getElementById("attachPhotoBtn").onclick = function () { photoFileInput.click(); };
             photoFileInput.onchange = function () {
@@ -651,10 +607,10 @@
                 pendingPhotoBase64 = null;
                 document.getElementById("photoPreviewBar").classList.remove("active");
             };
+
             function playSchoolBellSound() {
                 try {
-                    var AudioCtx = window.AudioContext || window.webkitAudioContext;
-                    var ctx = new AudioCtx();
+                    var AudioCtx = window.AudioContext || window.webkitAudioContext, ctx = new AudioCtx();
                     [880, 1108.73, 1318.51, 1760].forEach(function (freq, idx) {
                         var osc = ctx.createOscillator(), gain = ctx.createGain();
                         osc.type = "sine"; osc.frequency.setValueAtTime(freq, ctx.currentTime + idx * 0.22);
@@ -666,21 +622,17 @@
                     });
                 } catch (e) {}
             }
-
             setInterval(function () {
                 var now = new Date(), today = getTodayKey();
                 if ((now.getHours() === 23 && now.getMinutes() === 59) || today !== activeDayKey) {
                     activeDayKey = today;
                     perHeroChats = { astra: [], kai: [], nova: [], zet: [], leo: [] };
-                    saveDailyChats();
-                    renderActiveHeroChat();
+                    saveDailyChats(); renderActiveHeroChat();
                 }
                 if (!sessionStarted || document.getElementById("modeSelect").value === "recess") return;
                 if (secLeft > 0) {
                     secLeft--;
-                    var m = String(Math.floor(secLeft / 60)).padStart(2, "0");
-                    var s = String(secLeft % 60).padStart(2, "0");
-                    document.getElementById("timerText").innerText = m + ":" + s;
+                    document.getElementById("timerText").innerText = String(Math.floor(secLeft / 60)).padStart(2, "0") + ":" + String(secLeft % 60).padStart(2, "0");
                     document.getElementById("timerRing").style.setProperty("--prog", Math.round((secLeft / LESSON_SECONDS) * 100) + "%");
                     if (secLeft === 0 && !bellRung) {
                         bellRung = true;
@@ -690,15 +642,13 @@
                         var restMsg = currentLang === "en"
                             ? "🔔 The school bell just rang — 45 minutes are up! You did great. Let's take a recess and rest!"
                             : "🔔 Прозвенел звонок — 45 минут пролетели! Ты отлично поработал. Давай сделаем переменку и отдохнём!";
-                        pushChatMessage(currentHero, "assistant", restMsg);
-                        speakText(restMsg);
+                        pushChatMessage(currentHero, "assistant", restMsg); speakText(restMsg);
                     }
                 }
             }, 1000);
 
             document.getElementById("bellAlert").onclick = function () {
-                document.getElementById("modeSelect").value = "recess";
-                document.getElementById("modeSelect").onchange();
+                document.getElementById("modeSelect").value = "recess"; document.getElementById("modeSelect").onchange();
             };
 
             function resizeDrawCanvas() {
@@ -727,13 +677,6 @@
             document.getElementById("gridToggleBtn").onclick = function () {
                 boardStage.classList.toggle("grid-active");
                 this.classList.toggle("active");
-            };
-
-            document.getElementById("drawToggleBtn").onclick = function () {
-                drawEnabled = !drawEnabled;
-                boardStage.classList.toggle("draw-active", drawEnabled);
-                this.classList.toggle("active", drawEnabled);
-                this.innerText = drawEnabled ? I18N[currentLang].drawOn : I18N[currentLang].drawOff;
             };
 
             function setActiveTool(toolName, btnId) {
@@ -767,8 +710,8 @@
                 dCtx.strokeStyle = drawColor;
                 dCtx.shadowColor = isWhiteBoard ? "transparent" : drawColor;
                 dCtx.shadowBlur = isWhiteBoard ? 0 : (drawTool === "marker" ? 4 : 2);
-                dCtx.lineWidth = drawTool === "marker" ? 4.5 : 2.2;
-                dCtx.globalAlpha = drawTool === "marker" ? 0.55 : 0.98;
+                dCtx.lineWidth = drawTool === "marker" ? 4.5 : 2.6;
+                dCtx.globalAlpha = drawTool === "marker" ? 0.55 : 1;
             }
 
             function getCanvasPos(e) {
@@ -776,13 +719,12 @@
                 return { x: t.clientX - rect.left, y: t.clientY - rect.top };
             }
             drawCanvas.addEventListener("pointerdown", function (e) {
-                if (!drawEnabled) return;
                 isDrawing = true; var p = getCanvasPos(e); applyStrokeStyle();
                 if (drawTool === "line") { lineStart = p; lineSnapshot = dCtx.getImageData(0, 0, drawCanvas.width, drawCanvas.height); }
                 else { dCtx.beginPath(); dCtx.moveTo(p.x, p.y); }
             });
             drawCanvas.addEventListener("pointermove", function (e) {
-                if (!isDrawing || !drawEnabled) return;
+                if (!isDrawing) return;
                 var p = getCanvasPos(e); applyStrokeStyle();
                 if (drawTool === "line" && lineStart && lineSnapshot) {
                     dCtx.putImageData(lineSnapshot, 0, 0); dCtx.beginPath(); dCtx.moveTo(lineStart.x, lineStart.y); dCtx.lineTo(p.x, p.y); dCtx.stroke();
@@ -793,31 +735,43 @@
                 dCtx.globalCompositeOperation = "source-over"; dCtx.shadowBlur = 0;
             });
 
-            /* Контрастный снимок доски на плотном белом фоне, чтобы учитель чётко читал почерк ученика */
+            /* Контрастный снимок доски: тёмные линии на белом фоне, чтобы учитель чётко видел даже светлый неон */
             function getHighContrastBoardSnapshot() {
+                var w = drawCanvas.width || 780, h = drawCanvas.height || 540;
+                var raw = dCtx.getImageData(0, 0, w, h), data = raw.data;
+                var inkCanvas = document.createElement("canvas");
+                inkCanvas.width = w; inkCanvas.height = h;
+                var iCtx = inkCanvas.getContext("2d");
+                var outImg = iCtx.createImageData(w, h);
+                for (var i = 0; i < data.length; i += 4) {
+                    var a = data[i + 3];
+                    if (a > 20) {
+                        outImg.data[i] = 15; outImg.data[i + 1] = 23; outImg.data[i + 2] = 42; outImg.data[i + 3] = Math.min(255, a * 2);
+                    }
+                }
+                iCtx.putImageData(outImg, 0, 0);
+
                 var tmp = document.createElement("canvas");
-                tmp.width = drawCanvas.width || 780;
-                tmp.height = drawCanvas.height || 540;
+                tmp.width = w; tmp.height = h;
                 var tCtx = tmp.getContext("2d");
                 tCtx.fillStyle = "#FFFFFF";
-                tCtx.fillRect(0, 0, tmp.width, tmp.height);
+                tCtx.fillRect(0, 0, w, h);
                 if (boardContent.innerText.trim()) {
                     tCtx.fillStyle = "#1E3A8A";
-                    tCtx.font = "18px Segoe UI, sans-serif";
-                    boardContent.innerText.split("\n").forEach(function (line, i) {
-                        tCtx.fillText(line, 20, 35 + i * 24);
+                    tCtx.font = "bold 18px Segoe UI, sans-serif";
+                    boardContent.innerText.split("\n").forEach(function (line, idx) {
+                        tCtx.fillText(line, 20, 35 + idx * 24);
                     });
                 }
-                tCtx.drawImage(drawCanvas, 0, 0);
+                tCtx.drawImage(inkCanvas, 0, 0);
                 return tmp.toDataURL("image/png");
             }
-
             function teacherDrawShape(shapeName) {
                 var w = drawCanvas.width, h = drawCanvas.height, cx = w * 0.65, cy = h * 0.52;
                 dCtx.save();
                 dCtx.globalCompositeOperation = "source-over";
                 dCtx.strokeStyle = isWhiteBoard ? "#DC2626" : "#38BDF8";
-                dCtx.lineWidth = 2.2; dCtx.beginPath();
+                dCtx.lineWidth = 2.4; dCtx.beginPath();
                 var s = shapeName.toLowerCase();
                 if (s.indexOf("треугольник") !== -1 || s.indexOf("triangle") !== -1) {
                     dCtx.moveTo(cx, cy - 65); dCtx.lineTo(cx - 75, cy + 55); dCtx.lineTo(cx + 75, cy + 55); dCtx.closePath();
@@ -837,11 +791,20 @@
             }
 
             function attachDraggableMagnet(card) {
-                card.style.left = Math.max(20, (boardStage.clientWidth - 240)) + "px";
-                card.style.top = (50 + magnetLayer.children.length * 42) + "px";
+                card.style.left = Math.max(20, (boardStage.clientWidth - 250)) + "px";
+                card.style.top = (52 + magnetLayer.children.length * 46) + "px";
+                var closeBtn = document.createElement("button");
+                closeBtn.type = "button"; closeBtn.className = "magnet-close"; closeBtn.innerText = "✕";
+                closeBtn.onclick = function (e) { e.stopPropagation(); card.remove(); };
+                card.appendChild(closeBtn);
+
                 var drag = false, ox = 0, oy = 0;
-                card.addEventListener("pointerdown", function (e) { drag = true; ox = e.clientX - card.offsetLeft; oy = e.clientY - card.offsetTop; e.stopPropagation(); });
-                window.addEventListener("pointermove", function (e) { if (drag) { card.style.left = (e.clientX - ox) + "px"; card.style.top = (e.clientY - oy) + "px"; } });
+                card.addEventListener("pointerdown", function (e) {
+                    drag = true; ox = e.clientX - card.offsetLeft; oy = e.clientY - card.offsetTop; e.stopPropagation();
+                });
+                window.addEventListener("pointermove", function (e) {
+                    if (drag) { card.style.left = (e.clientX - ox) + "px"; card.style.top = (e.clientY - oy) + "px"; }
+                });
                 window.addEventListener("pointerup", function () { drag = false; });
                 magnetLayer.appendChild(card);
             }
@@ -857,23 +820,30 @@
 
             async function spawnWikiImageMagnet(query, caption) {
                 try {
-                    var langSub = currentLang === "en" ? "en" : "ru";
-                    var url = "https://" + langSub + ".wikipedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrsearch=" + encodeURIComponent(query) + "&gsrlimit=1&prop=pageimages&piprop=thumbnail&pithumbsize=320";
+                    var cleanQ = query.replace(/["«»()]/g, "").trim();
+                    if (!cleanQ) return;
+                    var langSub = /[а-яё]/i.test(cleanQ) ? "ru" : "en";
+                    var url = "https://" + langSub + ".wikipedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrsearch=" + encodeURIComponent(cleanQ) + "&gsrlimit=3&prop=pageimages&piprop=thumbnail&pithumbsize=320";
                     var res = await fetch(url), data = await res.json();
                     var pages = data && data.query && data.query.pages;
                     if (!pages) return;
-                    var thumb = pages[Object.keys(pages)[0]] && pages[Object.keys(pages)[0]].thumbnail && pages[Object.keys(pages)[0]].thumbnail.source;
+                    var keys = Object.keys(pages).sort(function (a, b) { return (pages[a].index || 99) - (pages[b].index || 99); });
+                    var thumb = null;
+                    for (var i = 0; i < keys.length; i++) {
+                        if (pages[keys[i]].thumbnail && pages[keys[i]].thumbnail.source) {
+                            thumb = pages[keys[i]].thumbnail.source; break;
+                        }
+                    }
                     if (!thumb) return;
                     var card = document.createElement("div"); card.className = "magnet-card";
                     var pin = document.createElement("div"); pin.className = "magnet-pin";
                     var img = document.createElement("img"); img.className = "magnet-img"; img.src = thumb;
-                    var cEl = document.createElement("div"); cEl.className = "magnet-caption"; cEl.innerText = caption;
+                    var cEl = document.createElement("div"); cEl.className = "magnet-caption"; cEl.innerText = caption || cleanQ;
                     card.appendChild(pin); card.appendChild(img); card.appendChild(cEl);
                     attachDraggableMagnet(card);
                 } catch (e) {}
             }
 
-            /* Печать на школьный тетрадный лист (165 x 205 мм) */
             document.getElementById("openNotebookBtn").onclick = function () {
                 var d = new Date();
                 var subjObj = SUBJECTS_LIST.find(function (s) { return s.id === currentSubjectId; }) || SUBJECTS_LIST[0];
@@ -890,14 +860,15 @@
             document.getElementById("closeNotebookBtn").onclick = function () { document.getElementById("notebookModal").classList.remove("active"); };
             document.getElementById("printSheetBtn").onclick = function () { window.print(); };
 
-            /* Проверка доски, Метод Фейнмана и Похожий пример */
             document.getElementById("checkBoardBtn").onclick = function () {
                 var snap = getHighContrastBoardSnapshot();
                 var label = currentLang === "en" ? "🔍 Please check my work on the board!" : "🔍 Проверь моё решение на доске!";
                 pushChatMessage(currentHero, "user", label);
-                sendMessage("Student asks to check the handwritten work on the board image. Read the handwriting carefully, praise what is right, and explain any mistake clearly.", false, snap);
+                var promptCheck = currentLang === "en"
+                    ? "[BOARD IMAGE ATTACHED] Look closely at the attached image of the student's board. Read every handwritten number, letter, formula, or drawing on it. Tell the student specifically what they wrote/drew, praise what is right, and gently explain any mistakes."
+                    : "[ПРИКРЕПЛЕНО ИЗОБРАЖЕНИЕ ДОСКИ] Внимательно посмотри на прикреплённый снимок школьной доски ученика. Прочитай все рукописные цифры, буквы, формулы и чертежи на картинке. Обязательно назови, что именно написано или начерчено на доске, похвали за правильное и мягко объясни, если есть ошибка.";
+                sendMessage(promptCheck, false, snap);
             };
-
             document.getElementById("feynmanBtn").onclick = function () {
                 var label = currentLang === "en" ? "🎓 Quiz me! I'll explain the topic in my own words." : "🎓 Проверь меня! Я объясню тему своими словами.";
                 pushChatMessage(currentHero, "user", label);
@@ -965,14 +936,24 @@
                 var memHint = mem ? ("\nPast lesson memory: topic=" + mem.lastTopic + ", next=" + mem.nextTopic + ", didHomework=" + mem.didHomework + ".") : "";
 
                 setAvatarState("thinking", currentLang === "en" ? "Thinking..." : "Думает...");
-                var historySlice = (perHeroChats[targetHero] || []).slice(-10);
+                var historySlice = (perHeroChats[targetHero] || []).slice(-10).map(function (m) {
+                    return { role: m.role, content: m.content };
+                });
+                if (imageBase64 && historySlice.length > 0) {
+                    historySlice[historySlice.length - 1].content = userText;
+                }
                 var sysPrompt = h.persona + getMoralCore(currentLang) + cond.promptAdd + profHint + memHint + "\nSubject: " + subjObj[currentLang] + ". Mode: " + mode + ".";
 
                 try {
                     var res = await fetch(WORKER_URL, {
                         method: "POST",
                         headers: { "Content-Type": "application/json" },
-                        body: JSON.stringify({ systemPrompt: sysPrompt, messages: historySlice, image: imageBase64 || null })
+                        body: JSON.stringify({
+                            systemPrompt: sysPrompt,
+                            messages: historySlice,
+                            image: imageBase64 || null,
+                            image_url: imageBase64 || null
+                        })
                     });
                     var data = await res.json();
                     var reply = (data && data.reply) ? data.reply : (currentLang === "en" ? "Let's solve this step by step!" : "Давай разберём это по шагам!");
@@ -993,26 +974,26 @@
                 var photoToSend = pendingPhotoBase64;
                 inp.value = ""; pendingPhotoBase64 = null;
                 document.getElementById("photoPreviewBar").classList.remove("active");
-                pushChatMessage(currentHero, "user", val || "📎 Photo", photoToSend);
-                sendMessage(val || "Help me understand this homework photo.", false, photoToSend);
+                pushChatMessage(currentHero, "user", val || (currentLang === "en" ? "📎 Photo attached" : "📎 Фото прикреплено"), photoToSend);
+                var promptToSend = photoToSend
+                    ? ((currentLang === "en"
+                        ? "[IMAGE ATTACHED IN CHAT] Carefully examine the attached photo and respond to the student's message: "
+                        : "[К СООБЩЕНИЮ ПРИКРЕПЛЕНО ФОТО] Внимательно изучи прикреплённую картинку/фотографию и ответь на запрос ученика: ") + (val || (currentLang === "en" ? "What is shown in this picture? Help me with it." : "Что изображено на этой картинке? Помоги разобраться.")))
+                    : val;
+                sendMessage(promptToSend, false, photoToSend);
             };
             document.getElementById("textInput").addEventListener("keydown", function (e) {
                 if (e.key === "Enter") document.getElementById("sendTextBtn").click();
             });
+
             function showProp(text, durationMs) {
                 propBadge.innerText = text; propBadge.classList.add("active");
                 if (durationMs) setTimeout(function () { propBadge.classList.remove("active"); }, durationMs);
             }
-
-            function resetIdleRockTimer() {
-                clearTimeout(idleRockTimer);
-            }
-
             function updateTalkButtonUI() {
                 talkToggleBtn.classList.toggle("active-call", isConversationActive);
                 talkToggleBtn.innerText = isConversationActive ? I18N[currentLang].talkStop : I18N[currentLang].talkStart;
             }
-
             function setAvatarState(state, text) {
                 avatarContainer.classList.remove("state-speaking", "state-listening", "state-thinking");
                 if (state) avatarContainer.classList.add("state-" + state);
@@ -1034,7 +1015,6 @@
                     if (heroVideo.style.display !== "none") heroVideo.pause();
                 }
             }
-
             function getDailyHeroCondition(heroKey) {
                 var dayIdx = new Date().getDay();
                 var color = OUTFIT_COLORS[(dayIdx + heroKey.length) % OUTFIT_COLORS.length];
@@ -1045,8 +1025,6 @@
                 if (month === 11 || month === 0 || month === 1) weatherEl.classList.add("weather-winter");
                 else if (dayIdx === 3 || dayIdx === 6) weatherEl.classList.add("weather-rain");
                 return { promptAdd: "" };
-            }
-
             function drawFallbackAvatar(heroKey) {
                 heroVideo.style.display = "none"; heroImg.style.display = "none"; heroCanvas.style.display = "block";
                 var ctx = heroCanvas.getContext("2d");
@@ -1075,13 +1053,10 @@
                     };
                     heroImg.src = h.image || (baseName + ".png");
                 }
-
                 if (h.video) {
                     heroImg.style.display = "none"; heroVideo.style.display = "block"; heroVideo.src = h.video;
                     heroVideo.onerror = function () { tryLoadImage(heroKey); };
-                } else {
-                    tryLoadImage(heroKey);
-                }
+                } else tryLoadImage(heroKey);
             }
 
             document.getElementById("speedBtn").onclick = function () {
@@ -1094,13 +1069,11 @@
                 if ("speechSynthesis" in window) { try { window.speechSynthesis.cancel(); } catch (e) {} }
                 setAvatarState(null, heroes[currentHero][currentLang].ready);
             }
-
             function onTeacherFinishSpeaking() {
                 currentAudio = null;
                 if (isConversationActive) startListeningCycle();
                 else setAvatarState(null, heroes[currentHero][currentLang].ready);
             }
-
             async function speakText(text, onDoneCallback) {
                 stopAudio();
                 var cleanText = text.replace(/\[[^\]]+\]/g, "").replace(/[*#_`]/g, "").trim();
@@ -1126,6 +1099,7 @@
                     } else setTimeout(finishFn, Math.min(4000, cleanText.length * 45));
                 }
             }
+
             var recognition = null, silenceTimer = null, isRec = false, heardSpeech = false;
             var SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
             if (SpeechRec) {
@@ -1162,11 +1136,8 @@
                     }
                 };
             }
-
             function startListeningCycle() {
-                if (!recognition) {
-                    isConversationActive = false; updateTalkButtonUI(); return;
-                }
+                if (!recognition) { isConversationActive = false; updateTalkButtonUI(); return; }
                 if (isRec) return;
                 recognition.lang = currentLang === "en" ? "en-US" : "ru-RU";
                 heardSpeech = false; isRec = true;
@@ -1174,7 +1145,6 @@
                 try { recognition.start(); } catch (e) {}
                 silenceTimer = setTimeout(function () { if (isRec) recognition.stop(); }, 5000);
             }
-
             talkToggleBtn.onclick = function () {
                 if (isConversationActive) {
                     isConversationActive = false; silenceCount = 0; updateTalkButtonUI();
@@ -1196,8 +1166,63 @@
                 pushChatMessage(currentHero, "user", txt);
                 sendMessage("It is a bit unclear. Please explain simpler and show an example on the board.", false);
             };
+            function populateStudentSelects() {
+                var t = I18N[currentLang];
+                ["wDaySelect", "pDaySelect"].forEach(function (id) {
+                    var sel = document.getElementById(id), prev = sel.value;
+                    sel.innerHTML = "";
+                    var ph = document.createElement("option");
+                    ph.value = ""; ph.innerText = t.dayPh; ph.disabled = true; ph.selected = !prev;
+                    sel.appendChild(ph);
+                    for (var d = 1; d <= 31; d++) {
+                        var opt = document.createElement("option");
+                        opt.value = String(d).padStart(2, "0");
+                        opt.innerText = String(d);
+                        sel.appendChild(opt);
+                    }
+                    if (prev) sel.value = prev;
+                    sel.classList.toggle("placeholder-shown", !sel.value);
+                });
 
-            /* Применение выбранного языка (RU / EN) ко всему интерфейсу и классам */
+                ["wMonthSelect", "pMonthSelect"].forEach(function (id) {
+                    var sel = document.getElementById(id), prev = sel.value;
+                    sel.innerHTML = "";
+                    var ph = document.createElement("option");
+                    ph.value = ""; ph.innerText = t.monthPh; ph.disabled = true; ph.selected = !prev;
+                    sel.appendChild(ph);
+                    t.months.forEach(function (mName, i) {
+                        var opt = document.createElement("option");
+                        opt.value = String(i + 1).padStart(2, "0");
+                        opt.innerText = mName;
+                        sel.appendChild(opt);
+                    });
+                    if (prev) sel.value = prev;
+                    sel.classList.toggle("placeholder-shown", !sel.value);
+                });
+
+                ["wGradeSelect", "pGradeSelect"].forEach(function (id) {
+                    var sel = document.getElementById(id), prev = sel.value;
+                    sel.innerHTML = "";
+                    var ph = document.createElement("option");
+                    ph.value = ""; ph.innerText = t.gradePh; ph.disabled = true; ph.selected = !prev;
+                    sel.appendChild(ph);
+                    t.grades.forEach(function (gLabel, i) {
+                        var opt = document.createElement("option");
+                        opt.value = String(i + 1);
+                        opt.innerText = gLabel;
+                        sel.appendChild(opt);
+                    });
+                    if (prev) sel.value = prev;
+                    sel.classList.toggle("placeholder-shown", !sel.value);
+                });
+            }
+
+            ["wDaySelect", "pDaySelect", "wMonthSelect", "pMonthSelect", "wGradeSelect", "pGradeSelect"].forEach(function (id) {
+                document.getElementById(id).addEventListener("change", function () {
+                    this.classList.toggle("placeholder-shown", !this.value);
+                });
+            });
+
             function applyLanguage(lang) {
                 currentLang = lang;
                 var t = I18N[lang];
@@ -1206,7 +1231,7 @@
                 document.getElementById("wTitle").innerText = t.wTitle;
                 document.getElementById("wSub").innerText = t.wSub;
                 document.getElementById("wNameInput").placeholder = t.namePh;
-                document.getElementById("wBdayInput").placeholder = t.bdayPh;
+                document.getElementById("pNameInput").placeholder = t.namePh;
                 document.getElementById("startSessionBtn").innerText = t.startBtn;
                 document.getElementById("profileBtn").innerText = t.profBtn;
                 document.getElementById("bellText").innerText = t.bell;
@@ -1217,7 +1242,6 @@
                 document.getElementById("boardThemeBtn").innerText = isWhiteBoard ? t.neonBoard : t.whiteBoard;
                 document.getElementById("gridToggleBtn").innerText = t.grid;
                 document.getElementById("checkBoardBtn").innerText = t.check;
-                document.getElementById("drawToggleBtn").innerText = drawEnabled ? t.drawOn : t.drawOff;
                 document.getElementById("openNotebookBtn").innerText = t.printBtn;
                 document.getElementById("chatHeaderTitle").innerText = t.chatTitle;
                 document.getElementById("textInput").placeholder = t.inputPh;
@@ -1238,19 +1262,8 @@
                     : { astra: "✨ Астра", kai: "🌊 Кай", nova: "🔮 Нова", zet: "⚡ Зет", leo: "🧭 Лео" };
                 document.querySelectorAll(".hero-tab").forEach(function (tab) { tab.innerText = heroNames[tab.dataset.hero]; });
 
-                /* Заполнение классов (1-11 для РФ / Grade 1-12 для США) */
-                ["wGradeSelect", "pGradeSelect"].forEach(function (selId) {
-                    var sel = document.getElementById(selId), prevVal = sel.value;
-                    sel.innerHTML = "";
-                    t.grades.forEach(function (gLabel, i) {
-                        var opt = document.createElement("option");
-                        opt.value = String(i + 1); opt.innerText = gLabel;
-                        sel.appendChild(opt);
-                    });
-                    if (prevVal) sel.value = prevVal;
-                });
+                populateStudentSelects();
 
-                /* Режимы урока (зеркальный выбор English Speaking / Russian Speaking) */
                 var modeSel = document.getElementById("modeSelect"), curMode = modeSel.value || "school";
                 modeSel.innerHTML = "";
                 Object.keys(t.modes).forEach(function (mKey) {
@@ -1264,6 +1277,17 @@
                 loadHeroMedia(currentHero);
                 updateStreak();
                 updateTalkButtonUI();
+                setAvatarState(null, heroes[currentHero][currentLang].ready);
+
+                if (sessionStarted) {
+                    var list = perHeroChats[currentHero] || [];
+                    if (list.length === 1 && list[0].role === "assistant") {
+                        perHeroChats[currentHero] = [];
+                        var freshGreet = buildWelcomeGreeting(currentHero);
+                        pushChatMessage(currentHero, "assistant", freshGreet);
+                        speakText(freshGreet);
+                    }
+                }
             }
 
             document.querySelectorAll(".lang-btn").forEach(function (btn) {
@@ -1345,11 +1369,11 @@
             var PIECE_NAMES_RU = { p:"пешкой", n:"конём", b:"слоном", r:"ладьёй", q:"ферзём", k:"королём" };
             var PIECE_NAMES_EN = { p:"pawn", n:"knight", b:"bishop", r:"rook", q:"queen", k:"king" };
             var ONLINE_PEERS = [
-                { id: "peer_ru_1", name: "Артём, 6 кл. (Самара)", lang: "ru", msg: "Привет! Сыграем? Удачи!" },
-                { id: "peer_en_1", name: "Emily, Grade 7 (Austin, USA)", lang: "en", msg: "Hi! Good luck in the game!" },
-                { id: "peer_ru_2", name: "София, 5 кл. (Казань)", lang: "ru", msg: "Привет из Казани! Отличный ход!" },
-                { id: "peer_en_2", name: "Liam, Grade 6 (Seattle, USA)", lang: "en", msg: "Hey from Seattle! Nice move!" },
-                { id: "peer_ru_3", name: "Максим, 8 кл. (Новосибирск)", lang: "ru", msg: "Здорово играешь! Продолжаем!" }
+                { id: "peer_ru_1", name: "Артём, 6 кл. (Самара)", msg: "Привет! Сыграем? Удачи!" },
+                { id: "peer_en_1", name: "Emily, Grade 7 (Austin, USA)", msg: "Hi! Good luck in the game!" },
+                { id: "peer_ru_2", name: "София, 5 кл. (Казань)", msg: "Привет из Казани! Отличный ход!" },
+                { id: "peer_en_2", name: "Liam, Grade 6 (Seattle, USA)", msg: "Hey from Seattle! Nice move!" },
+                { id: "peer_ru_3", name: "Максим, 8 кл. (Новосибирск)", msg: "Здорово играешь! Продолжаем!" }
             ];
             var chessGrid = null, selSq = null, chessMode = "teacher", currentPeer = null, chessStatus = "";
 
@@ -1447,7 +1471,6 @@
                 if (cls) el.className = cls;
                 return el;
             }
-
             function renderRecessGame(tab) {
                 propBadge.classList.remove("active");
                 recessArea.innerHTML = "";
@@ -1460,7 +1483,6 @@
                     showProp("♟️ Chess", 2500);
                     if (!chessGrid) initChessBoard();
                     var t = I18N[currentLang];
-
                     var modeRow = makeEl("div", "display:flex;gap:5px;justify-content:center;flex-wrap:wrap;margin-bottom:6px;");
                     ["teacher", "bot", "online"].forEach(function (mKey) {
                         var b = makeEl("button", "", t.chessModes[mKey], "recess-btn" + (chessMode === mKey ? " active" : ""));
@@ -1539,32 +1561,53 @@
                     recessArea.appendChild(doneBtn);
                 }
             }
-            /* Праздничная открытка-коллаж со всеми 5 наставниками по очереди */
+            /* Живая видео-открытка ко дню рождения от всех 5 наставников */
             function startSequentialBirthdayCard(forceReplay) {
                 var prof = JSON.parse(localStorage.getItem("hz_profile") || "null");
-                if (!prof || !prof.bday) return;
-                var now = new Date();
-                var todayStr = String(now.getDate()).padStart(2, "0") + "." + String(now.getMonth() + 1).padStart(2, "0");
-                if (prof.bday !== todayStr) return;
-
-                var thisYear = String(now.getFullYear());
-                if (!forceReplay && localStorage.getItem("hz_bday_celebrated_year") === thisYear) return;
-                localStorage.setItem("hz_bday_celebrated_year", thisYear);
+                if (!forceReplay) {
+                    if (!prof || !prof.bday) return;
+                    var now = new Date();
+                    var todayStr = String(now.getDate()).padStart(2, "0") + "." + String(now.getMonth() + 1).padStart(2, "0");
+                    if (prof.bday !== todayStr) return;
+                    var thisYear = String(now.getFullYear());
+                    if (localStorage.getItem("hz_bday_celebrated_year") === thisYear) return;
+                    localStorage.setItem("hz_bday_celebrated_year", thisYear);
+                }
 
                 var modal = document.getElementById("bdayModal");
                 var collage = document.getElementById("heroesCollage");
                 var speechBox = document.getElementById("bdaySpeechBox");
                 collage.innerHTML = "";
                 var order = ["astra", "kai", "nova", "zet", "leo"];
+                var icons = { astra: "✨", kai: "🌊", nova: "🔮", zet: "⚡", leo: "🧭" };
 
                 order.forEach(function (k) {
                     var item = makeEl("div", "", "", "collage-item");
                     item.id = "col_" + k;
-                    var img = makeEl("img", "", "", "collage-avatar");
-                    img.src = heroes[k].image || (k + ".png");
-                    img.onerror = function () { this.style.display = "none"; };
+                    var wrap = makeEl("div", "", "", "collage-media-wrap");
+                    var fallback = makeEl("div", "font-size:28px;", icons[k]);
+
+                    function mountPhoto() {
+                        wrap.innerHTML = "";
+                        var img = makeEl("img", "", "", "collage-avatar");
+                        img.src = heroes[k].image || (k + ".png");
+                        img.onerror = function () { wrap.innerHTML = ""; wrap.appendChild(fallback); };
+                        wrap.appendChild(img);
+                    }
+
+                    if (heroes[k].video) {
+                        var vid = makeEl("video", "", "", "collage-avatar");
+                        vid.id = "col_vid_" + k;
+                        vid.src = heroes[k].video;
+                        vid.loop = true; vid.muted = true; vid.playsInline = true;
+                        vid.onerror = mountPhoto;
+                        wrap.appendChild(vid);
+                    } else {
+                        mountPhoto();
+                    }
+
                     var nm = makeEl("div", "", heroes[k][currentLang].name.split(" ")[0], "collage-name");
-                    item.appendChild(img); item.appendChild(nm);
+                    item.appendChild(wrap); item.appendChild(nm);
                     collage.appendChild(item);
                 });
 
@@ -1574,17 +1617,22 @@
                     if (modal.classList.contains("hidden") || idx >= order.length) return;
                     var key = order[idx];
                     document.querySelectorAll(".collage-item").forEach(function (el) { el.classList.remove("speaking-now"); });
+                    order.forEach(function (k) {
+                        var v = document.getElementById("col_vid_" + k);
+                        if (v) { if (k === key) v.play().catch(function () {}); else v.pause(); }
+                    });
                     var activeCard = document.getElementById("col_" + key);
                     if (activeCard) activeCard.classList.add("speaking-now");
 
                     var hName = heroes[key][currentLang].name.split(" ")[0];
-                    var userName = prof.name ? (prof.name + "! ") : "";
-                    var fullWish = hName + ": " + userName + heroes[key][currentLang].wish;
-                    speechBox.innerText = fullWish;
+                    var userName = (prof && prof.name) ? (prof.name + "! ") : "";
+                    speechBox.innerText = hName + ": " + userName + heroes[key][currentLang].wish;
 
                     var prevHero = currentHero;
                     currentHero = key;
                     speakText(userName + heroes[key][currentLang].wish, function () {
+                        var v = document.getElementById("col_vid_" + key);
+                        if (v) v.pause();
                         currentHero = prevHero;
                         idx++;
                         setTimeout(nextHeroWish, 400);
@@ -1602,27 +1650,10 @@
                 startSequentialBirthdayCard(true);
             };
 
-            /* Профиль ученика, дневник достижений и анкета при входе */
-            function renderDiaryLog() {
-                var all = JSON.parse(localStorage.getItem("hz_memory") || "{}");
-                var box = document.getElementById("diaryLog");
-                var keys = Object.keys(all);
-                if (!keys.length) {
-                    box.innerText = currentLang === "en" ? "No completed topics yet — let's start your first lesson!" : "Пройденных тем пока нет — начнём первый урок!";
-                    return;
-                }
-                box.innerText = keys.map(function (k) {
-                    var hTitle = heroes[k] ? heroes[k][currentLang].name.split(" ")[0] : k;
-                    return "• " + hTitle + ": " + all[k].lastTopic + " (" + all[k].date + ")";
-                }).join("\n");
-            }
-
             document.getElementById("profileBtn").onclick = function () {
-                renderDiaryLog();
                 document.getElementById("profileCard").classList.toggle("active");
             };
             document.getElementById("streakBadge").onclick = function () {
-                renderDiaryLog();
                 document.getElementById("profileCard").classList.toggle("active");
             };
             document.getElementById("closeProfCardBtn").onclick = function () {
@@ -1636,30 +1667,44 @@
                     document.getElementById("wNameInput").value = prof.name;
                     document.getElementById("pNameInput").value = prof.name;
                 }
-                if (prof.bday) {
-                    document.getElementById("wBdayInput").value = prof.bday;
-                    document.getElementById("pBdayInput").value = prof.bday;
+                var dayVal = prof.day || (prof.bday ? prof.bday.split(".")[0] : "");
+                var monthVal = prof.month || (prof.bday ? prof.bday.split(".")[1] : "");
+                if (dayVal) {
+                    document.getElementById("wDaySelect").value = dayVal;
+                    document.getElementById("pDaySelect").value = dayVal;
+                }
+                if (monthVal) {
+                    document.getElementById("wMonthSelect").value = monthVal;
+                    document.getElementById("pMonthSelect").value = monthVal;
                 }
                 if (prof.grade) {
                     document.getElementById("wGradeSelect").value = prof.grade;
                     document.getElementById("pGradeSelect").value = prof.grade;
                 }
+                ["wDaySelect", "pDaySelect", "wMonthSelect", "pMonthSelect", "wGradeSelect", "pGradeSelect"].forEach(function (id) {
+                    var el = document.getElementById(id);
+                    el.classList.toggle("placeholder-shown", !el.value);
+                });
             }
 
             document.getElementById("saveProfBtn").onclick = function () {
                 var name = document.getElementById("pNameInput").value.trim();
-                var bday = document.getElementById("pBdayInput").value.trim();
+                var day = document.getElementById("pDaySelect").value;
+                var month = document.getElementById("pMonthSelect").value;
                 var grade = document.getElementById("pGradeSelect").value;
-                localStorage.setItem("hz_profile", JSON.stringify({ name: name, bday: bday, grade: grade }));
+                var bday = (day && month) ? (day + "." + month) : "";
+                localStorage.setItem("hz_profile", JSON.stringify({ name: name, day: day, month: month, bday: bday, grade: grade }));
                 syncProfileFields();
                 document.getElementById("profSavedHint").innerText = currentLang === "en" ? "Saved!" : "Сохранено!";
             };
 
             document.getElementById("startSessionBtn").onclick = function () {
                 var name = document.getElementById("wNameInput").value.trim();
-                var bday = document.getElementById("wBdayInput").value.trim();
+                var day = document.getElementById("wDaySelect").value;
+                var month = document.getElementById("wMonthSelect").value;
                 var grade = document.getElementById("wGradeSelect").value;
-                localStorage.setItem("hz_profile", JSON.stringify({ name: name, bday: bday, grade: grade }));
+                var bday = (day && month) ? (day + "." + month) : "";
+                localStorage.setItem("hz_profile", JSON.stringify({ name: name, day: day, month: month, bday: bday, grade: grade }));
                 syncProfileFields();
 
                 sessionStarted = true;
@@ -1682,12 +1727,6 @@
                     }
                 }
             };
-                ["wBdayInput", "pBdayInput"].forEach(function (id) {
-                document.getElementById(id).addEventListener("input", function () {
-                    var d = this.value.replace(/\D/g, "").slice(0, 4);
-                    this.value = d.length > 2 ? d.slice(0, 2) + "." + d.slice(2) : d;
-                });
-            });
 
             applyLanguage("ru");
             syncProfileFields();
