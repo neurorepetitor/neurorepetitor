@@ -1281,8 +1281,6 @@
                             var ask = currentLang === "en"
                                 ? ("Great, let's study " + subj.en + "! What question or homework problem do you have?")
                                 : ("Отлично, разбираем «" + subj.ru + "». Какой у тебя вопрос или номер задания?");
-                                ? ("Great, let's study " + subj.en + "! What question or homework problem do you have?")
-                                : ("Отлично, разбираем «" + subj.ru + "». Какой у тебя вопрос или номер задания?");
                             pushChatMessage(currentHero, "assistant", ask);
                             if (sessionStarted) speakText(ask);
                         }
