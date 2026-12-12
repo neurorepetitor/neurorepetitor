@@ -1271,6 +1271,36 @@ button:hover{opacity:.92}
                     this.classList.toggle("placeholder-shown", !this.value);
                 });
             });
+            function getMaxDaysInMonth(monthStr) {
+                if (monthStr === "02") return 29;
+                if (monthStr === "04" || monthStr === "06" || monthStr === "09" || monthStr === "11") return 30;
+                return 31;
+            }
+
+            function enforceValidDayInMonth(dayId, monthId) {
+                var daySel = document.getElementById(dayId);
+                var monthVal = document.getElementById(monthId).value;
+                var maxDays = getMaxDaysInMonth(monthVal);
+                for (var i = 0; i < daySel.options.length; i++) {
+                    var val = parseInt(daySel.options[i].value, 10);
+                    if (!isNaN(val)) {
+                        daySel.options[i].disabled = val > maxDays;
+                        daySel.options[i].hidden = val > maxDays;
+                    }
+                }
+                if (daySel.value && parseInt(daySel.value, 10) > maxDays) {
+                    daySel.value = "";
+                    daySel.classList.add("placeholder-shown");
+                }
+            }
+
+            ["wDaySelect", "pDaySelect", "wMonthSelect", "pMonthSelect", "wGradeSelect", "pGradeSelect"].forEach(function (id) {
+                document.getElementById(id).addEventListener("change", function () {
+                    this.classList.toggle("placeholder-shown", !this.value);
+                    if (id === "wMonthSelect") enforceValidDayInMonth("wDaySelect", "wMonthSelect");
+                    if (id === "pMonthSelect") enforceValidDayInMonth("pDaySelect", "pMonthSelect");
+                });
+            });
 
             function applyLanguage(lang) {
                 currentLang = lang;
